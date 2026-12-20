@@ -14,6 +14,17 @@ Deschide `data/events.json` și adaugă un obiect nou (cu `date` în format `YYY
 ## Cum înlocuiești pozele
 Vezi `assets/images/README.md`.
 
+## Panou de administrare (`/admin/`)
+Pentru persoanele non-tehnice, panoul de administrare este disponibil la `/admin/` (iar ulterior poate fi mapat pe subdomeniul `admin.<domeniu>` printr-un redirect/CNAME DNS):
+- Adăugare, editare, duplicare și ștergere evenimente cu previzualizare live.
+- Selector vizual pentru direcția pastel a fiecărui eveniment + bifă „Eveniment major”.
+- **Previzualizează site:** deschide homepage-ul cu modificările locale (`?draft=1`) înainte de publicare.
+- **Publică pe site:** conectare cu un GitHub Fine-Grained Token (salvat doar în browserul administratorului) care actualizează direct `data/events.json` și imaginile noi în `assets/images/`.
+
+## Note domeniu & predare către ONG
+- **Domeniu `.ro` recomandat:** [rotld.ro](https://rotld.ro) (ex. `artpulse.ro` sau `asociatiaartpulse.ro`, ~50–65 lei/an) sau `.org` pe Cloudflare Registrar / Porkbun (~45–50 lei/an, fără upsell-uri).
+- **Email oficial ONG:** **Google Workspace for Nonprofits** (gratuit pentru ONG-uri, ex. `contact@artpulse.ro`).
+
 ## Publicare pe GitHub Pages
-1. Inițializează repo-ul Git în acest folder și urcă-l pe GitHub.
+1. Repo: `https://github.com/GainaOctavian/artpulse`
 2. În **Settings → Pages**, alege **Deploy from a branch** → `main` / `/ (root)`.

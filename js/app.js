@@ -389,12 +389,26 @@
   }
 
   async function init() {
-    try {
-      const res = await fetch("data/events.json", { cache: "no-store" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      events = await res.json();
-    } catch (_err) {
-      events = FALLBACK_EVENTS;
+    const params = new URLSearchParams(window.location.search);
+    const isDraftPreview = params.get("draft") === "1";
+
+    if (isDraftPreview) {
+      try {
+        const draftRaw = localStorage.getItem("artpulse_admin_events_draft_v1");
+        if (draftRaw) events = JSON.parse(draftRaw);
+      } catch (_err) {
+        events = [];
+      }
+    }
+
+    if (!events.length) {
+      try {
+        const res = await fetch("data/events.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        events = await res.json();
+      } catch (_err) {
+        events = FALLBACK_EVENTS;
+      }
     }
 
     // Sort newest/upcoming first
@@ -408,6 +422,10 @@
     bindFilters();
     renderEventList();
     renderSpotlight();
+
+    if (isDraftPreview) {
+      showToast("Previzualizare draft din panoul Admin (nepublicat încă).");
+    }
   }
 
   document.addEventListener("DOMContentLoaded", init);

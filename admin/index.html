@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administrare — Asociația Artpulse</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..500,0..1&display=block" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <!-- Top Admin Header -->
+  <header class="admin-topbar">
+    <div class="admin-container admin-topbar-inner">
+      <div class="admin-brand">
+        <a href="../index.html" class="brand-tag font-label" title="Înapoi la site">Artpulse · Admin</a>
+        <span class="font-headline admin-brand-title">Panou de Administrare</span>
+      </div>
+
+      <div class="admin-topbar-actions">
+        <span id="sync-status" class="sync-badge font-label">Mod Demo (local)</span>
+        <button type="button" id="btn-open-connect" class="btn-secondary admin-btn-sm">
+          <span class="material-symbols-outlined" aria-hidden="true">key</span>
+          <span>Conectare publicare</span>
+        </button>
+        <button type="button" id="btn-preview-site" class="btn-secondary admin-btn-sm" title="Deschide site-ul cu modificările tale nepublicate">
+          <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+          <span>Previzualizează site</span>
+        </button>
+        <button type="button" id="btn-publish" class="btn-primary admin-btn-sm">
+          <span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>
+          <span>Publică pe site</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="admin-container admin-workspace">
+    <!-- Left Column: Events List -->
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar-head">
+        <div>
+          <span class="font-label text-primary-ink">Calendar Stagiune</span>
+          <h1 class="font-headline headline-md" style="margin-top:2px;">Evenimente (<span id="events-count">0</span>)</h1>
+        </div>
+        <button type="button" id="btn-new-event" class="btn-primary admin-btn-sm">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          <span>Eveniment nou</span>
+        </button>
+      </div>
+
+      <div class="admin-search-row">
+        <input id="admin-search" type="search" class="admin-input" placeholder="Caută după titlu, locație, artiști..." />
+        <div class="admin-mini-filters">
+          <button type="button" class="mini-filter is-active" data-admin-filter="all">Toate</button>
+          <button type="button" class="mini-filter" data-admin-filter="upcoming">Viitoare</button>
+          <button type="button" class="mini-filter" data-admin-filter="past">Arhivă</button>
+        </div>
+      </div>
+
+      <div id="admin-event-list" class="admin-event-list" aria-label="Lista de evenimente"></div>
+
+      <div class="admin-sidebar-footer">
+        <button type="button" id="btn-download-json" class="btn-secondary admin-btn-sm" style="width:100%;">
+          <span class="material-symbols-outlined" aria-hidden="true">download</span>
+          <span>Descarcă backup events.json</span>
+        </button>
+        <button type="button" id="btn-reset-draft" class="admin-text-btn" title="Renunță la modificările locale nepublicate">
+          Reîncarcă versiunea de pe site
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Column: Friendly Event Editor + Live Preview -->
+    <section class="admin-editor-col">
+      <form id="event-form" class="admin-card" autocomplete="off">
+        <div class="admin-card-head">
+          <div>
+            <span id="form-mode-label" class="font-label text-secondary-ink">Editezi eveniment</span>
+            <h2 id="form-heading" class="font-headline headline-lg" style="margin-top:2px;">Detalii eveniment</h2>
+          </div>
+          <div class="admin-head-btns">
+            <button type="button" id="btn-duplicate" class="btn-secondary admin-btn-sm">Duplică</button>
+            <button type="button" id="btn-delete" class="btn-danger admin-btn-sm">Șterge</button>
+          </div>
+        </div>
+
+        <!-- Basic Info -->
+        <div class="form-grid">
+          <div class="form-field form-span-2">
+            <label for="f-title" class="form-label">Titlul evenimentului *</label>
+            <input id="f-title" type="text" class="admin-input" required placeholder="ex. Festivalul Artpulse — Ediția a IV-a" />
+          </div>
+
+          <div class="form-field">
+            <label for="f-date" class="form-label">Data de început *</label>
+            <input id="f-date" type="date" class="admin-input" required />
+          </div>
+
+          <div class="form-field">
+            <label for="f-end-date" class="form-label">Data de sfârșit (opțional, pt. festival)</label>
+            <input id="f-end-date" type="date" class="admin-input" />
+          </div>
+
+          <div class="form-field">
+            <label for="f-time" class="form-label">Ora *</label>
+            <input id="f-time" type="text" class="admin-input" required placeholder="19:00" />
+          </div>
+
+          <div class="form-field">
+            <label for="f-category" class="form-label">Categorie</label>
+            <input id="f-category" type="text" list="category-suggestions" class="admin-input" placeholder="ex. Festival, Operă & Orchestră" />
+            <datalist id="category-suggestions">
+              <option value="Festival"></option>
+              <option value="Operă & Orchestră"></option>
+              <option value="Ansamblu Vocal"></option>
+              <option value="Concert Festiv"></option>
+              <option value="Tineri Talente"></option>
+              <option value="Operetă & Musical"></option>
+              <option value="Cameral"></option>
+              <option value="Copii & Ateliere"></option>
+              <option value="Experimental & Operă"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <!-- Adaptive Theme Picker -->
+        <div class="theme-picker-box">
+          <div class="theme-picker-head">
+            <div>
+              <span class="font-label text-tertiary-ink">Direcție Artistică Pastel</span>
+              <p class="form-hint">Alege atmosfera acestui eveniment. Dacă bifezi „Eveniment major”, întregul site va prelua automat aceste culori înainte de data spectacolului.</p>
+            </div>
+            <label class="major-toggle">
+              <input id="f-major" type="checkbox" />
+              <span>Eveniment major (schimbă tema site-ului)</span>
+            </label>
+          </div>
+          <div id="theme-options" class="theme-options" role="radiogroup" aria-label="Alege atmosfera pastel"></div>
+        </div>
+
+        <!-- Details: What / Who / Where -->
+        <div class="form-grid">
+          <div class="form-field form-span-2">
+            <label for="f-what" class="form-label">Ce se întâmplă / Ce s-a întâmplat *</label>
+            <textarea id="f-what" rows="3" class="admin-input" required placeholder="Descrie pe scurt programul, repertoriul și atmosfera..."></textarea>
+          </div>
+
+          <div class="form-field form-span-2">
+            <label for="f-who" class="form-label">Cine cântă / participă *</label>
+            <textarea id="f-who" rows="2" class="admin-input" required placeholder="ex. Orchestra Artpulse, ArtpulseVox, soliști UNMB..."></textarea>
+          </div>
+
+          <div class="form-field">
+            <label for="f-where" class="form-label">Unde are loc *</label>
+            <input id="f-where" type="text" class="admin-input" required placeholder="ex. Grădina Casei Filipescu-Cesianu, Calea Victoriei 151" />
+          </div>
+
+          <div class="form-field">
+            <label for="f-partner" class="form-label">Partener (opțional)</label>
+            <input id="f-partner" type="text" class="admin-input" placeholder="ex. Muzeul Municipiului București" />
+          </div>
+        </div>
+
+        <!-- Image & External Links -->
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="f-image" class="form-label">Imagine eveniment</label>
+            <select id="f-image" class="admin-input">
+              <option value="assets/images/hero-gradina.jpg">Grădina de Vară (implicit)</option>
+              <option value="assets/images/artpulse-ensemble.jpg">Ansamblu Artpulse (implicit)</option>
+            </select>
+            <label class="upload-pill">
+              <span class="material-symbols-outlined" aria-hidden="true" style="font-size:16px;">photo_camera</span>
+              <span id="upload-label">Încarcă poză nouă (.jpg / .png / .webp)</span>
+              <input id="f-image-upload" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+            </label>
+          </div>
+
+          <div class="form-field">
+            <label for="f-link" class="form-label">Link bilete / galerie foto (opțional)</label>
+            <input id="f-link" type="text" class="admin-input" placeholder="https://... (sau lasă placeholder)" />
+            <span class="form-hint">Pentru evenimente viitoare apare ca link bilete/rezervare; pentru arhivă, ca album foto.</span>
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <span id="unsaved-hint" class="form-hint">Modificările se salvează imediat în draftul local. Apasă „Publică pe site” când ești gata.</span>
+          <button type="submit" class="btn-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">check</span>
+            <span>Salvează în listă</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Live Mini Preview -->
+      <section class="admin-preview-card" aria-label="Previzualizare live card eveniment">
+        <div class="preview-head">
+          <span class="font-label text-primary-ink">Previzualizare live — Cum apare în calendar</span>
+          <span id="pv-status" class="font-label">Eveniment Viitor</span>
+        </div>
+        <div id="pv-surface" class="preview-spotlight">
+          <div class="preview-top">
+            <span id="pv-badge" class="font-label preview-badge">Grădina de Vară</span>
+            <span id="pv-date" class="font-label tabular-nums">9 – 11 Iulie 2027 · Ora 19:00</span>
+          </div>
+          <h3 id="pv-title" class="font-headline headline-md" style="margin:0;">Titlu eveniment</h3>
+          <p id="pv-what" style="margin:0;font-size:14px;"></p>
+          <div class="preview-cols">
+            <div id="pv-who-box" class="preview-subbox">
+              <span class="font-label">Cine cântă</span>
+              <p id="pv-who"></p>
+            </div>
+            <div id="pv-where-box" class="preview-subbox">
+              <span class="font-label">Unde are loc</span>
+              <p id="pv-where"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- GitHub Publishing Connection Modal -->
+  <div id="connect-modal" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <div>
+          <span class="font-label text-primary-ink">Publicare directă pe site</span>
+          <h2 id="modal-title" class="font-headline headline-md" style="margin-top:2px;">Conectare GitHub</h2>
+        </div>
+        <button type="button" id="btn-close-connect" class="btn-secondary admin-btn-sm">Închide</button>
+      </div>
+
+      <p class="form-hint" style="margin:0;">
+        Introdu datele o singură dată pe acest browser. Tokenul rămâne salvat <strong>doar local în browserul tău</strong> și permite butonului „Publică pe site” să actualizeze direct calendarul în ~30 secunde.
+      </p>
+
+      <div class="form-grid" style="margin-top:14px;">
+        <div class="form-field">
+          <label for="gh-owner" class="form-label">Owner GitHub</label>
+          <input id="gh-owner" type="text" class="admin-input" value="GainaOctavian" />
+        </div>
+        <div class="form-field">
+          <label for="gh-repo" class="form-label">Repository</label>
+          <input id="gh-repo" type="text" class="admin-input" value="artpulse" />
+        </div>
+        <div class="form-field">
+          <label for="gh-branch" class="form-label">Branch</label>
+          <input id="gh-branch" type="text" class="admin-input" value="main" />
+        </div>
+        <div class="form-field">
+          <label for="gh-token" class="form-label">GitHub Fine-Grained Token (Contents: Read &amp; Write)</label>
+          <input id="gh-token" type="password" class="admin-input" placeholder="github_pat_..." />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-disconnect-gh" class="btn-danger admin-btn-sm">Deconectează</button>
+        <button type="button" id="btn-save-gh" class="btn-primary admin-btn-sm">Salvează conexiunea</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="../js/themes.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
