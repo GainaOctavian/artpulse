@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asociația Artpulse — Muzică vie, operă și artă în inima Bucureștiului</title>
+  <meta name="description" content="Asociația Artpulse — ONG cultural din București dedicat tinerilor artiști, Festivalului Artpulse de la Casa Filipescu-Cesianu, muzicii clasice, operei, jazzului și artelor vizuale." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..500,0..1&display=block" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Adaptive Event-Driven Atmosphere Bar -->
+  <div class="atmosphere-bar" role="region" aria-label="Atmosferă tematică adaptivă">
+    <div class="container atmosphere-inner">
+      <div class="atmosphere-status">
+        <span class="atmosphere-dot" aria-hidden="true"></span>
+        <span id="atmosphere-text"><strong>Atmosferă automată:</strong> Grădina de Vară</span>
+      </div>
+      <div id="atmosphere-switcher" class="atmosphere-switcher" aria-label="Previzualizează direcțiile artistice"></div>
+    </div>
+  </div>
+
+  <!-- Botanical Poster Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-link">
+        <span class="brand-tag font-label">Artpulse · 2024</span>
+        <span class="brand-name font-headline">Asociația Artpulse</span>
+      </a>
+      <nav class="main-nav" aria-label="Navigație principală">
+        <a href="#poveste" class="nav-link nav-link--mint">Despre noi</a>
+        <a href="#calendar" class="nav-link nav-link--peach">Calendar</a>
+        <a href="#poveste" class="nav-link nav-link--lavender">Artiști</a>
+        <a href="#sustine" class="btn-primary">Susține / Donează</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Poster Hero -->
+    <section class="container section-block">
+      <div class="hero-poster">
+        <img src="assets/images/hero-gradina.jpg" alt="Concert de vară în grădina Casei Filipescu-Cesianu" class="hero-image" />
+        <div class="hero-overlay">
+          <div class="hero-copy">
+            <span id="hero-kicker" class="hero-kicker font-label">Grădina Casei Filipescu-Cesianu · Calea Victoriei 151</span>
+            <h1 id="hero-headline" class="hero-title font-headline">Seri de operă, jazz și artă vie sub teii Bucureștiului.</h1>
+            <p id="hero-next-note" class="hero-next-note">Următorul reper major: Festivalul Artpulse — Ediția a IV-a · 9 – 11 Iulie 2027</p>
+          </div>
+          <a href="#calendar" class="hero-cta">Vezi calendarul stagiunii</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Story & Ensembles: Organic Color-Blocked Composition -->
+    <section id="poveste" class="container section-block">
+      <div class="story-grid">
+        <article class="poster-block block-peach story-main">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <span class="font-label text-secondary-ink">Povestea Artpulse · Din 2024</span>
+            <h2 class="font-headline headline-lg text-secondary-ink">Tineri artiști care deschid scena către oraș.</h2>
+            <p style="margin:0;">
+              Fondată în București de tineri muzicieni — printre care Ioana și Daniel-Andrei Găină-Cojuharov — Asociația Artpulse susține studenții și absolvenții UNMB. Scoatem muzica clasică, opera, opereta, musicalul, jazzul și artele vizuale din sălile rigide, în spații urbane primitoare pentru toate vârstele.
+            </p>
+          </div>
+          <div class="pill-list">
+            <span class="surface-pill">Orchestra Artpulse</span>
+            <span class="surface-pill">ArtpulseVox</span>
+            <span class="surface-pill">Spectacole pentru copii</span>
+            <span class="surface-pill">Ateliere &amp; Expoziții</span>
+          </div>
+        </article>
+
+        <div class="story-photo">
+          <img src="assets/images/artpulse-ensemble.jpg" alt="Muzicieni și soliste Artpulse cântând în grădină la apus" />
+        </div>
+
+        <aside class="poster-block block-mint story-side">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <span class="font-label text-primary-ink">Parteneriat Cultural</span>
+            <h3 class="font-headline headline-md text-primary-ink">Festivalul Artpulse</h3>
+            <p style="margin:0;font-size:14.5px;">
+              În fiecare vară, grădina Muzeului Municipiului București (Casa Filipescu-Cesianu) devine scenă de festival pentru recitaluri camerale, operă, videomapping și expoziții.
+            </p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <span class="font-label text-primary-ink tabular-nums">Calea Victoriei 151</span>
+            <a href="#voluntari" class="inline-arrow-link text-primary-ink" data-placeholder-link="Aplică ca artist / voluntar">
+              <span>Aplică ca artist / voluntar</span>
+              <span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px;">arrow_forward</span>
+            </a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Interactive Visual Event Calendar (Upcoming + Past Archive) -->
+    <section id="calendar" class="container section-block">
+      <div class="calendar-shell">
+        <div class="calendar-header">
+          <div>
+            <span class="font-label" style="color:var(--secondary);">Repere Lunare &amp; Arhivă 2024–2027</span>
+            <h2 class="font-headline headline-lg" style="margin-top:4px;">Calendarul Stagiunii Artpulse</h2>
+          </div>
+
+          <div class="calendar-controls">
+            <div class="filter-group" role="tablist" aria-label="Filtrare după status">
+              <button type="button" class="filter-pill is-active" data-filter="all">Toate serile</button>
+              <button type="button" class="filter-pill" data-filter="upcoming">Viitoare</button>
+              <button type="button" class="filter-pill" data-filter="past">Arhivă (trecute)</button>
+            </div>
+            <div class="filter-group" aria-label="Filtrare după an">
+              <button type="button" class="year-pill is-active" data-year="all">Toți anii</button>
+              <button type="button" class="year-pill" data-year="2027">2027</button>
+              <button type="button" class="year-pill" data-year="2026">2026</button>
+              <button type="button" class="year-pill" data-year="2025">2025</button>
+              <button type="button" class="year-pill" data-year="2024">2024</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="calendar-layout">
+          <!-- Left: Clickable Event Rows -->
+          <div id="event-list" class="event-list" aria-label="Lista de evenimente"></div>
+
+          <!-- Right: Event Detail Spotlight -->
+          <aside class="event-spotlight" aria-live="polite">
+            <div class="spotlight-top">
+              <div class="spotlight-badges">
+                <span id="sp-status" class="status-badge font-label">Eveniment Viitor</span>
+                <span class="theme-badge font-label">
+                  <span id="sp-theme-dot" class="theme-dot-inline"></span>
+                  <span id="sp-theme-name">Grădina de Vară</span>
+                </span>
+              </div>
+              <span id="sp-datetime" class="font-label text-muted tabular-nums">9 – 11 Iulie 2027 · Ora 19:00</span>
+            </div>
+
+            <h3 id="sp-title" class="font-headline headline-lg">Festivalul Artpulse — Ediția a IV-a</h3>
+
+            <div class="spotlight-what">
+              <span id="sp-what-label" class="font-label text-tertiary-ink">Ce se întâmplă</span>
+              <p id="sp-what"></p>
+            </div>
+
+            <div class="spotlight-two-col">
+              <div class="spotlight-box block-mint">
+                <span class="font-label text-primary-ink">Cine cântă / participă</span>
+                <p id="sp-who"></p>
+              </div>
+              <div class="spotlight-box block-peach">
+                <span class="font-label text-secondary-ink">Unde are loc</span>
+                <p id="sp-where"></p>
+              </div>
+            </div>
+
+            <div class="spotlight-actions">
+              <span id="sp-partner" class="text-muted" style="font-size:13.5px;">Partener: Muzeul Municipiului București</span>
+              <div class="action-row">
+                <button type="button" id="sp-preview-theme" class="btn-secondary">
+                  Încearcă atmosfera pe site
+                </button>
+                <button type="button" id="sp-primary-action" class="btn-primary">
+                  Adaugă în calendar (.ics)
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Support / Donate Organic Blocks (Placeholders) -->
+    <section id="sustine" class="container section-block">
+      <div class="support-grid">
+        <article class="poster-block block-peach support-main">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <span class="font-label text-secondary-ink">Susține Artpulse · ONG Cultural</span>
+            <h2 class="font-headline headline-lg text-secondary-ink">Redirecționare 3,5% (Formular 230)</h2>
+            <p style="margin:0;">
+              Direcționează 3,5% din impozitul pe venit către Asociația Artpulse. Este gratuit pentru tine și finanțează direct concertele tinerilor muzicieni, partiturile și atelierele deschise publicului.
+            </p>
+            <div class="cif-row">
+              <span class="font-label text-secondary-ink tabular-nums">CIF: 49512780</span>
+              <button type="button" id="copy-cif" class="copy-btn">Copiază CIF</button>
+            </div>
+          </div>
+          <div>
+            <a href="#formular-230" class="btn-primary" data-placeholder-link="Formular 230 (3,5%)">Completează Formular 230 (placeholder)</a>
+          </div>
+        </article>
+
+        <article class="poster-block block-mint support-mid">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <span class="font-label text-primary-ink">Donație Rapidă</span>
+            <h3 class="font-headline headline-md text-primary-ink">Donații online</h3>
+            <p style="margin:0;font-size:14.5px;">
+              Contribuie punctual sau recurent la producțiile de operă în aer liber și spectacolele pentru copii.
+            </p>
+          </div>
+          <a href="#donatii" class="inline-arrow-link text-primary-ink" data-placeholder-link="Platformă donații online">
+            <span>Donează (placeholder)</span>
+            <span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px;">arrow_forward</span>
+          </a>
+        </article>
+
+        <article class="poster-block block-lavender support-side">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <span class="font-label text-tertiary-ink">Parteneriate B2B</span>
+            <h3 class="font-headline headline-md text-tertiary-ink">Sponsorizări companii</h3>
+            <p style="margin:0;font-size:14.5px;">
+              Susține cultura vie și tinerii artiști prin contract de sponsorizare. Transparență completă și rapoarte de activitate.
+            </p>
+          </div>
+          <a href="#sponsorizari" class="inline-arrow-link text-tertiary-ink" data-placeholder-link="Contact sponsorizări">
+            <span>Contact sponsorizări</span>
+            <span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px;">arrow_forward</span>
+          </a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="text-muted">Asociația Artpulse · ONG Cultural · CIF 49512780 · București</span>
+      <div class="footer-links">
+        <a href="#instagram" data-placeholder-link="Instagram Artpulse">Instagram</a>
+        <a href="#facebook" data-placeholder-link="Facebook Artpulse">Facebook</a>
+        <a href="#youtube" data-placeholder-link="YouTube Artpulse">YouTube</a>
+        <a href="#mmb" data-placeholder-link="Muzeul Municipiului București">Muzeul Municipiului București</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/themes.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+---
+name: "Grădina de Vară — Asociația Artpulse"
+description: "Cultural poster and botanical pastel design system inspired by summer evenings in the garden of Casa Filipescu-Cesianu."
+---
+
+## Overview
+
+Grădina de Vară captures the warmth and spontaneity of open-air summer concerts under the linden trees of Calea Victoriei 151. Expressive poster typography, organic botanical sage, sunlit peach, and wisteria lavender pastel blocks replace rigid grids with a vibrant cultural festival atmosphere.
+
+## Colors
+
+Botanical sage (`#376847`, `#B9EFC4`), warm terracotta-peach (`#8C4E2D`, `#FFDBCB`), and wisteria lavender (`#64568A`, `#E8DDFF`) create expressive color-blocked sections over a sunlit linen-white canvas (`#F9FAF5`).
+
+```yaml
+colors:
+  botanical-mint: "#D8F0DC"
+  sunlit-peach: "#FFE2D1"
+  wisteria-lavender: "#EAE3FA"
+  butter-cream: "#FBF3D5"
+  light:
+    primary: "#376847"
+    on-primary: "#FFFFFF"
+    primary-container: "#B9EFC4"
+    on-primary-container: "#01391C"
+    secondary: "#8C4E2D"
+    on-secondary: "#FFFFFF"
+    secondary-container: "#FFDBCB"
+    on-secondary-container: "#532205"
+    tertiary: "#64568A"
+    on-tertiary: "#FFFFFF"
+    tertiary-container: "#E8DDFF"
+    on-tertiary-container: "#352859"
+    error: "#BA1A1A"
+    on-error: "#FFFFFF"
+    background: "#F9FAF5"
+    on-background: "#191C19"
+    surface: "#F9FAF5"
+    surface-container-low: "#F3F4EF"
+    surface-container: "#EDEEE9"
+    surface-container-high: "#E7E9E4"
+    surface-container-highest: "#E1E3DE"
+    on-surface: "#191C19"
+    on-surface-variant: "#414941"
+    outline: "#717971"
+    outline-variant: "#C1C9BF"
+```
+
+## Typography
+
+**Instrument Serif** delivers tall, expressive cultural-poster headlines, paired with **Poppins** for friendly, geometric Romanian body text and **Source Code Pro** for schedule timestamps and venue coordinates.
+
+```yaml
+typography:
+  display-lg:
+    fontFamily: "Instrument Serif"
+    fontSize: 72px
+    fontWeight: 400
+    lineHeight: 74px
+    letterSpacing: -1px
+  display-lg-mobile:
+    fontFamily: "Instrument Serif"
+    fontSize: 32px
+    fontWeight: 400
+    lineHeight: 36px
+    letterSpacing: -0.5px
+  headline-lg:
+    fontFamily: "Instrument Serif"
+    fontSize: 42px
+    fontWeight: 400
+    lineHeight: 46px
+    letterSpacing: -0.5px
+  headline-lg-mobile:
+    fontFamily: "Instrument Serif"
+    fontSize: 28px
+    fontWeight: 400
+    lineHeight: 32px
+    letterSpacing: -0.25px
+  headline-md:
+    fontFamily: "Instrument Serif"
+    fontSize: 28px
+    fontWeight: 400
+    lineHeight: 34px
+    letterSpacing: 0px
+  title-md:
+    fontFamily: "Poppins"
+    fontSize: 17px
+    fontWeight: 600
+    lineHeight: 24px
+    letterSpacing: 0px
+  body-lg:
+    fontFamily: "Poppins"
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: 26px
+    letterSpacing: 0px
+  body-md:
+    fontFamily: "Poppins"
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 22px
+    letterSpacing: 0px
+  label-md:
+    fontFamily: "Source Code Pro"
+    fontSize: 12px
+    fontWeight: 500
+    lineHeight: 16px
+    letterSpacing: 0.4px
+```
+
+## Layout & Spacing
+
+Asymmetric poster composition with overlapping organic pastel blocks, generous vertical breathing room, and a central monthly/seasonal visual calendar paired with a rich event spotlight panel.
+
+```yaml
+spacing:
+  gutter-xs: 4px
+  gutter-sm: 8px
+  gutter-md: 16px
+  gutter-lg: 24px
+  gutter-xl: 32px
+  section: 64px
+  page-margin: 56px
+```
+
+## Elevation & Depth
+
+Color-blocked depth using distinct botanical pastel surfaces (`botanical-mint`, `sunlit-peach`, `wisteria-lavender`) with soft organic framing—no heavy drop shadows.
+
+## Shapes
+
+Generous, organic rounded corners (`16px` to `28px`) for poster blocks and detail panels, combined with pill-shaped (`9999px`) interactive date markers and filter buttons.
+
+```yaml
+rounded:
+  sm: 8px
+  DEFAULT: 16px
+  md: 20px
+  lg: 28px
+  full: 9999px
+```
+
+## Motion & Micro-interaction
+
+Gentle, organic transitions on event selection and filter switching, respecting `prefers-reduced-motion`.
+
+```yaml
+motion:
+  state-change:
+    duration: 160ms
+    delay: 0ms
+    timingFunction: ease-out
+  surface-enter:
+    duration: 280ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.2, 0, 0, 1)
+```
+
+## Voice & Content Strategy
+
+Joyful, poetic, and welcoming Romanian. Highlights open-air accessibility, youth energy, and the historic garden setting on Calea Victoriei 151.
