@@ -12,32 +12,7 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- Adaptive Event-Driven Atmosphere Bar -->
-  <div class="atmosphere-bar" role="region" aria-label="Atmosferă tematică adaptivă">
-    <div class="container atmosphere-inner">
-      <div class="atmosphere-status">
-        <span class="atmosphere-dot" aria-hidden="true"></span>
-        <span id="atmosphere-text"><strong>Atmosferă automată:</strong> Grădina de Vară</span>
-      </div>
-      <div id="atmosphere-switcher" class="atmosphere-switcher" aria-label="Previzualizează direcțiile artistice"></div>
-    </div>
-  </div>
-
-  <!-- Botanical Poster Header -->
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="#top" class="brand-link">
-        <span class="brand-tag font-label">Artpulse · 2024</span>
-        <span class="brand-name font-headline">Asociația Artpulse</span>
-      </a>
-      <nav class="main-nav" aria-label="Navigație principală">
-        <a href="#poveste" class="nav-link nav-link--mint">Despre noi</a>
-        <a href="#calendar" class="nav-link nav-link--peach">Calendar</a>
-        <a href="#poveste" class="nav-link nav-link--lavender">Artiști</a>
-        <a href="#sustine" class="btn-primary">Susține / Donează</a>
-      </nav>
-    </div>
-  </header>
+  <div id="site-header-mount"></div>
 
   <main id="top">
     <!-- Poster Hero -->
@@ -50,7 +25,7 @@
             <h1 id="hero-headline" class="hero-title font-headline">Seri de operă, jazz și artă vie sub teii Bucureștiului.</h1>
             <p id="hero-next-note" class="hero-next-note">Următorul reper major: Festivalul Artpulse — Ediția a IV-a · 9 – 11 Iulie 2027</p>
           </div>
-          <a href="#calendar" class="hero-cta">Vezi calendarul stagiunii</a>
+          <a id="hero-cta" href="calendar.html" class="hero-cta">Explorează calendarul stagiunii</a>
         </div>
       </div>
     </section>
@@ -60,17 +35,16 @@
       <div class="story-grid">
         <article class="poster-block block-peach story-main">
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <span class="font-label text-secondary-ink">Povestea Artpulse · Din 2024</span>
-            <h2 class="font-headline headline-lg text-secondary-ink">Tineri artiști care deschid scena către oraș.</h2>
-            <p style="margin:0;">
-              Fondată în București de tineri muzicieni — printre care Ioana și Daniel-Andrei Găină-Cojuharov — Asociația Artpulse susține studenții și absolvenții UNMB. Scoatem muzica clasică, opera, opereta, musicalul, jazzul și artele vizuale din sălile rigide, în spații urbane primitoare pentru toate vârstele.
-            </p>
+            <span id="story-kicker" class="font-label text-secondary-ink">Povestea Artpulse · Din 2024</span>
+            <h2 id="story-headline" class="font-headline headline-lg text-secondary-ink">Tineri artiști care deschid scena către oraș.</h2>
+            <p id="story-body" style="margin:0;"></p>
           </div>
-          <div class="pill-list">
-            <span class="surface-pill">Orchestra Artpulse</span>
-            <span class="surface-pill">ArtpulseVox</span>
-            <span class="surface-pill">Spectacole pentru copii</span>
-            <span class="surface-pill">Ateliere &amp; Expoziții</span>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div id="story-pills" class="pill-list"></div>
+            <a id="story-more-link" href="despre.html" class="inline-arrow-link text-secondary-ink">
+              <span>Citește povestea completă &amp; transparență</span>
+              <span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px;">arrow_forward</span>
+            </a>
           </div>
         </article>
 
@@ -80,16 +54,14 @@
 
         <aside class="poster-block block-mint story-side">
           <div style="display:flex;flex-direction:column;gap:12px;">
-            <span class="font-label text-primary-ink">Parteneriat Cultural</span>
-            <h3 class="font-headline headline-md text-primary-ink">Festivalul Artpulse</h3>
-            <p style="margin:0;font-size:14.5px;">
-              În fiecare vară, grădina Muzeului Municipiului București (Casa Filipescu-Cesianu) devine scenă de festival pentru recitaluri camerale, operă, videomapping și expoziții.
-            </p>
+            <span id="fest-kicker" class="font-label text-primary-ink">Proiect Fanion</span>
+            <h3 id="fest-title" class="font-headline headline-md text-primary-ink">Festivalul Artpulse</h3>
+            <p id="fest-body" style="margin:0;font-size:14.5px;"></p>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
             <span class="font-label text-primary-ink tabular-nums">Calea Victoriei 151</span>
-            <a href="#voluntari" class="inline-arrow-link text-primary-ink" data-placeholder-link="Aplică ca artist / voluntar">
-              <span>Aplică ca artist / voluntar</span>
+            <a id="artists-more-link" href="artisti.html" class="inline-arrow-link text-primary-ink">
+              <span>Descoperă artiștii &amp; ansamblurile</span>
               <span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px;">arrow_forward</span>
             </a>
           </div>
@@ -97,7 +69,7 @@
       </div>
     </section>
 
-    <!-- Interactive Visual Event Calendar (Upcoming + Past Archive) -->
+    <!-- Interactive Visual Event Calendar Spotlight -->
     <section id="calendar" class="container section-block">
       <div class="calendar-shell">
         <div class="calendar-header">
@@ -118,15 +90,14 @@
               <button type="button" class="year-pill" data-year="2026">2026</button>
               <button type="button" class="year-pill" data-year="2025">2025</button>
               <button type="button" class="year-pill" data-year="2024">2024</button>
+              <a id="full-cal-link" href="calendar.html" class="year-pill" style="border-color:var(--primary);color:var(--primary);font-weight:600;">Grilă lunară →</a>
             </div>
           </div>
         </div>
 
         <div class="calendar-layout">
-          <!-- Left: Clickable Event Rows -->
           <div id="event-list" class="event-list" aria-label="Lista de evenimente"></div>
 
-          <!-- Right: Event Detail Spotlight -->
           <aside class="event-spotlight" aria-live="polite">
             <div class="spotlight-top">
               <div class="spotlight-badges">
@@ -160,12 +131,8 @@
             <div class="spotlight-actions">
               <span id="sp-partner" class="text-muted" style="font-size:13.5px;">Partener: Muzeul Municipiului București</span>
               <div class="action-row">
-                <button type="button" id="sp-preview-theme" class="btn-secondary">
-                  Încearcă atmosfera pe site
-                </button>
-                <button type="button" id="sp-primary-action" class="btn-primary">
-                  Adaugă în calendar (.ics)
-                </button>
+                <button type="button" id="sp-preview-theme" class="btn-secondary">Încearcă atmosfera pe site</button>
+                <button type="button" id="sp-primary-action" class="btn-primary">Adaugă în calendar (.ics)</button>
               </div>
             </div>
           </aside>
@@ -173,36 +140,33 @@
       </div>
     </section>
 
-    <!-- Support / Donate Organic Blocks (Placeholders) -->
+    <!-- Support / Donate Organic Blocks -->
     <section id="sustine" class="container section-block">
       <div class="support-grid">
         <article class="poster-block block-peach support-main">
           <div style="display:flex;flex-direction:column;gap:10px;">
             <span class="font-label text-secondary-ink">Susține Artpulse · ONG Cultural</span>
-            <h2 class="font-headline headline-lg text-secondary-ink">Redirecționare 3,5% (Formular 230)</h2>
-            <p style="margin:0;">
-              Direcționează 3,5% din impozitul pe venit către Asociația Artpulse. Este gratuit pentru tine și finanțează direct concertele tinerilor muzicieni, partiturile și atelierele deschise publicului.
-            </p>
+            <h2 id="don-230-title" class="font-headline headline-lg text-secondary-ink">Redirecționare 3,5% (Formular 230)</h2>
+            <p id="don-230-body" style="margin:0;"></p>
             <div class="cif-row">
-              <span class="font-label text-secondary-ink tabular-nums">CIF: 49512780</span>
+              <span id="don-cif-label" class="font-label text-secondary-ink tabular-nums">CIF: 49512780</span>
               <button type="button" id="copy-cif" class="copy-btn">Copiază CIF</button>
             </div>
           </div>
-          <div>
-            <a href="#formular-230" class="btn-primary" data-placeholder-link="Formular 230 (3,5%)">Completează Formular 230 (placeholder)</a>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a id="don-230-cta" href="#formular-230" class="btn-primary">Completează Formular 230</a>
+            <a id="sustine-more-link" href="sustine.html" class="btn-secondary">Toate metodele de sprijin</a>
           </div>
         </article>
 
         <article class="poster-block block-mint support-mid">
           <div style="display:flex;flex-direction:column;gap:10px;">
             <span class="font-label text-primary-ink">Donație Rapidă</span>
-            <h3 class="font-headline headline-md text-primary-ink">Donații online</h3>
-            <p style="margin:0;font-size:14.5px;">
-              Contribuie punctual sau recurent la producțiile de operă în aer liber și spectacolele pentru copii.
-            </p>
+            <h3 id="don-online-title" class="font-headline headline-md text-primary-ink">Donații online</h3>
+            <p id="don-online-body" style="margin:0;font-size:14.5px;"></p>
           </div>
-          <a href="#donatii" class="inline-arrow-link text-primary-ink" data-placeholder-link="Platformă donații online">
-            <span>Donează (placeholder)</span>
+          <a id="don-online-cta" href="#donatii-online" class="inline-arrow-link text-primary-ink">
+            <span>Donează online</span>
             <span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px;">arrow_forward</span>
           </a>
         </article>
@@ -210,12 +174,10 @@
         <article class="poster-block block-lavender support-side">
           <div style="display:flex;flex-direction:column;gap:10px;">
             <span class="font-label text-tertiary-ink">Parteneriate B2B</span>
-            <h3 class="font-headline headline-md text-tertiary-ink">Sponsorizări companii</h3>
-            <p style="margin:0;font-size:14.5px;">
-              Susține cultura vie și tinerii artiști prin contract de sponsorizare. Transparență completă și rapoarte de activitate.
-            </p>
+            <h3 id="don-sponsors-title" class="font-headline headline-md text-tertiary-ink">Sponsorizări companii</h3>
+            <p id="don-sponsors-body" style="margin:0;font-size:14.5px;"></p>
           </div>
-          <a href="#sponsorizari" class="inline-arrow-link text-tertiary-ink" data-placeholder-link="Contact sponsorizări">
+          <a id="don-sponsors-cta" href="#sponsorizari" class="inline-arrow-link text-tertiary-ink">
             <span>Contact sponsorizări</span>
             <span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px;">arrow_forward</span>
           </a>
@@ -224,22 +186,77 @@
     </section>
   </main>
 
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span class="text-muted">Asociația Artpulse · ONG Cultural · CIF 49512780 · București</span>
-      <div class="footer-links">
-        <a href="#instagram" data-placeholder-link="Instagram Artpulse">Instagram</a>
-        <a href="#facebook" data-placeholder-link="Facebook Artpulse">Facebook</a>
-        <a href="#youtube" data-placeholder-link="YouTube Artpulse">YouTube</a>
-        <a href="#mmb" data-placeholder-link="Muzeul Municipiului București">Muzeul Municipiului București</a>
-      </div>
-    </div>
-  </footer>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="site-footer-mount"></div>
 
   <script src="js/themes.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/site-shell.js"></script>
+  <script src="js/calendar-widget.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async function () {
+      const state = await window.ArtpulseShell.boot("home");
+      const site = state.site || {};
+      const story = site.story || {};
+      const don = site.donations || {};
+      const org = site.org || {};
+
+      // Hydrate Story & Donations from site.json
+      if (story.kicker) document.getElementById("story-kicker").textContent = story.kicker;
+      if (story.headline) document.getElementById("story-headline").textContent = story.headline;
+      if (story.body) document.getElementById("story-body").textContent = story.body;
+      if (Array.isArray(story.pills)) {
+        document.getElementById("story-pills").innerHTML = story.pills
+          .map((p) => `<span class="surface-pill">${p}</span>`).join("");
+      }
+      if (story.festivalKicker) document.getElementById("fest-kicker").textContent = story.festivalKicker;
+      if (story.festivalTitle) document.getElementById("fest-title").textContent = story.festivalTitle;
+      if (story.festivalBody) document.getElementById("fest-body").textContent = story.festivalBody;
+
+      if (don.form230Title) document.getElementById("don-230-title").textContent = don.form230Title;
+      if (don.form230Body) document.getElementById("don-230-body").textContent = don.form230Body;
+      if (don.form230Cta) document.getElementById("don-230-cta").textContent = don.form230Cta;
+      if (don.form230Url) document.getElementById("don-230-cta").href = don.form230Url;
+
+      if (don.onlineTitle) document.getElementById("don-online-title").textContent = don.onlineTitle;
+      if (don.onlineBody) document.getElementById("don-online-body").textContent = don.onlineBody;
+      if (don.onlineCta) document.getElementById("don-online-cta").querySelector("span").textContent = don.onlineCta;
+      if (don.onlineUrl) document.getElementById("don-online-cta").href = don.onlineUrl;
+
+      if (don.sponsorsTitle) document.getElementById("don-sponsors-title").textContent = don.sponsorsTitle;
+      if (don.sponsorsBody) document.getElementById("don-sponsors-body").textContent = don.sponsorsBody;
+      if (don.sponsorsCta) document.getElementById("don-sponsors-cta").querySelector("span").textContent = don.sponsorsCta;
+      if (don.sponsorsUrl) document.getElementById("don-sponsors-cta").href = don.sponsorsUrl;
+
+      const cif = org.cif || "49512780";
+      document.getElementById("don-cif-label").textContent = `CIF: ${cif}`;
+      document.getElementById("copy-cif").addEventListener("click", () => window.ArtpulseShell.copyText(cif, `CIF ${cif}`));
+
+      // Draft-safe internal links
+      ["hero-cta", "story-more-link", "artists-more-link", "full-cal-link", "sustine-more-link"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = window.ArtpulseShell.withDraftParam(el.getAttribute("href"));
+      });
+      if (site.hero && site.hero.ctaLabel) document.getElementById("hero-cta").textContent = site.hero.ctaLabel;
+
+      function syncHeroWithTheme(theme, opts) {
+        document.getElementById("hero-kicker").textContent = (site.hero && !state.isManualTheme && theme.id === "gradina-vara" && site.hero.kicker) || theme.heroKicker;
+        document.getElementById("hero-headline").textContent = (site.hero && !state.isManualTheme && theme.id === "gradina-vara" && site.hero.headline) || theme.heroHeadline;
+        const note = document.getElementById("hero-next-note");
+        if (opts && opts.sourceEvent) {
+          note.textContent = `Previzualizare tematică: ${opts.sourceEvent.title} (${opts.sourceEvent.displayDate})`;
+        } else if (state.nextMajorEvent && !state.isManualTheme) {
+          note.textContent = `Următorul reper major: ${state.nextMajorEvent.title} · ${state.nextMajorEvent.displayDate}`;
+        } else {
+          note.textContent = theme.seasonNote;
+        }
+      }
+
+      const activeTheme = window.ARTPULSE_THEMES[state.activeThemeId] || window.ARTPULSE_THEMES["gradina-vara"];
+      syncHeroWithTheme(activeTheme);
+      window.addEventListener("artpulse:themechange", (e) => syncHeroWithTheme(e.detail.theme, e.detail.options));
+
+      window.ArtpulseCalendar.mountCalendar({ enableGridView: false });
+      window.ArtpulseShell.bindPlaceholderLinks(document);
+    });
+  </script>
 </body>
 </html>

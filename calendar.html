@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendar &amp; Arhivă — Asociația Artpulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..500,0..1&display=block" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <section class="container section-block" style="padding-bottom:32px;">
+      <div class="page-hero block-mint">
+        <span class="font-label text-primary-ink">Stagiune Vie &amp; Arhivă 2024–2027</span>
+        <h1 class="font-headline page-hero-title text-primary-ink">Calendarul complet al serilor Artpulse.</h1>
+        <p class="page-hero-lead">
+          Răsfoiește pe luni sau caută în întreaga arhivă. Fiecare eveniment are propria direcție artistică — apasă pe orice zi marcată ca să descoperi cine cântă, unde are loc și să testezi atmosfera ei pe întreg site-ul.
+        </p>
+      </div>
+    </section>
+
+    <section class="container section-block">
+      <div class="calendar-shell">
+        <div class="calendar-header">
+          <div class="view-toggle" role="group" aria-label="Mod vizualizare calendar">
+            <button type="button" class="view-toggle-btn is-active" data-cal-view="grid">
+              <span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px;">calendar_month</span>
+              <span>Vedere Lunară</span>
+            </button>
+            <button type="button" class="view-toggle-btn" data-cal-view="list">
+              <span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px;">view_agenda</span>
+              <span>Listă &amp; Arhivă</span>
+            </button>
+          </div>
+
+          <div class="calendar-controls">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <input id="cal-search" type="search" placeholder="Caută spectacol, artist, locație..."
+                style="padding:8px 14px;border-radius:9999px;border:1px solid var(--outline-variant);background:var(--surface);font-size:13.5px;min-width:230px;" />
+              <div class="filter-group" role="tablist">
+                <button type="button" class="filter-pill is-active" data-filter="all">Toate</button>
+                <button type="button" class="filter-pill" data-filter="upcoming">Viitoare</button>
+                <button type="button" class="filter-pill" data-filter="past">Arhivă</button>
+              </div>
+            </div>
+            <div class="filter-group">
+              <button type="button" class="year-pill is-active" data-year="all">Toți anii</button>
+              <button type="button" class="year-pill" data-year="2027">2027</button>
+              <button type="button" class="year-pill" data-year="2026">2026</button>
+              <button type="button" class="year-pill" data-year="2025">2025</button>
+              <button type="button" class="year-pill" data-year="2024">2024</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="calendar-layout">
+          <!-- Left 5 cols: EITHER Monthly Grid OR Scrollable Event List -->
+          <div style="grid-column:span 5;min-width:0;" class="cal-left-col">
+            <div id="month-cal-box" class="month-cal-box">
+              <div class="month-cal-nav">
+                <button type="button" id="month-prev" class="month-nav-btn" aria-label="Luna anterioară">
+                  <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+                </button>
+                <strong id="month-cal-label" class="font-headline headline-md">Iulie 2027</strong>
+                <button type="button" id="month-next" class="month-nav-btn" aria-label="Luna următoare">
+                  <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                </button>
+              </div>
+
+              <div id="month-quick-jumps" class="month-quick-jumps" aria-label="Salt rapid la lunile cu evenimente"></div>
+
+              <div class="month-grid-weekdays">
+                <span>LUN</span><span>MAR</span><span>MIE</span><span>JOI</span><span>VIN</span><span>SÂM</span><span>DUM</span>
+              </div>
+              <div id="month-grid-days" class="month-grid-days"></div>
+            </div>
+
+            <div id="event-list" class="event-list" hidden aria-label="Lista de evenimente"></div>
+          </div>
+
+          <!-- Right 7 cols: Event Spotlight -->
+          <aside class="event-spotlight" aria-live="polite">
+            <div class="spotlight-top">
+              <div class="spotlight-badges">
+                <span id="sp-status" class="status-badge font-label">Eveniment Viitor</span>
+                <span class="theme-badge font-label">
+                  <span id="sp-theme-dot" class="theme-dot-inline"></span>
+                  <span id="sp-theme-name">Grădina de Vară</span>
+                </span>
+              </div>
+              <span id="sp-datetime" class="font-label text-muted tabular-nums">9 – 11 Iulie 2027 · Ora 19:00</span>
+            </div>
+
+            <h2 id="sp-title" class="font-headline headline-lg">Festivalul Artpulse — Ediția a IV-a</h2>
+
+            <div class="spotlight-what">
+              <span id="sp-what-label" class="font-label text-tertiary-ink">Ce se întâmplă</span>
+              <p id="sp-what"></p>
+            </div>
+
+            <div class="spotlight-two-col">
+              <div class="spotlight-box block-mint">
+                <span class="font-label text-primary-ink">Cine cântă / participă</span>
+                <p id="sp-who"></p>
+              </div>
+              <div class="spotlight-box block-peach">
+                <span class="font-label text-secondary-ink">Unde are loc</span>
+                <p id="sp-where"></p>
+              </div>
+            </div>
+
+            <div class="spotlight-actions">
+              <span id="sp-partner" class="text-muted" style="font-size:13.5px;">Partener: Muzeul Municipiului București</span>
+              <div class="action-row">
+                <button type="button" id="sp-preview-theme" class="btn-secondary">Încearcă atmosfera pe site</button>
+                <button type="button" id="sp-primary-action" class="btn-primary">Adaugă în calendar (.ics)</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/themes.js"></script>
+  <script src="js/site-shell.js"></script>
+  <script src="js/calendar-widget.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async function () {
+      await window.ArtpulseShell.boot("calendar");
+      window.ArtpulseCalendar.mountCalendar({ enableGridView: true });
+    });
+  </script>
+  <style>
+    @media (max-width: 1024px) {
+      .cal-left-col { grid-column: span 12 !important; }
+    }
+  </style>
+</body>
+</html>

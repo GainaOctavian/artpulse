@@ -48,6 +48,59 @@ body {
   gap: 8px;
 }
 
+/* 4-Tab Bar */
+.admin-tabs-bar {
+  background-color: var(--surface-low);
+  border-top: 1px solid var(--outline-variant);
+}
+
+.admin-tabs-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-block: 8px;
+}
+
+.admin-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  transition: background-color var(--ease-state), color var(--ease-state), border-color var(--ease-state);
+}
+
+.admin-tab .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.admin-tab:hover {
+  background-color: var(--surface);
+  color: var(--on-surface);
+}
+
+.admin-tab.is-active {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.admin-single-col {
+  padding-block: 24px 48px;
+  max-width: 980px;
+}
+
+.admin-section-sub {
+  margin: 8px 0 0;
+  color: var(--secondary);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--outline-variant);
+}
+
 .sync-badge {
   padding: 6px 12px;
   border-radius: var(--radius-full);

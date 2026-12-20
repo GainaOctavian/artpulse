@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Despre Noi &amp; Transparență — Asociația Artpulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..500,0..1&display=block" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <section class="container section-block" style="padding-bottom:32px;">
+      <div class="page-hero block-peach">
+        <span class="font-label text-secondary-ink">ONG Cultural · Înființată 1 Februarie 2024</span>
+        <h1 class="font-headline page-hero-title text-secondary-ink">Credem într-o cultură vie, deschisă tuturor vârstelor.</h1>
+        <p id="about-lead" class="page-hero-lead"></p>
+      </div>
+    </section>
+
+    <!-- Festival Editions Timeline -->
+    <section class="container section-block">
+      <div style="margin-bottom:20px;">
+        <span class="font-label text-muted">Evoluția Proiectului Fanion</span>
+        <h2 class="font-headline headline-lg" style="margin-top:4px;">Edițiile Festivalului Artpulse</h2>
+      </div>
+      <div class="timeline-grid">
+        <article class="poster-block block-cream">
+          <div>
+            <span class="font-label text-secondary-ink">Ed. I · 10–14 Iul 2024</span>
+            <h3 class="font-headline headline-md" style="margin:8px 0;">Debutul în Grădină</h3>
+            <p style="margin:0;font-size:14px;">Peste 50 de artiști, recitalul „Te iubesc”, Gale de Musical &amp; Operă, „Motanul încălțat”, „Traseul artei” și „O noapte furtunoasă”.</p>
+          </div>
+        </article>
+        <article class="poster-block block-lavender">
+          <div>
+            <span class="font-label text-tertiary-ink">Ed. II · 11–13 Iul 2025</span>
+            <h3 class="font-headline headline-md" style="margin:8px 0;">Tradiție &amp; Cyber</h3>
+            <p style="margin:0;font-size:14px;">Conceptul Cyber cu videomapping și sintetizatoare, „Graiul dulce românesc”, „Jazz in the city” și Trio Equilibrium.</p>
+          </div>
+        </article>
+        <article class="poster-block block-mint">
+          <div>
+            <span class="font-label text-primary-ink">Ed. III · 10–12 Iul 2026</span>
+            <h3 class="font-headline headline-md" style="margin:8px 0;">Orchestră &amp; Invitați</h3>
+            <p style="margin:0;font-size:14px;">ArtpulseVox, opera „Suor Angelica” de G. Puccini și Gala cu Orchestra Artpulse și soliști din Bulgaria și Armenia.</p>
+          </div>
+        </article>
+        <article class="poster-block block-peach">
+          <div>
+            <span class="font-label text-secondary-ink">Ed. IV · Iulie 2027</span>
+            <h3 class="font-headline headline-md" style="margin:8px 0;">Următorul Capitol</h3>
+            <p style="margin:0;font-size:14px;">Revenim pe Calea Victoriei 151 cu noi montări în aer liber, tineri soliști UNMB și ateliere pentru familii.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Partners -->
+    <section class="container section-block">
+      <div style="margin-bottom:20px;">
+        <span class="font-label text-muted">Colaborări &amp; Spații Culturale</span>
+        <h2 class="font-headline headline-lg" style="margin-top:4px;">Parteneri &amp; Prieteni</h2>
+      </div>
+      <div id="partners-grid" class="partners-grid"></div>
+    </section>
+
+    <!-- Transparency -->
+    <section class="container section-block">
+      <div class="poster-block block-cream">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;align-items:flex-start;">
+          <div style="max-width:600px;display:flex;flex-direction:column;gap:10px;">
+            <span class="font-label text-secondary-ink">Transparență ONG</span>
+            <h2 class="font-headline headline-lg">Date oficiale &amp; Rapoarte de activitate</h2>
+            <p style="margin:0;font-size:14.5px;">
+              Asociația Artpulse este o organizație non-profit activă, cu sediul în București (Sector 3). Publicăm deschis datele fiscale și rapoartele anuale pentru încrederea donatorilor și sponsorilor.
+            </p>
+            <div class="cif-row">
+              <span id="about-cif" class="font-label tabular-nums">CIF: 49512780</span>
+              <button type="button" id="about-copy-cif" class="copy-btn">Copiază CIF</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;min-width:260px;">
+            <span class="font-label text-muted">Documente (placeholdere PDF)</span>
+            <a id="rep-2025" href="#raport-2025-placeholder" class="btn-secondary" data-ext-label="Raport anual 2025 (PDF)">Raport de activitate 2025 (PDF)</a>
+            <a id="rep-2024" href="#raport-2024-placeholder" class="btn-secondary" data-ext-label="Raport anual 2024 (PDF)">Raport de activitate 2024 (PDF)</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/themes.js"></script>
+  <script src="js/site-shell.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async function () {
+      const state = await window.ArtpulseShell.boot("despre");
+      const site = state.site || {};
+      const story = site.story || {};
+      const org = site.org || {};
+      const partners = site.partners || [];
+
+      document.getElementById("about-lead").textContent = story.body || "";
+      const cif = org.cif || "49512780";
+      document.getElementById("about-cif").textContent = `CIF: ${cif} · Înființată ${org.founded || "1 Februarie 2024"}`;
+      document.getElementById("about-copy-cif").addEventListener("click", () => window.ArtpulseShell.copyText(cif, `CIF ${cif}`));
+
+      document.getElementById("partners-grid").innerHTML = partners.map((p) => `
+        <div class="partner-tile">
+          <strong style="font-size:15px;">${p.name}</strong>
+          <span class="text-muted" style="font-size:13.5px;">${p.note}</span>
+        </div>
+      `).join("");
+
+      if (site.links && site.links.report2025) document.getElementById("rep-2025").href = site.links.report2025;
+      if (site.links && site.links.report2024) document.getElementById("rep-2024").href = site.links.report2024;
+      window.ArtpulseShell.bindPlaceholderLinks(document);
+    });
+  </script>
+</body>
+</html>

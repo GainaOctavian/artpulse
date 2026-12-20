@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Artiști &amp; Ansambluri — Asociația Artpulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..500,0..1&display=block" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <section class="container section-block" style="padding-bottom:32px;">
+      <div class="page-hero block-lavender">
+        <span class="font-label text-tertiary-ink">Vocile și Instrumentiștii Artpulse</span>
+        <h1 class="font-headline page-hero-title text-tertiary-ink">Artiști, ansambluri și tineri care dau viață scenei.</h1>
+        <p class="page-hero-lead">
+          De la Orchestra Artpulse și ansamblul vocal feminin ArtpulseVox, până la studenți UNMB, dansatori, actori și invitați internaționali — descoperă comunitatea din spatele fiecărei seri.
+        </p>
+      </div>
+    </section>
+
+    <section class="container section-block">
+      <div id="artists-grid" class="artists-grid"></div>
+    </section>
+
+    <!-- Call for Young Artists & Volunteers -->
+    <section class="container section-block">
+      <div class="poster-block block-peach" style="flex-direction:row;flex-wrap:wrap;align-items:center;">
+        <div style="max-width:680px;display:flex;flex-direction:column;gap:10px;">
+          <span class="font-label text-secondary-ink">Apel Deschis · Comunitate</span>
+          <h2 class="font-headline headline-lg text-secondary-ink">Ești tânăr muzician, artist vizual sau vrei să fii voluntar?</h2>
+          <p style="margin:0;">
+            Încurajăm studenții, absolvenții și voluntarii pasionați de cultură să ni se alăture pentru edițiile următoare ale Festivalului Artpulse și stagiunile din București.
+          </p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <a id="btn-artist-apply" href="#aplica-artist-placeholder" class="btn-primary" data-ext-label="Formular aplicare artist">Aplică ca artist (placeholder)</a>
+          <a id="btn-volunteer-apply" href="#voluntari-placeholder" class="btn-secondary" data-ext-label="Formular voluntariat">Înscrie-te ca voluntar</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/themes.js"></script>
+  <script src="js/site-shell.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async function () {
+      const state = await window.ArtpulseShell.boot("artisti");
+      const site = state.site || {};
+      const artists = site.artists || [];
+      const links = site.links || {};
+
+      const accentClassMap = {
+        mint: { bg: "block-mint", ink: "text-primary-ink" },
+        peach: { bg: "block-peach", ink: "text-secondary-ink" },
+        lavender: { bg: "block-lavender", ink: "text-tertiary-ink" },
+        cream: { bg: "block-cream", ink: "text-secondary-ink" }
+      };
+
+      const grid = document.getElementById("artists-grid");
+      grid.innerHTML = artists.map((a) => {
+        const sty = accentClassMap[a.accent] || accentClassMap.mint;
+        return `
+          <article class="poster-block ${sty.bg}">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="font-label ${sty.ink}">${a.tag || "Ansamblu"}</span>
+                <span class="surface-pill">${a.role || ""}</span>
+              </div>
+              <h2 class="font-headline headline-lg ${sty.ink}">${a.name}</h2>
+              <p style="margin:0;">${a.bio}</p>
+            </div>
+            <a href="${window.ArtpulseShell.withDraftParam("calendar.html")}" class="inline-arrow-link ${sty.ink}">
+              <span>Vezi aparițiile în calendar</span>
+              <span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px;">arrow_forward</span>
+            </a>
+          </article>
+        `;
+      }).join("");
+
+      if (links.artistApply) document.getElementById("btn-artist-apply").href = links.artistApply;
+      if (links.volunteer) document.getElementById("btn-volunteer-apply").href = links.volunteer;
+      window.ArtpulseShell.bindPlaceholderLinks(document);
+    });
+  </script>
+</body>
+</html>
