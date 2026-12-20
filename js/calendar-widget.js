@@ -70,8 +70,8 @@
         primaryAction.textContent = "Adaugă în calendar (.ics)";
         primaryAction.onclick = () => shell.downloadICS(ev);
       } else {
-        primaryAction.textContent = "Galerie & arhivă (placeholder)";
-        primaryAction.onclick = () => shell.showToast("Link placeholder — aici vei adăuga albumul foto al evenimentului.");
+        primaryAction.textContent = "Galerie & arhivă foto";
+        primaryAction.onclick = () => shell.showToast("Galerie foto neconfigurată încă — linkul se poate adăuga din Studio Admin.");
       }
     }
 

@@ -91,7 +91,13 @@ body {
 
 .admin-single-col {
   padding-block: 24px 48px;
-  max-width: 980px;
+}
+
+.admin-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
 }
 
 .admin-section-sub {
@@ -161,7 +167,7 @@ body {
   align-items: start;
 }
 
-/* Left Sidebar */
+/* Left Sidebar — clears 122px sticky topbar cleanly */
 .admin-sidebar {
   background-color: var(--surface);
   border: 1px solid var(--outline-variant);
@@ -171,8 +177,8 @@ body {
   flex-direction: column;
   gap: 14px;
   position: sticky;
-  top: 82px;
-  max-height: calc(100vh - 104px);
+  top: 136px;
+  max-height: calc(100vh - 156px);
 }
 
 .admin-sidebar-head {
@@ -389,14 +395,25 @@ body {
 
 .theme-option-btn {
   text-align: left;
-  padding: 12px;
+  padding: 11px 12px;
   border-radius: 14px;
   border: 2px solid transparent;
   background-color: var(--surface);
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 8px;
+  min-height: 74px;
   transition: transform var(--ease-state), border-color var(--ease-state);
+}
+
+.theme-option-name {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .theme-option-btn:hover {
@@ -414,16 +431,10 @@ body {
 }
 
 .theme-swatches-row span {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border-radius: 9999px;
   border: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-.theme-option-name {
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.25;
 }
 
 .upload-pill {
@@ -551,7 +562,8 @@ body {
 }
 
 @media (max-width: 1024px) {
-  .admin-workspace {
+  .admin-workspace,
+  .admin-two-col {
     grid-template-columns: 1fr;
   }
   .admin-sidebar {

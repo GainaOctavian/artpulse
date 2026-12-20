@@ -159,35 +159,36 @@
             <textarea id="f-who" rows="2" class="admin-input" required placeholder="ex. Orchestra Artpulse, ArtpulseVox, soliști UNMB..."></textarea>
           </div>
 
-          <div class="form-field">
+          <div class="form-field form-span-2">
             <label for="f-where" class="form-label">Unde are loc *</label>
-            <input id="f-where" type="text" class="admin-input" required placeholder="ex. Grădina Casei Filipescu-Cesianu, Calea Victoriei 151" />
+            <input id="f-where" type="text" class="admin-input" required placeholder="ex. Grădina Casei Filipescu-Cesianu, Calea Victoriei 151, București" />
           </div>
 
           <div class="form-field">
             <label for="f-partner" class="form-label">Partener (opțional)</label>
             <input id="f-partner" type="text" class="admin-input" placeholder="ex. Muzeul Municipiului București" />
           </div>
-        </div>
-
-        <div class="form-grid">
-          <div class="form-field">
-            <label for="f-image" class="form-label">Imagine eveniment</label>
-            <select id="f-image" class="admin-input">
-              <option value="assets/images/hero-gradina.jpg">Grădina de Vară (implicit)</option>
-              <option value="assets/images/artpulse-ensemble.jpg">Ansamblu Artpulse (implicit)</option>
-            </select>
-            <label class="upload-pill">
-              <span class="material-symbols-outlined" aria-hidden="true" style="font-size:16px;">photo_camera</span>
-              <span id="upload-label">Încarcă poză nouă (.jpg / .png / .webp)</span>
-              <input id="f-image-upload" type="file" accept="image/jpeg,image/png,image/webp" hidden />
-            </label>
-          </div>
 
           <div class="form-field">
             <label for="f-link" class="form-label">Link bilete / galerie foto (opțional)</label>
-            <input id="f-link" type="text" class="admin-input" placeholder="https://... (sau lasă placeholder)" />
-            <span class="form-hint">Pentru evenimente viitoare apare ca link bilete; pentru arhivă, ca album foto.</span>
+            <input id="f-link" type="text" class="admin-input" placeholder="https://... (opțional)" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field form-span-2">
+            <label for="f-image" class="form-label">Imagine eveniment</label>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+              <select id="f-image" class="admin-input" style="flex:1;min-width:220px;">
+                <option value="assets/images/hero-gradina.jpg">Grădina de Vară (implicit)</option>
+                <option value="assets/images/artpulse-ensemble.jpg">Ansamblu Artpulse (implicit)</option>
+              </select>
+              <label class="upload-pill" style="margin-top:0;padding:10px 16px;">
+                <span class="material-symbols-outlined" aria-hidden="true" style="font-size:17px;">photo_camera</span>
+                <span id="upload-label">Încarcă poză nouă (.jpg / .png / .webp)</span>
+                <input id="f-image-upload" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+              </label>
+            </div>
           </div>
         </div>
 
@@ -229,108 +230,111 @@
 
   <!-- TAB 2: TEXTE SITE, DONAȚII & LINKURI -->
   <section id="panel-content" class="admin-container admin-single-col" role="tabpanel" hidden>
-    <form id="site-content-form" class="admin-card" autocomplete="off">
-      <div class="admin-card-head">
-        <div>
-          <span class="font-label text-primary-ink">Conținut General Site</span>
-          <h2 class="font-headline headline-lg" style="margin-top:2px;">Homepage, Donații, Date Fiscale &amp; Linkuri Social Media</h2>
-        </div>
-        <button type="submit" class="btn-primary admin-btn-sm">
-          <span class="material-symbols-outlined" aria-hidden="true">check</span>
-          <span>Salvează textele</span>
-        </button>
-      </div>
+    <form id="site-content-form" autocomplete="off">
+      <div class="admin-two-col">
+        <div class="admin-card">
+          <div class="admin-card-head">
+            <div>
+              <span class="font-label text-primary-ink">Prima Pagină &amp; Donații</span>
+              <h2 class="font-headline headline-md" style="margin-top:2px;">Hero, Poveste &amp; Formular 230</h2>
+            </div>
+          </div>
 
-      <h3 class="admin-section-sub font-label">1. Prima pagină (Hero &amp; Poveste)</h3>
-      <div class="form-grid">
-        <div class="form-field form-span-2">
-          <label for="s-hero-headline" class="form-label">Titlu mare Hero</label>
-          <input id="s-hero-headline" type="text" class="admin-input" />
+          <div class="form-grid">
+            <div class="form-field form-span-2">
+              <label for="s-hero-headline" class="form-label">Titlu mare Hero</label>
+              <input id="s-hero-headline" type="text" class="admin-input" />
+            </div>
+            <div class="form-field">
+              <label for="s-hero-kicker" class="form-label">Etichetă Hero</label>
+              <input id="s-hero-kicker" type="text" class="admin-input" />
+            </div>
+            <div class="form-field">
+              <label for="s-hero-cta" class="form-label">Text buton Hero</label>
+              <input id="s-hero-cta" type="text" class="admin-input" />
+            </div>
+            <div class="form-field form-span-2">
+              <label for="s-story-headline" class="form-label">Titlu „Povestea Artpulse”</label>
+              <input id="s-story-headline" type="text" class="admin-input" />
+            </div>
+            <div class="form-field form-span-2">
+              <label for="s-story-body" class="form-label">Descriere asociație (Acasă &amp; Despre noi)</label>
+              <textarea id="s-story-body" rows="3" class="admin-input"></textarea>
+            </div>
+            <div class="form-field form-span-2">
+              <label for="s-don-230-body" class="form-label">Mesaj Redirecționare 3,5% (Formular 230)</label>
+              <textarea id="s-don-230-body" rows="2" class="admin-input"></textarea>
+            </div>
+            <div class="form-field">
+              <label for="s-don-230-url" class="form-label">Link Formular 230</label>
+              <input id="s-don-230-url" type="text" class="admin-input" placeholder="https://formular230.ro/..." />
+            </div>
+            <div class="form-field">
+              <label for="s-don-online-url" class="form-label">Link Donații online</label>
+              <input id="s-don-online-url" type="text" class="admin-input" placeholder="https://..." />
+            </div>
+          </div>
         </div>
-        <div class="form-field">
-          <label for="s-hero-kicker" class="form-label">Etichetă Hero (deasupra titlului)</label>
-          <input id="s-hero-kicker" type="text" class="admin-input" />
-        </div>
-        <div class="form-field">
-          <label for="s-hero-cta" class="form-label">Text buton principal Hero</label>
-          <input id="s-hero-cta" type="text" class="admin-input" />
-        </div>
-        <div class="form-field form-span-2">
-          <label for="s-story-headline" class="form-label">Titlu secțiune „Povestea Artpulse”</label>
-          <input id="s-story-headline" type="text" class="admin-input" />
-        </div>
-        <div class="form-field form-span-2">
-          <label for="s-story-body" class="form-label">Descriere asociație (apare pe Acasă &amp; Despre noi)</label>
-          <textarea id="s-story-body" rows="3" class="admin-input"></textarea>
-        </div>
-      </div>
 
-      <h3 class="admin-section-sub font-label">2. Zona „Susține / Donează” &amp; Date ONG</h3>
-      <div class="form-grid">
-        <div class="form-field">
-          <label for="s-org-cif" class="form-label">CIF Asociație</label>
-          <input id="s-org-cif" type="text" class="admin-input" />
-        </div>
-        <div class="form-field">
-          <label for="s-org-iban" class="form-label">Cont IBAN donații</label>
-          <input id="s-org-iban" type="text" class="admin-input" />
-        </div>
-        <div class="form-field">
-          <label for="s-org-email" class="form-label">Email contact</label>
-          <input id="s-org-email" type="text" class="admin-input" />
-        </div>
-        <div class="form-field">
-          <label for="s-org-phone" class="form-label">Telefon contact</label>
-          <input id="s-org-phone" type="text" class="admin-input" />
-        </div>
-        <div class="form-field">
-          <label for="s-don-230-url" class="form-label">Link Formular 230 (3,5%)</label>
-          <input id="s-don-230-url" type="text" class="admin-input" placeholder="https://formular230.ro/..." />
-        </div>
-        <div class="form-field">
-          <label for="s-don-online-url" class="form-label">Link Donații online (Stripe / Patreon / etc.)</label>
-          <input id="s-don-online-url" type="text" class="admin-input" placeholder="https://..." />
-        </div>
-        <div class="form-field form-span-2">
-          <label for="s-don-230-body" class="form-label">Mesaj Redirecționare 3,5%</label>
-          <textarea id="s-don-230-body" rows="2" class="admin-input"></textarea>
-        </div>
-      </div>
+        <div class="admin-card">
+          <div class="admin-card-head">
+            <div>
+              <span class="font-label text-secondary-ink">Date Oficiale &amp; Social Media</span>
+              <h2 class="font-headline headline-md" style="margin-top:2px;">Contact, IBAN &amp; Linkuri Externe</h2>
+            </div>
+          </div>
 
-      <h3 class="admin-section-sub font-label">3. Linkuri Externe (Social Media &amp; Implicare)</h3>
-      <div class="form-grid">
-        <div class="form-field">
-          <label for="s-link-ig" class="form-label">Instagram</label>
-          <input id="s-link-ig" type="text" class="admin-input" placeholder="https://instagram.com/..." />
-        </div>
-        <div class="form-field">
-          <label for="s-link-fb" class="form-label">Facebook</label>
-          <input id="s-link-fb" type="text" class="admin-input" placeholder="https://facebook.com/..." />
-        </div>
-        <div class="form-field">
-          <label for="s-link-yt" class="form-label">YouTube</label>
-          <input id="s-link-yt" type="text" class="admin-input" placeholder="https://youtube.com/..." />
-        </div>
-        <div class="form-field">
-          <label for="s-link-vol" class="form-label">Link formular Voluntari</label>
-          <input id="s-link-vol" type="text" class="admin-input" placeholder="https://forms.gle/..." />
-        </div>
-        <div class="form-field">
-          <label for="s-link-art" class="form-label">Link formular Aplicare Artist</label>
-          <input id="s-link-art" type="text" class="admin-input" placeholder="https://forms.gle/..." />
-        </div>
-        <div class="form-field">
-          <label for="s-link-mmb" class="form-label">Link Muzeul Municipiului București</label>
-          <input id="s-link-mmb" type="text" class="admin-input" placeholder="https://muzeulbucurestiului.ro" />
-        </div>
-      </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="s-org-cif" class="form-label">CIF Asociație</label>
+              <input id="s-org-cif" type="text" class="admin-input" />
+            </div>
+            <div class="form-field">
+              <label for="s-org-iban" class="form-label">Cont IBAN donații</label>
+              <input id="s-org-iban" type="text" class="admin-input" />
+            </div>
+            <div class="form-field">
+              <label for="s-org-email" class="form-label">Email contact</label>
+              <input id="s-org-email" type="text" class="admin-input" />
+            </div>
+            <div class="form-field">
+              <label for="s-org-phone" class="form-label">Telefon contact</label>
+              <input id="s-org-phone" type="text" class="admin-input" />
+            </div>
+            <div class="form-field">
+              <label for="s-link-ig" class="form-label">Instagram</label>
+              <input id="s-link-ig" type="text" class="admin-input" placeholder="https://instagram.com/..." />
+            </div>
+            <div class="form-field">
+              <label for="s-link-fb" class="form-label">Facebook</label>
+              <input id="s-link-fb" type="text" class="admin-input" placeholder="https://facebook.com/..." />
+            </div>
+            <div class="form-field">
+              <label for="s-link-yt" class="form-label">YouTube</label>
+              <input id="s-link-yt" type="text" class="admin-input" placeholder="https://youtube.com/..." />
+            </div>
+            <div class="form-field">
+              <label for="s-link-mmb" class="form-label">Muzeul Municipiului București</label>
+              <input id="s-link-mmb" type="text" class="admin-input" placeholder="https://muzeulbucurestiului.ro" />
+            </div>
+            <div class="form-field">
+              <label for="s-link-vol" class="form-label">Formular Voluntari</label>
+              <input id="s-link-vol" type="text" class="admin-input" placeholder="https://forms.gle/..." />
+            </div>
+            <div class="form-field">
+              <label for="s-link-art" class="form-label">Formular Aplicare Artist</label>
+              <input id="s-link-art" type="text" class="admin-input" placeholder="https://forms.gle/..." />
+            </div>
+          </div>
 
-      <div class="form-footer">
-        <span class="form-hint">Toate paginile (Acasă, Despre, Artiști, Susține) citesc automat aceste câmpuri din data/site.json.</span>
-        <button type="submit" class="btn-primary">
-          <span class="material-symbols-outlined" aria-hidden="true">check</span>
-          <span>Salvează modificările</span>
-        </button>
+          <div class="form-footer">
+            <span class="form-hint">Se aplică automat pe toate paginile site-ului.</span>
+            <button type="submit" class="btn-primary">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>Salvează modificările</span>
+            </button>
+          </div>
+        </div>
       </div>
     </form>
   </section>
@@ -402,62 +406,64 @@
 
   <!-- TAB 4: PUBLICARE & DOMENIU -->
   <section id="panel-publish" class="admin-container admin-single-col" role="tabpanel" hidden>
-    <div class="admin-card">
-      <div class="admin-card-head">
-        <div>
-          <span class="font-label text-primary-ink">Publicare directă pe GitHub Pages</span>
-          <h2 class="font-headline headline-lg" style="margin-top:2px;">Conectare publicare cu 1 click</h2>
+    <div class="admin-two-col">
+      <div class="admin-card">
+        <div class="admin-card-head">
+          <div>
+            <span class="font-label text-primary-ink">Publicare directă pe GitHub Pages</span>
+            <h2 class="font-headline headline-md" style="margin-top:2px;">Conectare publicare cu 1 click</h2>
+          </div>
         </div>
-        <button type="button" id="btn-publish-2" class="btn-primary">
-          <span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>
-          <span>Publică tot acum</span>
-        </button>
+
+        <p class="form-hint">
+          Configurează o singură dată pe acest browser. Tokenul rămâne salvat <strong>doar local în browserul tău</strong> și permite butonului „Publică pe site” de sus să actualizeze <code>data/events.json</code>, <code>data/site.json</code> și pozele noi în ~30 secunde.
+        </p>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="gh-owner" class="form-label">Owner GitHub</label>
+            <input id="gh-owner" type="text" class="admin-input" value="GainaOctavian" />
+          </div>
+          <div class="form-field">
+            <label for="gh-repo" class="form-label">Repository</label>
+            <input id="gh-repo" type="text" class="admin-input" value="artpulse" />
+          </div>
+          <div class="form-field">
+            <label for="gh-branch" class="form-label">Branch</label>
+            <input id="gh-branch" type="text" class="admin-input" value="main" />
+          </div>
+          <div class="form-field">
+            <label for="gh-token" class="form-label">GitHub Token (Contents: Read &amp; Write)</label>
+            <input id="gh-token" type="password" class="admin-input" placeholder="github_pat_..." />
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <button type="button" id="btn-disconnect-gh" class="btn-danger admin-btn-sm">Deconectează</button>
+          <button type="button" id="btn-save-gh" class="btn-primary admin-btn-sm">Salvează conexiunea</button>
+        </div>
       </div>
 
-      <p class="form-hint">
-        Configurează o singură dată pe acest browser. Tokenul rămâne salvat <strong>doar local în browserul tău</strong> și actualizează simultan <code>data/events.json</code>, <code>data/site.json</code> și pozele noi în ~30 secunde.
-      </p>
-
-      <div class="form-grid">
-        <div class="form-field">
-          <label for="gh-owner" class="form-label">Owner GitHub</label>
-          <input id="gh-owner" type="text" class="admin-input" value="GainaOctavian" />
+      <div class="admin-card">
+        <div class="admin-card-head">
+          <div>
+            <span class="font-label text-secondary-ink">Backup &amp; Predare Domeniu</span>
+            <h2 class="font-headline headline-md" style="margin-top:2px;">Export fișiere &amp; Ghid domeniu .ro</h2>
+          </div>
         </div>
-        <div class="form-field">
-          <label for="gh-repo" class="form-label">Repository</label>
-          <input id="gh-repo" type="text" class="admin-input" value="artpulse" />
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <button type="button" id="btn-download-events" class="btn-secondary admin-btn-sm">Descarcă events.json</button>
+          <button type="button" id="btn-download-site" class="btn-secondary admin-btn-sm">Descarcă site.json</button>
+          <button type="button" id="btn-reset-all" class="btn-danger admin-btn-sm">Resetează drafturile</button>
         </div>
-        <div class="form-field">
-          <label for="gh-branch" class="form-label">Branch</label>
-          <input id="gh-branch" type="text" class="admin-input" value="main" />
+        <div class="theme-picker-box">
+          <strong style="font-size:14px;">Checklist pentru domeniul propriu al asociației:</strong>
+          <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.65;">
+            <li>Domeniu <code>.ro</code> recomandat direct pe <strong>rotld.ro</strong> (~50–65 lei/an) sau <code>.org</code> pe Cloudflare Registrar / Porkbun (~45–50 lei/an).</li>
+            <li>Email oficial gratuit pe domeniu (<code>contact@artpulse.ro</code>) prin <strong>Google Workspace for Nonprofits</strong>.</li>
+            <li>Subdomeniu administrare (<code>admin.artpulse.ro</code>) mapat ușor prin DNS către folderul <code>/admin/</code>.</li>
+          </ul>
         </div>
-        <div class="form-field">
-          <label for="gh-token" class="form-label">GitHub Fine-Grained Token (Contents: Read &amp; Write)</label>
-          <input id="gh-token" type="password" class="admin-input" placeholder="github_pat_..." />
-        </div>
-      </div>
-
-      <div class="form-footer">
-        <button type="button" id="btn-disconnect-gh" class="btn-danger admin-btn-sm">Deconectează tokenul</button>
-        <button type="button" id="btn-save-gh" class="btn-primary admin-btn-sm">Salvează conexiunea</button>
-      </div>
-    </div>
-
-    <div class="admin-card" style="margin-top:20px;">
-      <span class="font-label text-secondary-ink">Backup &amp; Notițe Predare Domeniu</span>
-      <h3 class="font-headline headline-md" style="margin:0;">Export fișiere &amp; Ghid rapid domeniu .ro</h3>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;">
-        <button type="button" id="btn-download-events" class="btn-secondary admin-btn-sm">Descarcă events.json</button>
-        <button type="button" id="btn-download-site" class="btn-secondary admin-btn-sm">Descarcă site.json</button>
-        <button type="button" id="btn-reset-all" class="btn-danger admin-btn-sm">Resetează drafturile locale</button>
-      </div>
-      <div class="theme-picker-box" style="margin-top:6px;">
-        <strong style="font-size:14px;">Checklist pentru când asociația își ia domeniul propriu:</strong>
-        <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.65;">
-          <li>Domeniu <code>.ro</code> recomandat direct pe <strong>rotld.ro</strong> (~50–65 lei/an) sau <code>.org</code> pe Cloudflare Registrar / Porkbun (~45–50 lei/an).</li>
-          <li>Email oficial gratuit pe domeniu (<code>contact@artpulse.ro</code>) prin <strong>Google Workspace for Nonprofits</strong>.</li>
-          <li>Subdomeniu administrare (<code>admin.artpulse.ro</code>) mapat ușor prin DNS către folderul <code>/admin/</code>.</li>
-        </ul>
       </div>
     </div>
   </section>

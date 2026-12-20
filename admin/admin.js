@@ -472,7 +472,6 @@
       window.open("../index.html?draft=1", "_blank", "noopener");
     });
     document.getElementById("btn-publish").addEventListener("click", publishAllToGitHub);
-    document.getElementById("btn-publish-2").addEventListener("click", publishAllToGitHub);
 
     // Events CRUD
     document.getElementById("btn-new-event").addEventListener("click", startNewEvent);

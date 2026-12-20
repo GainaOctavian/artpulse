@@ -126,11 +126,11 @@
     const statusText = document.getElementById("atmosphere-text");
     if (statusText) {
       if (!state.isManualTheme && state.nextMajorEvent) {
-        statusText.innerHTML = `<strong>Atmosferă automată:</strong> ${theme.name} — pentru <em>${state.nextMajorEvent.title}</em>`;
+        statusText.innerHTML = `<strong>Atmosferă:</strong> ${theme.name} · <em>${state.nextMajorEvent.title}</em>`;
       } else if (opts.sourceEvent) {
-        statusText.innerHTML = `<strong>Atmosferă previzualizată:</strong> ${theme.name} — din <em>${opts.sourceEvent.title}</em>`;
+        statusText.innerHTML = `<strong>Previzualizare:</strong> ${theme.name} · <em>${opts.sourceEvent.title}</em>`;
       } else {
-        statusText.innerHTML = `<strong>Atmosferă activă:</strong> ${theme.name} — ${theme.seasonNote}`;
+        statusText.innerHTML = `<strong>Atmosferă:</strong> ${theme.name}`;
       }
     }
 
@@ -202,14 +202,21 @@
         </header>
       `;
 
-      // Render mood switcher
+      // Render compact single-row mood switcher
+      const shortNames = {
+        "gradina-vara": "Grădină",
+        "iarna-colinde": "Iarnă",
+        "toamna-fest": "Toamnă",
+        "opera-lirica": "Operă",
+        "cyber-modern": "Electric"
+      };
       const switcher = document.getElementById("atmosphere-switcher");
-      const autoBtn = `<button type="button" class="mood-pill" data-mood-btn="auto" title="Sincronizat automat cu următorul eveniment major">Auto (calendar)</button>`;
+      const autoBtn = `<button type="button" class="mood-pill" data-mood-btn="auto" title="Sincronizat automat cu următorul eveniment major">Auto</button>`;
       const themeBtns = Object.values(THEMES)
         .map((t) => `
-          <button type="button" class="mood-pill" data-mood-btn="${t.id}">
+          <button type="button" class="mood-pill" data-mood-btn="${t.id}" title="${t.name} — ${t.seasonNote}">
             <span class="mood-swatch" style="background:${t.vars["--primary"]}"></span>
-            <span>${t.name}</span>
+            <span>${shortNames[t.id] || t.name}</span>
           </button>
         `).join("");
       switcher.innerHTML = autoBtn + themeBtns;
@@ -273,7 +280,7 @@
                 <a href="${links.facebook || "#facebook"}" data-ext-label="Facebook Artpulse">Facebook</a>
                 <a href="${links.youtube || "#youtube"}" data-ext-label="YouTube Artpulse">YouTube</a>
                 <a href="${links.mmb || "#mmb"}" data-ext-label="Muzeul Municipiului București">Muzeul Municipiului București</a>
-                <a href="admin/index.html" style="opacity:0.75;">Administrare</a>
+                <a href="admin/index.html">Panou Administrare</a>
               </div>
             </div>
           </div>

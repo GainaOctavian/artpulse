@@ -5,11 +5,11 @@
     "subtitle": "ONG Cultural · București",
     "founded": "1 Februarie 2024",
     "cif": "49512780",
-    "iban": "RO00 XXXX XXXX XXXX XXXX XXXX (placeholder)",
-    "bank": "Banca parteneră (placeholder)",
+    "iban": "RO00 XXXX XXXX XXXX XXXX XXXX",
+    "bank": "Banca parteneră",
     "address": "Casa Filipescu-Cesianu · Calea Victoriei 151, București",
-    "email": "contact@artpulse.ro (placeholder)",
-    "phone": "+40 7XX XXX XXX (placeholder)"
+    "email": "contact@artpulse.ro",
+    "phone": "+40 7XX XXX XXX"
   },
   "hero": {
     "kicker": "Grădina Casei Filipescu-Cesianu · Calea Victoriei 151",
@@ -73,15 +73,15 @@
   "donations": {
     "form230Title": "Redirecționare 3,5% (Formular 230)",
     "form230Body": "Direcționează 3,5% din impozitul pe venit către Asociația Artpulse. Este gratuit pentru tine și finanțează direct concertele tinerilor muzicieni, partiturile și atelierele deschise publicului.",
-    "form230Cta": "Completează Formular 230 (placeholder)",
+    "form230Cta": "Completează Formular 230",
     "form230Url": "#formular-230",
-    "onlineTitle": "Donații online & transfer",
+    "onlineTitle": "Donații online",
     "onlineBody": "Contribuie punctual sau recurent la producțiile de operă în aer liber, sonorizare și spectacolele gratuite pentru copii.",
-    "onlineCta": "Donează online (placeholder)",
+    "onlineCta": "Donează online",
     "onlineUrl": "#donatii-online",
     "sponsorsTitle": "Sponsorizări companii",
     "sponsorsBody": "Susține cultura vie și tinerii artiști prin contract de sponsorizare. Transparență completă și rapoarte anuale de activitate.",
-    "sponsorsCta": "Solicită contract sponsorizare (placeholder)",
+    "sponsorsCta": "Contact sponsorizări",
     "sponsorsUrl": "#sponsorizari"
   },
   "links": {
