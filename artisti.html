@@ -53,7 +53,7 @@
   <script>
     document.addEventListener("DOMContentLoaded", async function () {
       const shell = window.ArtpulseShell;
-      const { esc, fold, safeUrl, searchText } = window.ArtpulseUtils;
+      const { esc, fold, safeUrl, searchText, t } = window.ArtpulseUtils;
       const { site, events } = await shell.boot("artisti");
       const links = (site && site.links) || {};
       const motifs = ["opera", "modern", "autumn", "botanical", "winter"];
@@ -70,7 +70,7 @@
               <p class="artist-role">${esc(a.role)}</p>
               <p>${esc(a.bio)}</p>
               ${shows ? `<a href="${esc(shell.withDraftParam(`calendar.html?q=${encodeURIComponent(a.name)}`))}" class="inline-arrow-link">
-                <span>${shows === 1 ? "O apariție" : `${shows} apariții`} în calendar</span>
+                <span>${esc(shows === 1 ? "O apariție în calendar" : t("{n} apariții în calendar", { n: shows }))}</span>
                 <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
               </a>` : ""}
             </div>

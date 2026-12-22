@@ -7,6 +7,7 @@ Site static (HTML/CSS/JS pur, zero build) pentru **Asociația Artpulse**, constr
 - **Previzualizare tematică live:** din bara de sus sau din butonul „Încearcă atmosfera pe site” al oricărui eveniment, poți vedea instant cum se transformă site-ul pentru fiecare tip de spectacol.
 - **Calendar interactiv complet (viitoare + arhivă 2024–2027):** filtre pe status și ani, fișă detaliată (ce se întâmplă, cine cântă, unde are loc), export real `.ics` pentru evenimentele viitoare.
 - **Pagină pentru fiecare eveniment** (`eveniment.html?id=...`), cu link de distribuit, imagine proprie pentru Facebook și WhatsApp și date pentru Google.
+- **Versiune în engleză** (`?lang=en`, butonul „EN” din antet). Traducerile sunt în `data/en.json` și se editează din admin, tab-ul „Engleză”. Un text netradus apare în română.
 - **Abonare la calendar** (`calendar.ics`): evenimentele noi apar singure în telefon.
 - **Afișe generate** din tema fiecărui eveniment (`js/art.js`), până există fotografii.
 - **Funcții pregătite, oprite:** anunț sus pe pagină, campanie de fonduri, newsletter, pagină de confidențialitate. Se pornesc din admin, tab-ul „Pagini & Funcții”.

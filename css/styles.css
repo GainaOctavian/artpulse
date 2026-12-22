@@ -219,6 +219,7 @@ button {
 }
 
 .main-nav {
+  margin-left: auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -240,6 +241,17 @@ button {
   background-color: var(--block-mint);
   color: var(--on-primary-container);
   font-weight: 600;
+}
+
+.is-translating body { visibility: hidden; }
+
+.lang-switch {
+  order: 1; /* after the menu on wide screens */
+  padding: 8px 4px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .mobile-menu-btn {
@@ -532,6 +544,10 @@ main:focus {
 @media (max-width: 760px) {
   .mobile-menu-btn {
     display: inline-flex;
+  }
+  .lang-switch {
+    order: 0;
+    margin-left: auto;
   }
   .main-nav {
     display: none;
@@ -1444,4 +1460,12 @@ main:focus {
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Phones: name, language and menu on one row. The word stays for screen readers. */
+@media (max-width: 480px) {
+  .header-inner { gap: 16px 8px; }
+  .brand-link { gap: 10px; }
+  .mobile-menu-btn { padding: 8px 12px; }
+  .mobile-menu-btn span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }

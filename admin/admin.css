@@ -608,3 +608,11 @@ body {
 
 .admin-tabs-inner { gap: 4px; }
 .admin-tab { padding-inline: 13px; }
+
+/* English texts, side by side with the Romanian ones */
+.tab-badge:not(:empty) { padding: 0 8px; border-radius: 9999px; background-color: var(--secondary); color: var(--on-secondary); font-size: 12px; }
+.en-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; padding: 14px 0; border-top: 1px solid var(--outline-variant); font-size: 14px; }
+.en-row.is-missing textarea { border-color: var(--secondary); border-width: 2px; }
+.en-row a { font-size: 13px; text-decoration: underline; }
+.en-footer { position: sticky; bottom: 0; padding-block: 14px; background-color: var(--surface); }
+@media (max-width: 700px) { .en-row { grid-template-columns: minmax(0, 1fr); } }

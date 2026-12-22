@@ -51,6 +51,9 @@
           <span class="material-symbols-outlined" aria-hidden="true">view_agenda</span>
           <span>Pagini &amp; Funcții</span>
         </button>
+        <button type="button" class="admin-tab" data-tab="english" role="tab" aria-selected="false">
+          <span>Engleză</span> <span id="en-badge" class="tab-badge"></span>
+        </button>
         <button type="button" class="admin-tab" data-tab="publish" role="tab" aria-selected="false">
           <span class="material-symbols-outlined" aria-hidden="true">rocket_launch</span>
           <span>Publicare &amp; Domeniu</span>
@@ -495,6 +498,24 @@
       <div class="form-footer">
         <span class="form-hint">Salvează în draft, apoi apasă „Publică pe site”.</span>
         <button type="submit" class="btn-primary">Salvează paginile și funcțiile</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- TAB: ENGLEZĂ -->
+  <section id="panel-english" class="admin-container admin-single-col" role="tabpanel" hidden>
+    <form id="english-form" class="admin-card" autocomplete="off">
+      <div class="admin-card-head">
+        <div>
+          <h2 class="font-headline headline-lg">Versiunea în engleză</h2>
+          <p class="form-hint"><strong id="en-count"></strong>. Un text netradus apare pe site în română. Dacă schimbi textul românesc, traducerea lui trebuie scrisă din nou.</p>
+        </div>
+        <button type="button" id="btn-preview-en" class="btn-secondary admin-btn-sm">Vezi site-ul în engleză</button>
+      </div>
+      <div id="en-rows"></div>
+      <div class="form-footer en-footer">
+        <span class="form-hint">Salvează în draft, apoi apasă „Publică pe site”.</span>
+        <button type="submit" class="btn-primary">Salvează traducerile</button>
       </div>
     </form>
   </section>

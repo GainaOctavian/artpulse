@@ -96,7 +96,7 @@
       window.ArtpulseCalendar.mountCalendar();
 
       if (!site || !site.features || !site.features.calendarFeed || !site.org.siteUrl) return;
-      const url = `${site.org.siteUrl}calendar.ics`;
+      const url = `${site.org.siteUrl}calendar${window.ArtpulseUtils.langSuffix()}.ics`;
       const webcal = url.replace(/^https?:/, "webcal:");
       document.getElementById("feed").hidden = false;
       document.getElementById("feed-apple").href = webcal;

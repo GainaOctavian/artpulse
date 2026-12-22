@@ -94,7 +94,7 @@
   <script>
     document.addEventListener("DOMContentLoaded", async function () {
       const shell = window.ArtpulseShell;
-      const { STATUS, esc, dateParts, countdown, safeUrl } = window.ArtpulseUtils;
+      const { STATUS, esc, dateParts, countdown, safeUrl, t } = window.ArtpulseUtils;
       const state = await shell.boot("home");
       const site = state.site || {};
       const story = site.story || {};
@@ -137,7 +137,7 @@
         box.innerHTML = `
           <p class="next-date font-headline"><b>${esc(date.big)}</b><span>${esc(date.small)}</span></p>
           <div class="next-text">
-            <p class="next-when">${esc(STATUS[next.status] || `Urmează ${countdown(next)}`)}</p>
+            <p class="next-when">${esc(STATUS[next.status] || (new Date(`${next.date}T00:00:00`) < new Date(new Date().toDateString()) ? "Se întâmplă acum" : t("Urmează {x}", { x: countdown(next) })))}</p>
             <h2 class="font-headline headline-lg"><a href="${esc(shell.eventHref(next))}">${esc(next.title)}</a></h2>
             <p>${esc(next.where)}</p>
           </div>

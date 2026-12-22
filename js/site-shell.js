@@ -8,11 +8,12 @@
   "use strict";
 
   const THEMES = window.ARTPULSE_THEMES || {};
-  const { STATUS, esc, safeUrl, buildICS, dateParts } = window.ArtpulseUtils;
+  const { STATUS, esc, safeUrl, buildICS, dateParts, t, setLang, localize, localizeEvent } = window.ArtpulseUtils;
   const { poster, pulsePath } = window.ArtpulseArt;
   const DEFAULT_IMAGES = ["assets/images/hero-gradina.jpg", "assets/images/artpulse-ensemble.jpg"];
   const DRAFT_EVENTS_KEY = "artpulse_admin_events_draft_v1";
   const DRAFT_SITE_KEY = "artpulse_admin_site_draft_v1";
+  const DRAFT_EN_KEY = "artpulse_admin_en_draft_v1";
   const SESSION_MOOD_KEY = "artpulse_session_mood_v1";
 
   const state = {
@@ -24,13 +25,61 @@
     isDraft: false
   };
 
+  // ?lang=en. The page stays hidden until the dictionary is here, so Romanian never flashes.
+  const isEnglish = new URLSearchParams(window.location.search).get("lang") === "en";
+  if (isEnglish) document.documentElement.classList.add("is-translating");
+
+  async function loadEnglish() {
+    let dict = null;
+    try {
+      if (state.isDraft) dict = JSON.parse(localStorage.getItem(DRAFT_EN_KEY) || "null");
+      if (!dict) dict = await (await fetch("data/en.json", { cache: "no-store" })).json();
+      setLang("en", dict);
+      document.documentElement.lang = "en";
+      translate(document.documentElement);
+      // Everything the scripts add later is translated before it is painted.
+      new MutationObserver((changes) => {
+        for (const change of changes) change.addedNodes.forEach(translate);
+      }).observe(document.documentElement, { childList: true, subtree: true });
+    } catch (_e) {
+      // Without the dictionary the page stays in Romanian.
+    }
+    document.documentElement.classList.remove("is-translating");
+  }
+
+  const TEXT_ATTRIBUTES = ["aria-label", "alt", "placeholder", "title", "content", "data-ext-label"];
+
+  function translate(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const text = node.data.trim();
+      const found = text && t(text.replace(/\s+/g, " "));
+      if (found && found !== text.replace(/\s+/g, " ")) node.data = node.data.replace(text, () => found);
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE || node.matches("script, style")) return;
+    for (const name of TEXT_ATTRIBUTES) {
+      const value = node.getAttribute(name);
+      if (value && t(value) !== value) node.setAttribute(name, t(value));
+    }
+    node.childNodes.forEach(translate);
+  }
+
+  function languageSwitch() {
+    const url = new URL(window.location.href);
+    if (isEnglish) url.searchParams.delete("lang");
+    else url.searchParams.set("lang", "en");
+    const [code, label] = isEnglish ? ["ro", "Română"] : ["en", "English"];
+    return `<a class="lang-switch" href="${esc(url.pathname + url.search)}" lang="${code}" hreflang="${code}" aria-label="${label}">${code.toUpperCase()}</a>`;
+  }
+
   function isDraftMode() {
     return new URLSearchParams(window.location.search).get("draft") === "1";
   }
 
   function withDraftParam(href) {
-    if (!state.isDraft || !href || href.startsWith("#") || href.startsWith("http")) return href;
-    return href.includes("?") ? `${href}&draft=1` : `${href}?draft=1`;
+    if (!href || href.startsWith("#") || href.startsWith("http")) return href;
+    const extra = [state.isDraft && "draft=1", isEnglish && "lang=en"].filter(Boolean).join("&");
+    return extra ? `${href}${href.includes("?") ? "&" : "?"}${extra}` : href;
   }
 
   function getEventStatus(ev) {
@@ -65,7 +114,7 @@
 
   function copyText(text, label) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => showToast(`${label} copiat!`));
+      navigator.clipboard.writeText(text).then(() => showToast(t("{x} copiat!", { x: t(label) })));
     } else {
       showToast(`${label}: ${text}`);
     }
@@ -124,9 +173,9 @@
     const statusText = document.getElementById("atmosphere-text");
     if (statusText) {
       if (!state.isManualTheme && state.nextMajorEvent) {
-        statusText.innerHTML = `Culorile site-ului urmează programul. Acum: <strong>${theme.name}</strong>, pentru ${esc(state.nextMajorEvent.title)}.`;
+        statusText.innerHTML = `Culorile site-ului urmează programul. Acum: <strong>${theme.name}</strong>${esc(t(", pentru {x}.", { x: state.nextMajorEvent.title }))}`;
       } else if (opts.sourceEvent) {
-        statusText.innerHTML = `Culorile site-ului: <strong>${theme.name}</strong>, pentru ${esc(opts.sourceEvent.title)}.`;
+        statusText.innerHTML = `Culorile site-ului: <strong>${theme.name}</strong>${esc(t(", pentru {x}.", { x: opts.sourceEvent.title }))}`;
       } else {
         statusText.innerHTML = `Culorile site-ului: <strong>${theme.name}</strong>, alese de tine.`;
       }
@@ -172,7 +221,7 @@
         <span class="poster-band">
           <span class="poster-date"><b>${esc(date.big)}</b> ${esc(date.small)}</span>
           <span class="poster-title">${esc(ev.title)}</span>
-          <span class="poster-meta">${esc(status)} · ${esc(ev.category)}</span>
+          <span class="poster-meta">${esc(t(status))} · ${esc(ev.category)}</span>
         </span>
       </a>`;
   }
@@ -212,6 +261,7 @@
               <span class="brand-name font-headline">${esc(org.name)}</span>
             </a>
 
+            ${languageSwitch()}
             <button type="button" id="mobile-menu-toggle" class="mobile-menu-btn" aria-expanded="false" aria-controls="main-nav">
               <span class="material-symbols-outlined" aria-hidden="true">menu</span>
               <span>Meniu</span>
@@ -254,7 +304,7 @@
                 ONG cultural din București dedicat tinerilor artiști, muzicii clasice, operei, jazzului și artelor vii în spații deschise comunității.
               </p>
               <span class="font-label tabular-nums">
-                CIF ${esc(org.cif)} · Înființată ${esc(org.founded || "2024")}
+                ${esc(t("CIF {cif} · Înființată {date}", { cif: org.cif, date: org.founded || "2024" }))}
               </span>
             </div>
 
@@ -275,7 +325,7 @@
                 <a href="${esc(safeUrl(links.instagram) || "#instagram")}" data-ext-label="Instagram Artpulse">Instagram</a>
                 <a href="${esc(safeUrl(links.facebook) || "#facebook")}" data-ext-label="Facebook Artpulse">Facebook</a>
                 <a href="${esc(safeUrl(links.youtube) || "#youtube")}" data-ext-label="YouTube Artpulse">YouTube</a>
-                ${site && site.features && site.features.privacyPage ? '<a href="confidentialitate.html">Confidențialitate</a>' : ""}
+                ${site && site.features && site.features.privacyPage ? `<a href="${withDraftParam("confidentialitate.html")}">Confidențialitate</a>` : ""}
                 ${safeUrl(links.newsletter) ? `<a href="${esc(safeUrl(links.newsletter))}">Newsletter</a>` : ""}
               </div>
             </div>
@@ -319,7 +369,7 @@
             showToast("Atmosferă sincronizată automat cu calendarul.");
           } else {
             applyTheme(id, { manual: true });
-            showToast(`Atmosferă schimbată: ${THEMES[id].name}`);
+            showToast(t("Atmosferă schimbată: {x}", { x: t(THEMES[id].name) }));
           }
         });
       });
@@ -334,7 +384,7 @@
       if (!id || document.getElementById(id)) return;
       e.preventDefault();
       const label = el.getAttribute("data-ext-label") || (el.querySelector("span") || el).textContent.trim();
-      showToast(state.isDraft ? `${label}: link neconfigurat, îl poți adăuga din Admin.` : `${label}: disponibil în curând.`);
+      showToast(state.isDraft ? `${label}: link neconfigurat, îl poți adăuga din Admin.` : t("{x}: disponibil în curând.", { x: label }));
     });
   }
 
@@ -346,6 +396,7 @@
 
   async function boot(activePage) {
     state.isDraft = isDraftMode();
+    const english = isEnglish ? loadEnglish() : null;
 
     // Load site.json (or draft)
     if (state.isDraft) {
@@ -377,6 +428,11 @@
       }
     }
 
+    await english;
+    if (isEnglish) {
+      state.site = localize(state.site);
+      state.events = state.events.map(localizeEvent);
+    }
     state.events.sort((a, b) => new Date(b.date) - new Date(a.date));
     state.nextMajorEvent = findNextMajorEvent(state.events);
 
@@ -401,6 +457,7 @@
   window.ArtpulseShell = {
     boot,
     state,
+    isEnglish,
     applyTheme,
     drawArt,
     getEventStatus,

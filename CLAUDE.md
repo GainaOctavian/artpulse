@@ -4,7 +4,8 @@ Static site (plain HTML/CSS/JS, no build, no dependencies) for Asociația Artpul
 
 - Content lives in `data/events.json` (calendar) and `data/site.json` (organisation, texts, artists, partners, links). Change content there, not in the HTML, when a field exists for it.
 - `js/art.js` draws the poster art and the "pulse" line from the theme's `motif`, always the same for the same event id, plus the share picture (1200 x 630). `eveniment.html?id=<event id>` is the page of one event.
-- `calendar.ics`, `sitemap.xml` and `e/` are generated (`generatedFiles` in `js/utils.js`): never edit them. `/admin/` writes them when it publishes; after editing `data/` by hand run `node tools/build.mjs`. Only `/admin/` draws the pictures `e/<id>.jpg`.
+- English is `?lang=en` on the same pages. `data/en.json` maps each exact Romanian text (interface and content) to its English one; `t()` in `js/utils.js` and `translate()` in `js/site-shell.js` apply it. A text without a pair shows in Romanian, so after changing any Romanian text, add its new pair and remove the old one. Texts with values are written `t("{n} apariții în calendar", { n })`. Editors translate content in the "Engleză" tab of `/admin/`.
+- `calendar.ics`, `calendar.en.ics`, `sitemap.xml`, `404.html` and `e/` are generated (`generatedFiles` in `js/utils.js`): never edit them. `/admin/` writes them when it publishes; after editing `data/` by hand run `node tools/build.mjs`. Only `/admin/` draws the pictures `e/<id>.jpg` and `e/<id>.en.jpg`.
 - Features that wait for content are off in `data/site.json`: `announcement`, `campaign`, `features.privacyPage`, `links.newsletter`. They are switched from the "Pagini & Funcții" tab in `/admin/`.
 - `org.siteUrl` is used by the share pages, the feed and the sitemap: change it, then run the build, if the domain changes. Event ids are public links: do not rename them.
 - `/admin/` publishes everything as one commit through the GitHub Git Data API.

@@ -5,15 +5,10 @@
 (function () {
   "use strict";
 
-  const MONTHS_RO = [
-    "Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie",
-    "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"
-  ];
-
   function mountCalendar() {
     const shell = window.ArtpulseShell;
     const THEMES = window.ARTPULSE_THEMES;
-    const { STATUS, esc, safeUrl, mapUrl, dateParts, countdown, searchText, fold } = window.ArtpulseUtils;
+    const { STATUS, esc, safeUrl, mapUrl, dateParts, countdown, searchText, fold, monthName, t } = window.ArtpulseUtils;
     const events = shell.state.events; // newest first
     const $ = (id) => document.getElementById(id);
     const isUpcoming = (ev) => shell.getEventStatus(ev) === "upcoming";
@@ -22,6 +17,8 @@
       $("cal-spotlight").innerHTML = `<p class="cal-empty">Programul nu s-a putut încărca. Reîncarcă pagina.</p>`;
       return;
     }
+
+    const month = (m) => monthName(m).replace(/^./, (c) => c.toUpperCase());
 
     let view = "grid";
     let status = "all";
@@ -50,7 +47,7 @@
       $("cal-spotlight").innerHTML = `
         <div class="spotlight-art" style="${shell.themeStyle(ev.theme)}">
           ${shell.posterImage(ev, 900, 400)}
-          <p class="poster-band poster-date"><b>${esc(date.big)}</b> ${esc(date.small)}, ora ${esc(ev.time)}</p>
+          <p class="poster-band poster-date"><b>${esc(date.big)}</b> ${esc(t("{date}, ora {time}", { date: date.small, time: ev.time }))}</p>
         </div>
         <div class="spotlight-body">
           <span class="status-badge ${STATUS[ev.status] ? "is-alert" : ""}">${esc(STATUS[ev.status] || (upcoming ? countdown(ev) : "Arhivă"))}</span>
@@ -105,7 +102,7 @@
     const eventsOn = (iso) => events.filter((ev) => iso >= ev.date && iso <= (ev.endDate || ev.date));
 
     function renderMonth() {
-      $("month-cal-label").textContent = `${MONTHS_RO[viewMonth]} ${viewYear}`;
+      $("month-cal-label").textContent = `${month(viewMonth)} ${viewYear}`;
       const jump = $("month-jump");
       jump.value = `${viewYear}-${viewMonth}`;
       if (jump.selectedIndex < 0) jump.value = "";
@@ -122,7 +119,7 @@
         html += `
           <button type="button" class="cal-day has-event" data-day="${d}" aria-pressed="${list.includes(selected)}"
             style="--day:${vars["--primary"]};--on-day:${vars["--on-primary"]}"
-            aria-label="${esc(`${d} ${MONTHS_RO[viewMonth]} ${viewYear}: ${list.map((e) => e.title).join(", ")}`)}">${d}${list.length > 1 ? `<small>${list.length}</small>` : ""}</button>`;
+            aria-label="${esc(`${d} ${month(viewMonth)} ${viewYear}: ${list.map((e) => e.title).join(", ")}`)}">${d}${list.length > 1 ? `<small>${list.length}</small>` : ""}</button>`;
       }
       $("month-grid-days").innerHTML = html;
     }
@@ -156,7 +153,7 @@
     $("cal-year").insertAdjacentHTML("beforeend", [...new Set(events.map((e) => e.year))].map((y) => `<option>${y}</option>`).join(""));
     $("month-jump").insertAdjacentHTML("beforeend", [...new Set(events.map((e) => e.date.slice(0, 7)))].map((ym) => {
       const [y, m] = ym.split("-").map(Number);
-      return `<option value="${y}-${m - 1}">${MONTHS_RO[m - 1]} ${y}</option>`;
+      return `<option value="${y}-${m - 1}">${month(m - 1)} ${y}</option>`;
     }).join(""));
 
     document.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => setStatus(b.dataset.filter)));

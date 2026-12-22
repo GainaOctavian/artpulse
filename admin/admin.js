@@ -7,11 +7,12 @@
   "use strict";
 
   const THEMES = window.ARTPULSE_THEMES || {};
-  const { esc, fold, normalizeUrl, isValidIban, generatedFiles } = window.ArtpulseUtils;
+  const { esc, fold, normalizeUrl, isValidIban, generatedFiles, contentTexts, setLang, localizeEvent } = window.ArtpulseUtils;
   const { poster, shareImage } = window.ArtpulseArt;
   const DEFAULT_IMAGES = ["assets/images/hero-gradina.jpg", "assets/images/artpulse-ensemble.jpg"];
   const DRAFT_EVENTS_KEY = "artpulse_admin_events_draft_v1";
   const DRAFT_SITE_KEY = "artpulse_admin_site_draft_v1";
+  const DRAFT_EN_KEY = "artpulse_admin_en_draft_v1";
   const BASE_KEY = "artpulse_admin_base_v1"; // the published version the drafts started from
   const GH_CONFIG_KEY = "artpulse_admin_gh_config_v1";
 
@@ -23,6 +24,7 @@
 
   let events = [];
   let siteData = null;
+  let english = {}; // Romanian text -> English text
   let selectedEventId = null;
   let selectedArtistId = null;
   let adminFilter = "all";
@@ -75,6 +77,8 @@
     try {
       localStorage.setItem(DRAFT_EVENTS_KEY, JSON.stringify(events));
       localStorage.setItem(DRAFT_SITE_KEY, JSON.stringify(siteData));
+      localStorage.setItem(DRAFT_EN_KEY, JSON.stringify(english));
+      renderEnglish();
       return true;
     } catch (_e) {
       window.alert("Browserul nu a putut salva draftul. Descarcă fișierele din tab-ul „Publicare & Domeniu” înainte să închizi pagina.");
@@ -134,7 +138,7 @@
 
   /* ======================= TAB SWITCHING ======================= */
   function switchTab(tabName) {
-    ["events", "content", "artists", "extras", "publish"].forEach((name) => {
+    ["events", "content", "artists", "extras", "english", "publish"].forEach((name) => {
       const panel = document.getElementById(`panel-${name}`);
       if (panel) panel.hidden = name !== tabName;
     });
@@ -519,6 +523,37 @@
     if (saveDrafts()) showToast("Paginile și funcțiile au fost salvate în draft!");
   }
 
+  /* ======================= ENGLISH ======================= */
+  const missingEnglish = () => contentTexts(events, siteData).filter((text) => !english[text]);
+
+  // Texts without a translation come first. What is being typed is never redrawn.
+  function renderEnglish() {
+    const missing = missingEnglish();
+    document.getElementById("en-count").textContent = missing.length ? `${missing.length} de tradus` : "Totul este tradus";
+    document.getElementById("en-badge").textContent = missing.length || "";
+    if (dirtyForms.has("english-form")) return;
+    const texts = [...missing, ...contentTexts(events, siteData).filter((text) => english[text])];
+    document.getElementById("en-rows").innerHTML = texts.map((text, i) => `
+      <div class="en-row ${english[text] ? "" : "is-missing"}">
+        <label for="en-${i}">${esc(text)}</label>
+        <div>
+          <textarea id="en-${i}" class="admin-input" rows="${Math.min(6, Math.ceil(text.length / 55))}" lang="en">${esc(english[text])}</textarea>
+          ${english[text] ? "" : `<a href="https://translate.google.com/?sl=ro&amp;tl=en&amp;op=translate&amp;text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Propunere Google Translate</a>`}
+        </div>
+      </div>`).join("");
+    document.querySelectorAll("#en-rows textarea").forEach((el, i) => { el.dataset.ro = texts[i]; });
+  }
+
+  function saveEnglish() {
+    document.querySelectorAll("#en-rows textarea").forEach((el) => {
+      const value = el.value.trim();
+      if (value) english[el.dataset.ro] = value;
+      else delete english[el.dataset.ro];
+    });
+    dirtyForms.delete("english-form");
+    if (saveDrafts()) showToast("Traducerile au fost salvate în draft!");
+  }
+
   /* ======================= TAB 3: ARTISTS ======================= */
   function renderArtistsList() {
     const listEl = document.getElementById("admin-artist-list");
@@ -650,17 +685,22 @@
     showToast("Se publică pe site...");
 
     try {
-      const mine = { events: JSON.stringify(events), site: JSON.stringify(siteData) };
+      const mine = { events: JSON.stringify(events), site: JSON.stringify(siteData), en: JSON.stringify(english) };
       const branch = encodeURI(cfg.branch);
       const ref = await gh(cfg, `git/ref/heads/${branch}`);
       if (!ref) throw new Error("nu găsesc repository-ul sau branch-ul din setări.");
       const head = ref.object.sha;
       const commit = await gh(cfg, `git/commits/${head}`);
       const remoteEvents = sortEvents((await ghGetJson(cfg, "data/events.json", head)) || []);
-      const remote = { events: JSON.stringify(remoteEvents), site: JSON.stringify(await ghGetJson(cfg, "data/site.json", head)) };
+      const remoteEnglish = (await ghGetJson(cfg, "data/en.json", head)) || {};
+      const remote = {
+        events: JSON.stringify(remoteEvents),
+        site: JSON.stringify(await ghGetJson(cfg, "data/site.json", head)),
+        en: JSON.stringify(remoteEnglish)
+      };
 
       const base = readJson(BASE_KEY) || {};
-      const conflict = ["events", "site"].some((f) => mine[f] !== remote[f] && remote[f] !== base[f]);
+      const conflict = ["events", "site", "en"].some((f) => mine[f] !== remote[f] && remote[f] !== base[f]);
       if (conflict && !window.confirm("Site-ul a fost modificat din altă parte de când ai început să editezi. Dacă publici acum, acele modificări se pierd. Publici oricum?")) {
         showToast("Publicare oprită. Nimic nu s-a schimbat pe site.");
         return;
@@ -674,25 +714,33 @@
       };
       if (mine.events !== remote.events) addText("data/events.json", `${JSON.stringify(events, null, 2)}\n`);
       if (mine.site !== remote.site) addText("data/site.json", `${JSON.stringify(siteData, null, 2)}\n`);
+      if (mine.en !== remote.en) addText("data/en.json", `${JSON.stringify(english, null, 2)}\n`);
       for (const [path, base64] of Object.entries(pendingImages)) {
         if (mine.events.includes(path) || mine.site.includes(path)) await addImage(path, base64);
       }
 
       if (siteData.org && siteData.org.siteUrl) {
-        const generated = generatedFiles(events, siteData);
+        const generated = generatedFiles(events, siteData, english);
         Object.entries(generated).forEach(([path, content]) => addText(path, content));
         const existing = ((await gh(cfg, `contents/e?ref=${head}`)) || []).map((f) => f.path);
         for (const ev of events) {
-          const path = `e/${ev.id}.jpg`;
-          const same = shareKey(ev) === shareKey(remoteEvents.find((x) => x.id === ev.id));
-          if (!generated[`e/${ev.id}.html`] || (same && existing.includes(path))) continue;
+          if (!generated[`e/${ev.id}.html`]) continue;
+          const old = remoteEvents.find((x) => x.id === ev.id);
           const photo = DEFAULT_IMAGES.includes(ev.image) ? "" : photoSrc(ev.image);
           const theme = THEMES[ev.theme] || THEMES["gradina-vara"];
-          await addImage(path, await shareImage(ev, theme, photo).catch(() => shareImage(ev, theme)));
+          for (const [suffix, code] of [["", "ro"], [".en", "en"]]) {
+            const path = `e/${ev.id}${suffix}.jpg`;
+            const same = shareKey(ev) === shareKey(old) && (code === "ro" || english[ev.title] === remoteEnglish[ev.title]);
+            if (same && existing.includes(path)) continue;
+            setLang(code, english);
+            const shown = localizeEvent(ev);
+            await addImage(path, await shareImage(shown, theme, photo).catch(() => shareImage(shown, theme)));
+          }
         }
+        setLang("ro");
         // Events that were deleted lose their pages too.
         const kept = new Set(events.map((ev) => ev.id));
-        existing.filter((p) => !kept.has(p.slice(2).replace(/\.\w+$/, "")))
+        existing.filter((p) => !kept.has(p.slice(2).replace(/(\.en)?\.\w+$/, "")))
           .forEach((path) => files.push({ path, mode: "100644", type: "blob", sha: null }));
       }
 
@@ -708,6 +756,7 @@
     } catch (err) {
       showToast(`Eroare publicare: ${err.message}`);
     } finally {
+      setLang("ro");
       btn.disabled = false;
     }
   }
@@ -809,7 +858,7 @@
     });
     document.getElementById("f-image").addEventListener("change", updateLivePreview);
 
-    ["event-form", "site-content-form", "artist-form", "extras-form"].forEach((id) => {
+    ["event-form", "site-content-form", "artist-form", "extras-form", "english-form"].forEach((id) => {
       document.getElementById(id).addEventListener("input", () => dirtyForms.add(id));
     });
     // Photos wait only in memory, so closing the page would lose them.
@@ -857,6 +906,14 @@
       });
       loadSiteContentForm();
       if (saveDrafts()) showToast("Textele și linkurile au fost salvate în draft!");
+    });
+
+    document.getElementById("english-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      saveEnglish();
+    });
+    document.getElementById("btn-preview-en").addEventListener("click", () => {
+      if (confirmUnsaved() && saveDrafts()) window.open("../index.html?draft=1&lang=en", "_blank", "noopener");
     });
 
     // Pages & features
@@ -973,8 +1030,10 @@
   async function loadAllData(forceRemote) {
     const loadedEvents = await loadOne("events", DRAFT_EVENTS_KEY, "../data/events.json", forceRemote);
     const loadedSite = await loadOne("site", DRAFT_SITE_KEY, "../data/site.json", forceRemote);
-    loadFailed = !loadedEvents || !loadedSite;
+    const loadedEnglish = await loadOne("en", DRAFT_EN_KEY, "../data/en.json", forceRemote);
+    loadFailed = !loadedEvents || !loadedSite || !loadedEnglish;
     if (loadFailed) showToast("Datele site-ului nu s-au putut încărca. Reîncarcă pagina.");
+    english = loadedEnglish || {};
     events = sortEvents(loadedEvents || []);
     siteData = loadedSite || { org: {}, hero: {}, story: {}, artists: [], donations: {}, links: {} };
 
@@ -983,6 +1042,8 @@
 
     loadSiteContentForm();
     loadExtrasForm();
+    dirtyForms.delete("english-form");
+    renderEnglish();
     if (siteData.artists && siteData.artists.length) loadArtistIntoForm(siteData.artists[0].id);
     else startNewArtist();
   }

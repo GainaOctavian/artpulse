@@ -78,7 +78,7 @@
   <script>
     document.addEventListener("DOMContentLoaded", async function () {
       const shell = window.ArtpulseShell;
-      const { isPlaceholder, isValidIban, safeUrl } = window.ArtpulseUtils;
+      const { isPlaceholder, isValidIban, safeUrl, t } = window.ArtpulseUtils;
       const site = (await shell.boot("sustine")).site || {};
       const don = site.donations || {};
       const org = site.org || {};
@@ -120,12 +120,12 @@
 
       const c = site.campaign || {};
       if (c.enabled && c.title && c.goal > 0) {
-        const lei = (n) => `${Number(n || 0).toLocaleString("ro-RO")} lei`;
+        const lei = (n) => `${Number(n || 0).toLocaleString(shell.isEnglish ? "en-GB" : "ro-RO")} lei`;
         el("campaign").hidden = false;
         setText("campaign-title", c.title);
         el("campaign-bar").max = c.goal;
         el("campaign-bar").value = c.raised || 0;
-        setText("campaign-text", `${lei(c.raised)} strânși din ${lei(c.goal)}`);
+        setText("campaign-text", t("{a} strânși din {b}", { a: lei(c.raised), b: lei(c.goal) }));
       }
     });
   </script>

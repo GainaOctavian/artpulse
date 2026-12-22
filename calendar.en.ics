@@ -1,0 +1,271 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Asociatia Artpulse//Calend
+ ar//RO
+X-WR-CALNAME:Artpulse
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+BEGIN:VEVENT
+UID:fest-2027@artpulse
+DTSTAMP:20270709T000000Z
+DTSTART:20270709T190000
+DTEND:20270711T210000
+SUMMARY:Artpulse Festival\, 4th Edit
+ ion
+DESCRIPTION:The 4th edition returns 
+ beneath the linden trees of the Fili
+ pescu-Cesianu House\, with open-air 
+ opera evenings\, chamber recitals\, 
+ contemporary music concerts\, creati
+ ve workshops for children and visual
+  art exhibitions. | The Artpulse Orc
+ hestra\, the ArtpulseVox vocal ensem
+ ble\, young UNMB soloists and intern
+ ational guests.
+LOCATION:Filipescu-Cesianu House gar
+ den\, Calea Victoriei 151\, Buchares
+ t
+END:VEVENT
+BEGIN:VEVENT
+UID:primavara-vox-2027@artpulse
+DTSTAMP:20270418T000000Z
+DTSTART:20270418T190000
+DTEND:20270418T210000
+SUMMARY:ArtpulseVox: A Spring Evenin
+ g of Musical Theatre
+DESCRIPTION:A staged vocal concert w
+ ith contemporary harmonies\, well-kn
+ own musical numbers\, vocal jazz and
+  body percussion (provisional progra
+ mme\, to be confirmed). | The all-fe
+ male vocal ensemble ArtpulseVox and 
+ UNMB guests.
+LOCATION:Bucharest\, partner venue (
+ to be announced)
+END:VEVENT
+BEGIN:VEVENT
+UID:colindatorii-2026@artpulse
+DTSTAMP:20261216T000000Z
+DTSTART:20261216T190000
+DTEND:20261216T210000
+SUMMARY:The Artpulse Carollers: Fest
+ ive Winter Concert
+DESCRIPTION:A festive evening of tra
+ ditional Romanian carols and classic
+ al choral works for winter\, in a wa
+ rm atmosphere for the people of Buch
+ arest. | The Artpulse vocal ensemble
+  and guest soloists.
+LOCATION:Filipescu-Cesianu House\, C
+ alea Victoriei 151\, Bucharest
+END:VEVENT
+BEGIN:VEVENT
+UID:autumn-fest-2026@artpulse
+DTSTAMP:20261122T000000Z
+DTSTART:20261122T110000
+DTEND:20261122T130000
+SUMMARY:Artpulse Autumn Fest: Compet
+ ition & Show
+DESCRIPTION:A competition and show f
+ or children and young people in sing
+ ing\, piano and dance. Winners get t
+ he chance to perform on the stages o
+ f the Artpulse seasons. | Young perf
+ ormers\, a professional jury and the
+  Artpulse Association team.
+LOCATION:Veranda Mall\, Str. Ziduri 
+ Moși 23\, Bucharest
+END:VEVENT
+BEGIN:VEVENT
+UID:veranda-estival-2026@artpulse
+DTSTAMP:20260725T000000Z
+DTSTART:20260725T190000
+DTEND:20260725T210000
+SUMMARY:Artpulse Summer Days: “Just 
+ Dance!” & Gala
+DESCRIPTION:A short open-air season 
+ at the amphitheatre\, with the high-
+ energy concert “Just Dance!” and an 
+ elegant gala of operetta and musical
+ s. | The ArtpulseVox ensemble and yo
+ ung vocal soloists.
+LOCATION:Veranda Mall Amphitheatre\,
+  Bucharest
+END:VEVENT
+BEGIN:VEVENT
+UID:gala-2026@artpulse
+DTSTAMP:20260712T000000Z
+DTSTART:20260712T190000
+DTEND:20260712T210000
+SUMMARY:Opera and Operetta Gala\, Ar
+ tpulse Festival 3rd Ed.
+DESCRIPTION:The closing night of the
+  3rd edition: famous arias and duets
+  from opera and operetta\, with full
+  orchestral accompaniment and surpri
+ ses under the open sky. | The Artpul
+ se Orchestra and guest soloists from
+  Romania\, Bulgaria and Armenia.
+LOCATION:Filipescu-Cesianu House gar
+ den\, Calea Victoriei 151\, Buchares
+ t
+END:VEVENT
+BEGIN:VEVENT
+UID:suor-angelica-2026@artpulse
+DTSTAMP:20260711T000000Z
+DTSTART:20260711T190000
+DTEND:20260711T210000
+SUMMARY:“Suor Angelica” by Giacomo P
+ uccini\, 3rd Ed.
+DESCRIPTION:A compact\, deeply movin
+ g staging of Puccini’s one-act maste
+ rpiece\, adapted for the intimacy of
+  the historic garden. | Directed by 
+ Daniel-Andrei Găină-Cojuharov · Youn
+ g female soloists and the Artpulse O
+ rchestra.
+LOCATION:Filipescu-Cesianu House gar
+ den\, Calea Victoriei 151\, Buchares
+ t
+END:VEVENT
+BEGIN:VEVENT
+UID:artpulsevox-2026@artpulse
+DTSTAMP:20260710T000000Z
+DTSTART:20260710T190000
+DTEND:20260710T210000
+SUMMARY:ArtpulseVox: Opening of the 
+ Artpulse Festival\, 3rd Ed.
+DESCRIPTION:The opening of the 3rd e
+ dition\, with an eclectic programme:
+  contemporary music\, folk songs fro
+ m around the world\, musicals and ev
+ ergreens. | The all-female vocal ens
+ emble ArtpulseVox.
+LOCATION:Filipescu-Cesianu House gar
+ den\, Calea Victoriei 151\, Buchares
+ t
+END:VEVENT
+BEGIN:VEVENT
+UID:dolce-sospiro-2026@artpulse
+DTSTAMP:20260617T000000Z
+DTSTART:20260617T190000
+DTEND:20260617T210000
+SUMMARY:“Un dolce sospiro”: Music & 
+ Poetry Recital
+DESCRIPTION:A chamber recital of wor
+ ld repertoire and classical poetry\,
+  a refined dialogue between voice\, 
+ piano and the spoken word. | Soprano
+  Yolanda Constantinescu\, pianist Lu
+ minița Berariu and actor Relu Poalel
+ ungi.
+LOCATION:Filipescu-Cesianu House\, C
+ alea Victoriei 151\, Bucharest
+END:VEVENT
+BEGIN:VEVENT
+UID:noaptea-muzeelor-2026@artpulse
+DTSTAMP:20260516T000000Z
+DTSTART:20260516T200000
+DTEND:20260516T220000
+SUMMARY:ArtpulseVox at the Night of 
+ Museums\, Antipa Museum
+DESCRIPTION:A sparkling concert of j
+ azz\, film music\, musicals and body
+  percussion\, part of the Night of M
+ useums 2026. | The ArtpulseVox vocal
+  ensemble.
+LOCATION:“Grigore Antipa” National M
+ useum of Natural History\, Bucharest
+END:VEVENT
+BEGIN:VEVENT
+UID:fest-2025-cyber@artpulse
+DTSTAMP:20250711T000000Z
+DTSTART:20250711T190000
+DTEND:20250711T210000
+SUMMARY:The “Cyber” Concept & Opera 
+ Gala\, Artpulse Festival 2nd Ed.
+DESCRIPTION:A bold dialogue between 
+ piano\, percussion\, the human voice
+  and synthesizers\, with video mappi
+ ng and artistic lighting\, followed 
+ by a gala of opera and operetta. | U
+ NMB students and graduates\, with gu
+ est visual artists.
+LOCATION:Filipescu-Cesianu House gar
+ den\, Calea Victoriei 151\, Buchares
+ t
+END:VEVENT
+BEGIN:VEVENT
+UID:fest-2025-graiul@artpulse
+DTSTAMP:20250712T000000Z
+DTSTART:20250712T190000
+DTEND:20250713T210000
+SUMMARY:“The Sweet Romanian Tongue”\
+ , “Jazz in the city” & Trio Equilibr
+ ium
+DESCRIPTION:Two evenings of “musical
+  cocktails”: poetry\, art song and t
+ he Romanian doina\, an open-air jazz
+  concert and a recital for piano six
+  hands. | Trio Equilibrium\, UNMB vo
+ cal soloists and instrumentalists.
+LOCATION:Filipescu-Cesianu House gar
+ den\, Calea Victoriei 151\, Buchares
+ t
+END:VEVENT
+BEGIN:VEVENT
+UID:fest-2024-noapte@artpulse
+DTSTAMP:20240714T000000Z
+DTSTART:20240714T190000
+DTEND:20240714T210000
+SUMMARY:“A Stormy Night” by Paul Con
+ stantinescu\, 1st Ed.
+DESCRIPTION:The first edition closed
+  with the famous comic opera after I
+ .L. Caragiale\, alongside the painti
+ ng exhibition “The Art Trail” and wo
+ rkshops for children. | 7 vocal solo
+ ists and piano accompanist.
+LOCATION:Filipescu-Cesianu House gar
+ den\, Calea Victoriei 151\, Buchares
+ t
+END:VEVENT
+BEGIN:VEVENT
+UID:fest-2024-motanul@artpulse
+DTSTAMP:20240713T000000Z
+DTSTART:20240713T110000
+DTEND:20240713T130000
+SUMMARY:“Puss in Boots”\, “The Art T
+ rail” & “Sueño latino”\, 1st Ed.
+DESCRIPTION:A morning for children w
+ ith “Puss in Boots” by Cornel Trăile
+ scu\, dance workshops and a literary
+  picnic\, followed in the evening by
+  the Latin concert “Sueño latino”. |
+  Young soloists\, 4 instrumentalists
+ \, dancers and visual artists.
+LOCATION:Filipescu-Cesianu House gar
+ den\, Calea Victoriei 151\, Buchares
+ t
+END:VEVENT
+BEGIN:VEVENT
+UID:fest-2024-debut@artpulse
+DTSTAMP:20240710T000000Z
+DTSTART:20240710T190000
+DTEND:20240712T210000
+SUMMARY:The First Artpulse Festival:
+  “I Love You”\, Musical & Opera Gala
+ s
+DESCRIPTION:The first three nights o
+ f the Artpulse Festival: the origina
+ l recital-show “I Love You”\, the Mu
+ sical Gala and the Opera Gala\, with
+  more than 50 young artists involved
+ . | Students and graduates of the Na
+ tional University of Music Bucharest
+  (UNMB)\, dancers and choreographers
+ .
+LOCATION:Filipescu-Cesianu House gar
+ den\, Calea Victoriei 151\, Buchares
+ t
+END:VEVENT
+END:VCALENDAR

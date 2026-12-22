@@ -54,11 +54,30 @@ for (const e of events) {
   assert.ok(existsSync(new URL(`../${e.image}`, import.meta.url)), `${e.id}: missing image`);
 }
 
+// English
+const en = JSON.parse(read("data/en.json"));
+U.setLang("en", en);
+assert.equal(U.t("{n} apariții în calendar", { n: 3 }), "3 events in the calendar");
+assert.equal(U.t("fără pereche"), "fără pereche");
+assert.equal(U.countdown({ date: "2027-04-18" }, noon), "in 117 days");
+const shown = U.localizeEvent(events.find((e) => e.id === "fest-2027"));
+assert.equal(shown.displayDate, "9–11 July 2027");
+assert.ok(U.searchText(shown).includes("editia a iv-a") && U.searchText(shown).includes("4th edition"));
+assert.equal(U.mapUrl(U.localizeEvent(events.find((e) => e.id === "primavara-vox-2027"))), "", "no map before the venue is known");
+U.setLang("ro");
+for (const [ro, text] of Object.entries(en)) {
+  const names = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
+  assert.equal(names(text), names(ro), `placeholders differ: ${ro}`);
+}
+// Only a warning: the site shows Romanian until someone translates it.
+const missing = U.contentTexts(events, site).filter((text) => !en[text]);
+if (missing.length) console.warn(`Without English: ${missing.length}\n  ${missing.join("\n  ")}`);
+
 // Generated files match the data
-for (const [path, content] of Object.entries(U.generatedFiles(events, site))) {
+for (const [path, content] of Object.entries(U.generatedFiles(events, site, en))) {
   assert.ok(existsSync(new URL(`../${path}`, import.meta.url)) && read(path).replaceAll("\r\n", "\n") === content.replaceAll("\r\n", "\n"), `${path} is old: run node tools/build.mjs`);
 }
-for (const e of events) assert.ok(existsSync(new URL(`../e/${e.id}.jpg`, import.meta.url)), `e/${e.id}.jpg is missing: publish from /admin/`);
+for (const e of events) for (const x of ["jpg", "en.jpg"]) assert.ok(existsSync(new URL(`../e/${e.id}.${x}`, import.meta.url)), `e/${e.id}.${x} is missing: publish from /admin/`);
 for (const ed of site.editions) assert.ok(themes[ed.theme], `${ed.label}: unknown theme`);
 
 // Text contrast, WCAG AA (4.5:1)
