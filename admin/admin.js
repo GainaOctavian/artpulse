@@ -276,7 +276,7 @@
     document.getElementById("f-what").value = "";
     document.getElementById("f-who").value = "";
     document.getElementById("f-where").value = "Grădina Casei Filipescu-Cesianu, Calea Victoriei 151, București";
-    document.getElementById("f-partner").value = "Muzeul Municipiului București";
+    document.getElementById("f-partner").value = "";
     document.getElementById("f-image").value = "assets/images/hero-gradina.jpg";
     document.getElementById("f-link").value = "";
 
@@ -377,7 +377,6 @@
     document.getElementById("s-link-yt").value = realOrEmpty(links.youtube);
     document.getElementById("s-link-vol").value = realOrEmpty(links.volunteer);
     document.getElementById("s-link-art").value = realOrEmpty(links.artistApply);
-    document.getElementById("s-link-mmb").value = realOrEmpty(links.mmb);
     document.getElementById("s-link-rep25").value = realOrEmpty(links.report2025);
     document.getElementById("s-link-rep24").value = realOrEmpty(links.report2024);
     dirtyForms.delete("site-content-form");
@@ -702,7 +701,6 @@
         youtube: normalizeUrl(document.getElementById("s-link-yt").value),
         volunteer: normalizeUrl(document.getElementById("s-link-vol").value),
         artistApply: normalizeUrl(document.getElementById("s-link-art").value),
-        mmb: normalizeUrl(document.getElementById("s-link-mmb").value),
         report2025: normalizeUrl(document.getElementById("s-link-rep25").value),
         report2024: normalizeUrl(document.getElementById("s-link-rep24").value)
       });

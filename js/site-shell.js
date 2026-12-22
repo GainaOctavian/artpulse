@@ -265,7 +265,6 @@
                 <a href="${esc(safeUrl(links.instagram) || "#instagram")}" data-ext-label="Instagram Artpulse">Instagram</a>
                 <a href="${esc(safeUrl(links.facebook) || "#facebook")}" data-ext-label="Facebook Artpulse">Facebook</a>
                 <a href="${esc(safeUrl(links.youtube) || "#youtube")}" data-ext-label="YouTube Artpulse">YouTube</a>
-                <a href="${esc(safeUrl(links.mmb) || "#mmb")}" data-ext-label="Muzeul Municipiului București">Muzeul Municipiului București</a>
                 <a href="admin/index.html">Panou Administrare</a>
               </div>
             </div>

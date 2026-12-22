@@ -7,7 +7,7 @@
     "cif": "49512780",
     "iban": "RO00 XXXX XXXX XXXX XXXX XXXX",
     "bank": "Banca parteneră",
-    "address": "Casa Filipescu-Cesianu · Calea Victoriei 151, București",
+    "address": "București",
     "email": "artpulse.contact@gmail.com",
     "phone": "+40 7XX XXX XXX"
   },
@@ -65,7 +65,7 @@
     }
   ],
   "partners": [
-    { "name": "Muzeul Municipiului București", "note": "Gazda Festivalului Artpulse — Casa Filipescu-Cesianu" },
+    { "name": "Muzeul Municipiului București", "note": "Colaborator — spațiul Festivalului Artpulse, Casa Filipescu-Cesianu" },
     { "name": "Universitatea Națională de Muzică din București", "note": "Comunitatea tinerilor muzicieni și soliști" },
     { "name": "Veranda Mall", "note": "Partener Artpulse Autumn Fest & Zilele Estivale" },
     { "name": "Noaptea Muzeelor · Muzeul Antipa", "note": "Colaborare culturală ArtpulseVox" }
@@ -88,7 +88,6 @@
     "instagram": "#instagram-placeholder",
     "facebook": "https://www.facebook.com/p/ArtPulse-100092522750910/",
     "youtube": "#youtube-placeholder",
-    "mmb": "https://muzeulbucurestiului.ro/",
     "volunteer": "#voluntari-placeholder",
     "artistApply": "#aplica-artist-placeholder",
     "report2025": "#raport-2025-placeholder",

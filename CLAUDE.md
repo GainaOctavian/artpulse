@@ -11,6 +11,7 @@ Static site (plain HTML/CSS/JS, no build, no dependencies) for Asociația Artpul
 - `js/utils.js` holds the pure helpers used by the site and `/admin/`. Anything from the JSON files goes through `esc` before `innerHTML`, and through `safeUrl` / `setLink` before a link.
 - Run `node tests/check.mjs` after changing data, themes or helpers.
 - Visual rules (colours, type, spacing, voice) are in `DESIGN.md`.
+- The museum (Muzeul Municipiului București, Casa Filipescu-Cesianu) is only a collaborator that hosts events. Never present its address, links or contacts as the association's own.
 - Values such as the IBAN, phone, `#...-placeholder` links and photos are placeholders. Never invent real ones or present them as real; ask Octavian.
 - Never put a GitHub token in the repo.
 
