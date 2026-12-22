@@ -8,7 +8,7 @@
     "iban": "RO00 XXXX XXXX XXXX XXXX XXXX",
     "bank": "Banca parteneră",
     "address": "Casa Filipescu-Cesianu · Calea Victoriei 151, București",
-    "email": "",
+    "email": "artpulse.contact@gmail.com",
     "phone": "+40 7XX XXX XXX"
   },
   "hero": {
@@ -82,13 +82,13 @@
     "sponsorsTitle": "Sponsorizări companii",
     "sponsorsBody": "Susține cultura vie și tinerii artiști prin contract de sponsorizare. Transparență completă și rapoarte anuale de activitate.",
     "sponsorsCta": "Contact sponsorizări",
-    "sponsorsUrl": "#sponsorizari"
+    "sponsorsUrl": "mailto:artpulse.contact@gmail.com"
   },
   "links": {
     "instagram": "#instagram-placeholder",
-    "facebook": "#facebook-placeholder",
+    "facebook": "https://www.facebook.com/p/ArtPulse-100092522750910/",
     "youtube": "#youtube-placeholder",
-    "mmb": "#mmb-placeholder",
+    "mmb": "https://muzeulbucurestiului.ro/",
     "volunteer": "#voluntari-placeholder",
     "artistApply": "#aplica-artist-placeholder",
     "report2025": "#raport-2025-placeholder",
