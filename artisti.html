@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Artiști &amp; Ansambluri — Asociația Artpulse</title>
+  <meta name="description" content="Orchestra Artpulse, ansamblul vocal ArtpulseVox, soliști și tineri artiști UNMB care dau viață evenimentelor Artpulse." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ro_RO" />
+  <meta property="og:title" content="Artiști &amp; Ansambluri — Asociația Artpulse" />
+  <meta property="og:description" content="Orchestra Artpulse, ansamblul vocal ArtpulseVox, soliști și tineri artiști UNMB care dau viață evenimentelor Artpulse." />
+  <meta property="og:url" content="https://gainaoctavian.github.io/artpulse/artisti.html" />
+  <meta property="og:image" content="https://gainaoctavian.github.io/artpulse/assets/images/hero-gradina.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
@@ -37,7 +46,7 @@
 
     <!-- Call for Young Artists & Volunteers -->
     <section class="container section-block">
-      <div class="poster-block block-peach" style="display:grid;grid-template-columns:minmax(0,1.5fr) auto;gap:24px;align-items:center;">
+      <div class="poster-block block-peach split-grid">
         <div style="display:flex;flex-direction:column;gap:10px;">
           <span class="font-label text-secondary-ink">Apel Deschis · Comunitate</span>
           <h2 class="font-headline headline-lg text-secondary-ink">Ești tânăr muzician, artist vizual sau vrei să fii voluntar?</h2>
@@ -55,6 +64,7 @@
 
   <div id="site-footer-mount"></div>
 
+  <script src="js/utils.js"></script>
   <script src="js/themes.js"></script>
   <script src="js/site-shell.js"></script>
   <script>
@@ -71,6 +81,7 @@
         cream: { bg: "block-cream", ink: "text-secondary-ink" }
       };
 
+      const { esc } = window.ArtpulseUtils;
       const grid = document.getElementById("artists-grid");
       grid.innerHTML = artists.map((a) => {
         const sty = accentClassMap[a.accent] || accentClassMap.mint;
@@ -78,11 +89,11 @@
           <article class="poster-block ${sty.bg}">
             <div style="display:flex;flex-direction:column;gap:10px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span class="font-label ${sty.ink}">${a.tag || "Ansamblu"}</span>
-                <span class="surface-pill">${a.role || ""}</span>
+                <span class="font-label ${sty.ink}">${esc(a.tag || "Ansamblu")}</span>
+                <span class="surface-pill">${esc(a.role)}</span>
               </div>
-              <h2 class="font-headline headline-lg ${sty.ink}">${a.name}</h2>
-              <p style="margin:0;">${a.bio}</p>
+              <h2 class="font-headline headline-lg ${sty.ink}">${esc(a.name)}</h2>
+              <p style="margin:0;">${esc(a.bio)}</p>
             </div>
             <a href="${window.ArtpulseShell.withDraftParam("calendar.html")}" class="inline-arrow-link ${sty.ink}">
               <span>Vezi aparițiile în calendar</span>
@@ -92,9 +103,8 @@
         `;
       }).join("");
 
-      if (links.artistApply) document.getElementById("btn-artist-apply").href = links.artistApply;
-      if (links.volunteer) document.getElementById("btn-volunteer-apply").href = links.volunteer;
-      window.ArtpulseShell.bindPlaceholderLinks(document);
+      window.ArtpulseShell.setLink("btn-artist-apply", links.artistApply);
+      window.ArtpulseShell.setLink("btn-volunteer-apply", links.volunteer);
     });
   </script>
 </body>

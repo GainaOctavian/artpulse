@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Studio Administrare — Asociația Artpulse</title>
   <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
@@ -114,7 +115,7 @@
 
           <div class="form-field">
             <label for="f-time" class="form-label">Ora *</label>
-            <input id="f-time" type="text" class="admin-input" required placeholder="19:00" />
+            <input id="f-time" type="time" class="admin-input" required />
           </div>
 
           <div class="form-field">
@@ -273,6 +274,10 @@
               <label for="s-don-online-url" class="form-label">Link Donații online</label>
               <input id="s-don-online-url" type="text" class="admin-input" placeholder="https://..." />
             </div>
+            <div class="form-field">
+              <label for="s-don-sponsors-url" class="form-label">Link Sponsorizări</label>
+              <input id="s-don-sponsors-url" type="text" class="admin-input" placeholder="https://... sau mailto:adresa" />
+            </div>
           </div>
         </div>
 
@@ -291,11 +296,11 @@
             </div>
             <div class="form-field">
               <label for="s-org-iban" class="form-label">Cont IBAN donații</label>
-              <input id="s-org-iban" type="text" class="admin-input" />
+              <input id="s-org-iban" type="text" class="admin-input" placeholder="RO.. (24 de caractere)" />
             </div>
             <div class="form-field">
               <label for="s-org-email" class="form-label">Email contact</label>
-              <input id="s-org-email" type="text" class="admin-input" />
+              <input id="s-org-email" type="email" class="admin-input" />
             </div>
             <div class="form-field">
               <label for="s-org-phone" class="form-label">Telefon contact</label>
@@ -324,6 +329,14 @@
             <div class="form-field">
               <label for="s-link-art" class="form-label">Formular Aplicare Artist</label>
               <input id="s-link-art" type="text" class="admin-input" placeholder="https://forms.gle/..." />
+            </div>
+            <div class="form-field">
+              <label for="s-link-rep25" class="form-label">Raport de activitate 2025</label>
+              <input id="s-link-rep25" type="text" class="admin-input" placeholder="https://..." />
+            </div>
+            <div class="form-field">
+              <label for="s-link-rep24" class="form-label">Raport de activitate 2024</label>
+              <input id="s-link-rep24" type="text" class="admin-input" placeholder="https://..." />
             </div>
           </div>
 
@@ -470,6 +483,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <script src="../js/utils.js"></script>
   <script src="../js/themes.js"></script>
   <script src="admin.js"></script>
 </body>

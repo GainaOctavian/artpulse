@@ -18,11 +18,19 @@ Vezi `assets/images/README.md`.
 Pentru persoanele non-tehnice, panoul de administrare este disponibil la `/admin/` (iar ulterior poate fi mapat pe subdomeniul `admin.<domeniu>` printr-un redirect/CNAME DNS):
 - Adăugare, editare, duplicare și ștergere evenimente cu previzualizare live.
 - Selector vizual pentru direcția pastel a fiecărui eveniment + bifă „Eveniment major”.
+- Pozele încărcate sunt micșorate automat la 1920 px și apar în fișa evenimentului. Linkurile de bilete sau galerie apar ca buton doar dacă sunt completate.
+- IBAN-ul este verificat la salvare; pe site apare numai un IBAN valid.
+- Dacă site-ul a fost modificat din altă parte între timp, panoul te avertizează înainte să publici.
 - **Previzualizează site:** deschide homepage-ul cu modificările locale (`?draft=1`) înainte de publicare.
-- **Publică pe site:** conectare cu un GitHub Fine-Grained Token (salvat doar în browserul administratorului) care actualizează direct `data/events.json` și imaginile noi în `assets/images/`.
+- **Publică pe site:** conectare cu un GitHub Fine-Grained Token (salvat doar în browserul administratorului) care actualizează direct `data/events.json`, `data/site.json` și imaginile noi în `assets/images/`.
+
+## Rulare și verificare locală
+- `python -m http.server 4173`, apoi `http://localhost:4173`.
+- `node tests/check.mjs` verifică datele, funcțiile comune și contrastul temelor.
 
 ## Note domeniu & predare către ONG
 - **Domeniu `.ro` recomandat:** [rotld.ro](https://rotld.ro) (ex. `artpulse.ro` sau `asociatiaartpulse.ro`, ~50–65 lei/an) sau `.org` pe Cloudflare Registrar / Porkbun (~45–50 lei/an, fără upsell-uri).
+- La mutarea pe domeniul propriu, înlocuiește adresa `gainaoctavian.github.io/artpulse` din etichetele `og:` ale celor 5 pagini.
 - **Email oficial ONG:** **Google Workspace for Nonprofits** (gratuit pentru ONG-uri, ex. `contact@artpulse.ro`).
 
 ## Publicare pe GitHub Pages

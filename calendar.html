@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Calendar &amp; Arhivă — Asociația Artpulse</title>
+  <meta name="description" content="Calendarul Asociației Artpulse: concerte, operă, jazz și ateliere viitoare în București, plus arhiva edițiilor trecute." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ro_RO" />
+  <meta property="og:title" content="Calendar &amp; Arhivă — Asociația Artpulse" />
+  <meta property="og:description" content="Calendarul Asociației Artpulse: concerte, operă, jazz și ateliere viitoare în București, plus arhiva edițiilor trecute." />
+  <meta property="og:url" content="https://gainaoctavian.github.io/artpulse/calendar.html" />
+  <meta property="og:image" content="https://gainaoctavian.github.io/artpulse/assets/images/hero-gradina.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
@@ -17,7 +26,7 @@
     <section class="container section-block" style="padding-bottom:32px;">
       <div class="page-hero block-mint">
         <div class="page-hero-main">
-          <span class="font-label text-primary-ink">Stagiune Vie &amp; Arhivă 2024–2027</span>
+          <span class="font-label text-primary-ink">Stagiune Vie &amp; Arhivă <span data-year-range>2024–2027</span></span>
           <h1 class="font-headline page-hero-title text-primary-ink">Calendarul complet al serilor Artpulse.</h1>
           <p class="page-hero-lead">
             Răsfoiește pe luni sau caută în întreaga arhivă. Fiecare eveniment are propria direcție artistică — apasă pe orice zi marcată ca să descoperi cine cântă, unde are loc și să testezi atmosfera ei pe întreg site-ul.
@@ -25,8 +34,8 @@
         </div>
         <div class="page-hero-aside">
           <span class="font-label text-primary-ink">Stagiune &amp; Arhivă</span>
-          <strong class="font-headline headline-md text-primary-ink">15 seri culturale · 4 ani</strong>
-          <span class="text-muted" style="font-size:13px;">Include export rapid <code>.ics</code> pentru evenimentele viitoare și arhiva 2024–2026.</span>
+          <strong id="cal-count" class="font-headline headline-md text-primary-ink">Evenimente din 2024 până azi</strong>
+          <span class="text-muted" style="font-size:13px;">Include export rapid <code>.ics</code> pentru evenimentele viitoare și arhiva edițiilor trecute.</span>
         </div>
       </div>
     </section>
@@ -47,20 +56,16 @@
 
           <div class="calendar-controls">
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-              <input id="cal-search" type="search" placeholder="Caută spectacol, artist, locație..."
-                style="padding:8px 16px;border-radius:9999px;border:1px solid var(--outline-variant);background:var(--surface);font-size:13.5px;min-width:270px;" />
-              <div class="filter-group" role="tablist">
+              <input id="cal-search" type="search" aria-label="Caută în calendar" placeholder="Caută spectacol, artist, locație..."
+                style="padding:8px 16px;border-radius:9999px;border:1px solid var(--outline-variant);background:var(--surface);font-size:13.5px;flex:1 1 240px;min-width:0;" />
+              <div class="filter-group" role="group" aria-label="Filtrare după status">
                 <button type="button" class="filter-pill is-active" data-filter="all">Toate</button>
                 <button type="button" class="filter-pill" data-filter="upcoming">Viitoare</button>
                 <button type="button" class="filter-pill" data-filter="past">Arhivă</button>
               </div>
             </div>
-            <div class="filter-group">
+            <div class="filter-group" role="group" aria-label="Filtrare după an">
               <button type="button" class="year-pill is-active" data-year="all">Toți anii</button>
-              <button type="button" class="year-pill" data-year="2027">2027</button>
-              <button type="button" class="year-pill" data-year="2026">2026</button>
-              <button type="button" class="year-pill" data-year="2025">2025</button>
-              <button type="button" class="year-pill" data-year="2024">2024</button>
             </div>
           </div>
         </div>
@@ -105,6 +110,8 @@
 
             <h2 id="sp-title" class="font-headline headline-lg">Festivalul Artpulse — Ediția a IV-a</h2>
 
+            <img id="sp-image" class="spotlight-image" alt="" hidden />
+
             <div class="spotlight-what">
               <span id="sp-what-label" class="font-label text-tertiary-ink">Ce se întâmplă</span>
               <p id="sp-what"></p>
@@ -118,6 +125,7 @@
               <div class="spotlight-box block-peach">
                 <span class="font-label text-secondary-ink">Unde are loc</span>
                 <p id="sp-where"></p>
+                <a id="sp-map" class="inline-arrow-link text-secondary-ink" target="_blank" rel="noopener" hidden>Vezi pe hartă</a>
               </div>
             </div>
 
@@ -125,6 +133,7 @@
               <span id="sp-partner" class="text-muted" style="font-size:13.5px;">Partener: Muzeul Municipiului București</span>
               <div class="action-row">
                 <button type="button" id="sp-preview-theme" class="btn-secondary">Încearcă atmosfera pe site</button>
+                <a id="sp-link" class="btn-secondary" target="_blank" rel="noopener" hidden></a>
                 <button type="button" id="sp-primary-action" class="btn-primary">Adaugă în calendar (.ics)</button>
               </div>
             </div>
@@ -136,6 +145,7 @@
 
   <div id="site-footer-mount"></div>
 
+  <script src="js/utils.js"></script>
   <script src="js/themes.js"></script>
   <script src="js/site-shell.js"></script>
   <script src="js/calendar-widget.js"></script>

@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Susține Artpulse &amp; Contact — Asociația Artpulse</title>
+  <meta name="description" content="Susține tinerii artiști Artpulse: redirecționare 3,5% prin Formular 230, donații și sponsorizări." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ro_RO" />
+  <meta property="og:title" content="Susține Artpulse &amp; Contact — Asociația Artpulse" />
+  <meta property="og:description" content="Susține tinerii artiști Artpulse: redirecționare 3,5% prin Formular 230, donații și sponsorizări." />
+  <meta property="og:url" content="https://gainaoctavian.github.io/artpulse/sustine.html" />
+  <meta property="og:image" content="https://gainaoctavian.github.io/artpulse/assets/images/hero-gradina.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
@@ -26,7 +35,7 @@
         <div class="page-hero-aside">
           <span class="font-label text-secondary-ink">Redirecționare 3,5%</span>
           <strong class="font-headline headline-md">0 lei cost pentru tine</strong>
-          <span class="text-muted" style="font-size:13px;">Sprijini direct concertele tinerilor muzicieni din București cu CIF 49512780.</span>
+          <span class="text-muted" style="font-size:13px;">Sprijini direct concertele tinerilor muzicieni din București cu CIF <span data-cif>49512780</span>.</span>
         </div>
       </div>
     </section>
@@ -34,7 +43,7 @@
     <!-- 3.5% Formular 230 Detailed Block -->
     <section class="container section-block">
       <div class="poster-block block-peach" style="gap:24px;">
-        <div style="display:grid;grid-template-columns:minmax(0,1.6fr) auto;gap:24px;align-items:center;">
+        <div class="split-grid">
           <div style="display:flex;flex-direction:column;gap:8px;">
             <span class="font-label text-secondary-ink">Gratuit pentru persoane fizice</span>
             <h2 id="s-230-title" class="font-headline headline-lg text-secondary-ink">Redirecționare 3,5% (Formular 230)</h2>
@@ -43,11 +52,11 @@
           <a id="s-230-cta" href="#formular-230" class="btn-primary">Completează Formular 230</a>
         </div>
 
-        <div class="steps-grid">
+        <div id="s-230-steps" class="steps-grid" hidden>
           <div class="step-card">
             <span class="font-label text-secondary-ink">Pasul 01</span>
             <strong>Completezi online în 2 minute</strong>
-            <span class="text-muted" style="font-size:13.5px;">Datele Asociației Artpulse (CIF 49512780) vor fi precompletate automat.</span>
+            <span class="text-muted" style="font-size:13.5px;">Datele Asociației Artpulse (CIF <span data-cif>49512780</span>) vor fi precompletate automat.</span>
           </div>
           <div class="step-card">
             <span class="font-label text-secondary-ink">Pasul 02</span>
@@ -76,8 +85,8 @@
                 <span class="font-label text-muted">Titular: <strong style="color:var(--on-surface);">Asociația Artpulse</strong></span>
               </div>
               <div class="cif-row" style="margin:0;justify-content:space-between;">
-                <span id="s-iban" class="font-label tabular-nums">IBAN: RO00 XXXX XXXX</span>
-                <button type="button" id="copy-iban" class="copy-btn">Copiază IBAN</button>
+                <span id="s-iban" class="font-label tabular-nums">IBAN: disponibil în curând</span>
+                <button type="button" id="copy-iban" class="copy-btn" hidden>Copiază IBAN</button>
               </div>
               <div class="cif-row" style="margin:0;justify-content:space-between;">
                 <span id="s-cif" class="font-label tabular-nums">CIF: 49512780</span>
@@ -96,8 +105,8 @@
             <h2 id="s-sponsors-title" class="font-headline headline-lg text-tertiary-ink">Sponsorizări &amp; Contact</h2>
             <p id="s-sponsors-body" style="margin:0;"></p>
             <div style="background:var(--surface);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;margin-top:6px;font-size:14px;">
-              <div><strong class="font-label text-muted">Email:</strong> <span id="s-email">contact@artpulse.ro</span></div>
-              <div><strong class="font-label text-muted">Telefon:</strong> <span id="s-phone">+40 7XX XXX XXX</span></div>
+              <div id="s-email-row" hidden><strong class="font-label text-muted">Email:</strong> <a id="s-email"></a></div>
+              <div id="s-phone-row" hidden><strong class="font-label text-muted">Telefon:</strong> <a id="s-phone"></a></div>
               <div><strong class="font-label text-muted">Adresă repere:</strong> <span id="s-address">Casa Filipescu-Cesianu, București</span></div>
             </div>
           </div>
@@ -111,6 +120,7 @@
 
   <div id="site-footer-mount"></div>
 
+  <script src="js/utils.js"></script>
   <script src="js/themes.js"></script>
   <script src="js/site-shell.js"></script>
   <script>
@@ -123,30 +133,44 @@
       if (don.form230Title) document.getElementById("s-230-title").textContent = don.form230Title;
       if (don.form230Body) document.getElementById("s-230-body").textContent = don.form230Body;
       if (don.form230Cta) document.getElementById("s-230-cta").textContent = don.form230Cta;
-      if (don.form230Url) document.getElementById("s-230-cta").href = don.form230Url;
+      window.ArtpulseShell.setLink("s-230-cta", don.form230Url);
+      // The steps describe the online form, so they wait until there is one.
+      document.getElementById("s-230-steps").hidden = !window.ArtpulseUtils.safeUrl(don.form230Url);
 
       if (don.onlineTitle) document.getElementById("s-online-title").textContent = don.onlineTitle;
       if (don.onlineBody) document.getElementById("s-online-body").textContent = don.onlineBody;
       if (don.onlineCta) document.getElementById("s-online-cta").textContent = don.onlineCta;
-      if (don.onlineUrl) document.getElementById("s-online-cta").href = don.onlineUrl;
+      window.ArtpulseShell.setLink("s-online-cta", don.onlineUrl);
 
       if (don.sponsorsTitle) document.getElementById("s-sponsors-title").textContent = don.sponsorsTitle;
       if (don.sponsorsBody) document.getElementById("s-sponsors-body").textContent = don.sponsorsBody;
       if (don.sponsorsCta) document.getElementById("s-sponsors-cta").textContent = don.sponsorsCta;
-      if (don.sponsorsUrl) document.getElementById("s-sponsors-cta").href = don.sponsorsUrl;
+      window.ArtpulseShell.setLink("s-sponsors-cta", don.sponsorsUrl);
 
-      const iban = org.iban || "RO00 XXXX XXXX";
+      const { isPlaceholder, isValidIban } = window.ArtpulseUtils;
+      const iban = org.iban || "";
       const cif = org.cif || "49512780";
-      document.getElementById("s-iban").textContent = `IBAN: ${iban}`;
+      // Never show or copy an account number that is a template or fails the checksum.
+      if (isValidIban(iban)) {
+        document.getElementById("s-iban").textContent = `IBAN: ${iban}`;
+        document.getElementById("copy-iban").hidden = false;
+      }
       document.getElementById("s-cif").textContent = `CIF: ${cif}`;
-      document.getElementById("s-email").textContent = org.email || "";
-      document.getElementById("s-phone").textContent = org.phone || "";
+      if (org.email) {
+        document.getElementById("s-email-row").hidden = false;
+        document.getElementById("s-email").textContent = org.email;
+        document.getElementById("s-email").href = `mailto:${org.email}`;
+      }
+      if (!isPlaceholder(org.phone)) {
+        document.getElementById("s-phone-row").hidden = false;
+        document.getElementById("s-phone").textContent = org.phone;
+        document.getElementById("s-phone").href = `tel:${org.phone.replace(/[^+\d]/g, "")}`;
+      }
       document.getElementById("s-address").textContent = org.address || "";
 
       document.getElementById("copy-iban").addEventListener("click", () => window.ArtpulseShell.copyText(iban, "IBAN"));
       document.getElementById("copy-cif").addEventListener("click", () => window.ArtpulseShell.copyText(cif, `CIF ${cif}`));
 
-      window.ArtpulseShell.bindPlaceholderLinks(document);
     });
   </script>
 </body>

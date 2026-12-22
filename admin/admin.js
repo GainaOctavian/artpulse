@@ -7,8 +7,10 @@
   "use strict";
 
   const THEMES = window.ARTPULSE_THEMES || {};
+  const { esc, fold, normalizeUrl, isValidIban } = window.ArtpulseUtils;
   const DRAFT_EVENTS_KEY = "artpulse_admin_events_draft_v1";
   const DRAFT_SITE_KEY = "artpulse_admin_site_draft_v1";
+  const BASE_KEY = "artpulse_admin_base_v1"; // the published version the drafts started from
   const GH_CONFIG_KEY = "artpulse_admin_gh_config_v1";
 
   const MONTHS_SHORT = ["IAN", "FEB", "MAR", "APR", "MAI", "IUN", "IUL", "AUG", "SEP", "OCT", "NOI", "DEC"];
@@ -25,6 +27,7 @@
   let searchQuery = "";
   let selectedThemeId = "gradina-vara";
   let pendingImages = {};
+  let loadFailed = false;
 
   function showToast(msg) {
     const el = document.getElementById("toast");
@@ -67,9 +70,37 @@
   function saveDrafts() {
     try {
       localStorage.setItem(DRAFT_EVENTS_KEY, JSON.stringify(events));
-      if (siteData) localStorage.setItem(DRAFT_SITE_KEY, JSON.stringify(siteData));
-    } catch (_e) {}
+      localStorage.setItem(DRAFT_SITE_KEY, JSON.stringify(siteData));
+      return true;
+    } catch (_e) {
+      window.alert("Browserul nu a putut salva draftul. Descarcă fișierele din tab-ul „Publicare & Domeniu” înainte să închizi pagina.");
+      return false;
+    }
   }
+
+  function readJson(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (_e) { return null; }
+  }
+
+  function sortEvents(list) {
+    return list.sort((a, b) => new Date(b.date) - new Date(a.date));
+  }
+
+  function uniqueId(base, list) {
+    let id = base;
+    for (let n = 2; list.some((x) => x.id === id); n++) id = `${base}-${n}`;
+    return id;
+  }
+
+  // Forms with edits that were not saved to the draft yet.
+  const dirtyForms = new Set();
+
+  function confirmUnsaved(formId) {
+    const dirty = formId ? dirtyForms.has(formId) : dirtyForms.size > 0;
+    return !dirty || window.confirm("Ai modificări nesalvate în formular, care nu vor fi incluse. Continui fără ele?");
+  }
+
+  const realOrEmpty = (value) => (String(value || "").startsWith("#") || /XXX/i.test(value || "") ? "" : value || "");
 
   function getGhConfig() {
     try {
@@ -116,7 +147,7 @@
     if (!box) return;
     box.innerHTML = Object.values(THEMES)
       .map((t) => `
-        <button type="button" class="theme-option-btn ${t.id === selectedThemeId ? "is-selected" : ""}" data-pick-theme="${t.id}">
+        <button type="button" class="theme-option-btn ${t.id === selectedThemeId ? "is-selected" : ""}" role="radio" aria-checked="${t.id === selectedThemeId}" data-pick-theme="${t.id}">
           <div class="theme-swatches-row">
             <span style="background:${t.vars["--primary"]}"></span>
             <span style="background:${t.vars["--block-mint"]}"></span>
@@ -130,8 +161,10 @@
     box.querySelectorAll("[data-pick-theme]").forEach((btn) => {
       btn.addEventListener("click", () => {
         selectedThemeId = btn.getAttribute("data-pick-theme");
+        dirtyForms.add("event-form");
         renderThemePicker();
         updateLivePreview();
+        box.querySelector(".is-selected").focus();
       });
     });
   }
@@ -141,14 +174,12 @@
     const countEl = document.getElementById("events-count");
     if (!listEl) return;
 
-    const q = searchQuery.trim().toLowerCase();
+    const q = fold(searchQuery.trim());
     const filtered = events.filter((ev) => {
       const st = getStatus(ev);
       const okFilter = adminFilter === "all" || st === adminFilter;
       const okSearch = !q ||
-        (ev.title || "").toLowerCase().includes(q) ||
-        (ev.where || "").toLowerCase().includes(q) ||
-        (ev.who || "").toLowerCase().includes(q);
+        fold([ev.title, ev.where, ev.who].join(" ")).includes(q);
       return okFilter && okSearch;
     });
 
@@ -163,26 +194,29 @@
       const active = ev.id === selectedEventId;
       const themeObj = THEMES[ev.theme] || THEMES["gradina-vara"];
       return `
-        <button type="button" class="admin-event-item ${active ? "is-selected" : ""}" data-admin-id="${ev.id}">
+        <button type="button" class="admin-event-item ${active ? "is-selected" : ""}" data-admin-id="${esc(ev.id)}">
           <div class="admin-event-item-top">
             <span class="font-label" style="color:var(--on-surface-variant);">
-              ${st === "upcoming" ? "VIITOR" : `ARHIVĂ ${ev.year}`} · ${ev.displayDate}
+              ${st === "upcoming" ? "VIITOR" : `ARHIVĂ ${esc(ev.year)}`} · ${esc(ev.displayDate)}
             </span>
             <span class="theme-dot-inline" style="background:${themeObj.vars["--primary"]}"></span>
           </div>
-          <div class="admin-event-item-title">${ev.title}</div>
+          <div class="admin-event-item-title">${esc(ev.title)}</div>
         </button>
       `;
     }).join("");
 
     listEl.querySelectorAll("[data-admin-id]").forEach((btn) => {
-      btn.addEventListener("click", () => loadEventIntoForm(btn.getAttribute("data-admin-id")));
+      btn.addEventListener("click", () => {
+        if (confirmUnsaved("event-form")) loadEventIntoForm(btn.getAttribute("data-admin-id"));
+      });
     });
   }
 
   function loadEventIntoForm(id) {
     const ev = events.find((e) => e.id === id);
     if (!ev) return;
+    dirtyForms.delete("event-form");
     selectedEventId = ev.id;
     selectedThemeId = ev.theme || "gradina-vara";
 
@@ -194,6 +228,7 @@
     document.getElementById("f-title").value = ev.title || "";
     document.getElementById("f-date").value = ev.date || "";
     document.getElementById("f-end-date").value = ev.endDate || "";
+    document.getElementById("f-end-date").min = ev.date || "";
     document.getElementById("f-time").value = ev.time || "19:00";
     document.getElementById("f-category").value = ev.category || "";
     document.getElementById("f-major").checked = Boolean(ev.major);
@@ -211,7 +246,7 @@
       imgSelect.appendChild(opt);
     }
     imgSelect.value = imgVal;
-    document.getElementById("f-link").value = ev.ticketUrl || ev.archiveUrl || "";
+    document.getElementById("f-link").value = realOrEmpty(getStatus(ev) === "upcoming" ? ev.ticketUrl : ev.archiveUrl);
     document.getElementById("upload-label").textContent = "Încarcă poză nouă (.jpg / .png / .webp)";
 
     renderThemePicker();
@@ -220,6 +255,7 @@
   }
 
   function startNewEvent() {
+    dirtyForms.delete("event-form");
     selectedEventId = null;
     selectedThemeId = "gradina-vara";
     const nextMonth = new Date();
@@ -233,6 +269,7 @@
     document.getElementById("f-title").value = "";
     document.getElementById("f-date").value = nextMonth.toISOString().slice(0, 10);
     document.getElementById("f-end-date").value = "";
+    document.getElementById("f-end-date").min = document.getElementById("f-date").value;
     document.getElementById("f-time").value = "19:00";
     document.getElementById("f-category").value = "Festival";
     document.getElementById("f-major").checked = false;
@@ -255,13 +292,16 @@
     const [y, m, d] = (dateVal || "2027-07-01").split("-").map(Number);
     const themeObj = THEMES[selectedThemeId] || THEMES["gradina-vara"];
     const title = document.getElementById("f-title").value.trim();
-    const linkVal = document.getElementById("f-link").value.trim();
+    const linkVal = normalizeUrl(document.getElementById("f-link").value);
+    const saved = events.find((ev) => ev.id === selectedEventId) || {};
+    const sameDates = saved.date === dateVal && (saved.endDate || "") === endVal;
 
-    const obj = {
-      id: selectedEventId || `${slugify(title)}-${y || 2027}`,
+    // Start from the saved event, so fields without an input here are kept.
+    const obj = Object.assign({}, saved, {
+      id: selectedEventId || uniqueId(`${slugify(title) || "eveniment"}-${y || 2027}`, events),
       title: title || "Eveniment fără titlu",
       date: dateVal,
-      displayDate: formatDisplayDate(dateVal, endVal),
+      displayDate: (sameDates && saved.displayDate) || formatDisplayDate(dateVal, endVal),
       monthShort: MONTHS_SHORT[(m || 1) - 1] || "IAN",
       dayLabel: String(d || 1).padStart(2, "0"),
       year: y || 2027,
@@ -274,12 +314,11 @@
       who: document.getElementById("f-who").value.trim(),
       where: document.getElementById("f-where").value.trim(),
       partner: document.getElementById("f-partner").value.trim(),
-      mapUrl: "#harta-placeholder",
       image: document.getElementById("f-image").value
-    };
+    });
     if (endVal) obj.endDate = endVal;
-    if (getStatus(obj) === "upcoming") obj.ticketUrl = linkVal || "#bilete-placeholder";
-    else obj.archiveUrl = linkVal || "#galerie-placeholder";
+    else delete obj.endDate;
+    obj[getStatus(obj) === "upcoming" ? "ticketUrl" : "archiveUrl"] = linkVal;
     return obj;
   }
 
@@ -325,19 +364,23 @@
     document.getElementById("s-story-body").value = story.body || "";
 
     document.getElementById("s-org-cif").value = org.cif || "";
-    document.getElementById("s-org-iban").value = org.iban || "";
+    document.getElementById("s-org-iban").value = realOrEmpty(org.iban);
     document.getElementById("s-org-email").value = org.email || "";
-    document.getElementById("s-org-phone").value = org.phone || "";
-    document.getElementById("s-don-230-url").value = don.form230Url || "";
-    document.getElementById("s-don-online-url").value = don.onlineUrl || "";
+    document.getElementById("s-org-phone").value = realOrEmpty(org.phone);
+    document.getElementById("s-don-230-url").value = realOrEmpty(don.form230Url);
+    document.getElementById("s-don-online-url").value = realOrEmpty(don.onlineUrl);
+    document.getElementById("s-don-sponsors-url").value = realOrEmpty(don.sponsorsUrl);
     document.getElementById("s-don-230-body").value = don.form230Body || "";
 
-    document.getElementById("s-link-ig").value = links.instagram || "";
-    document.getElementById("s-link-fb").value = links.facebook || "";
-    document.getElementById("s-link-yt").value = links.youtube || "";
-    document.getElementById("s-link-vol").value = links.volunteer || "";
-    document.getElementById("s-link-art").value = links.artistApply || "";
-    document.getElementById("s-link-mmb").value = links.mmb || "";
+    document.getElementById("s-link-ig").value = realOrEmpty(links.instagram);
+    document.getElementById("s-link-fb").value = realOrEmpty(links.facebook);
+    document.getElementById("s-link-yt").value = realOrEmpty(links.youtube);
+    document.getElementById("s-link-vol").value = realOrEmpty(links.volunteer);
+    document.getElementById("s-link-art").value = realOrEmpty(links.artistApply);
+    document.getElementById("s-link-mmb").value = realOrEmpty(links.mmb);
+    document.getElementById("s-link-rep25").value = realOrEmpty(links.report2025);
+    document.getElementById("s-link-rep24").value = realOrEmpty(links.report2024);
+    dirtyForms.delete("site-content-form");
   }
 
   /* ======================= TAB 3: ARTISTS ======================= */
@@ -349,14 +392,16 @@
     if (!listEl) return;
 
     listEl.innerHTML = artists.map((a) => `
-      <button type="button" class="admin-event-item ${a.id === selectedArtistId ? "is-selected" : ""}" data-artist-id="${a.id}">
-        <span class="font-label" style="color:var(--on-surface-variant);">${a.tag || "Ansamblu"}</span>
-        <div class="admin-event-item-title">${a.name}</div>
+      <button type="button" class="admin-event-item ${a.id === selectedArtistId ? "is-selected" : ""}" data-artist-id="${esc(a.id)}">
+        <span class="font-label" style="color:var(--on-surface-variant);">${esc(a.tag || "Ansamblu")}</span>
+        <div class="admin-event-item-title">${esc(a.name)}</div>
       </button>
     `).join("");
 
     listEl.querySelectorAll("[data-artist-id]").forEach((btn) => {
-      btn.addEventListener("click", () => loadArtistIntoForm(btn.getAttribute("data-artist-id")));
+      btn.addEventListener("click", () => {
+        if (confirmUnsaved("artist-form")) loadArtistIntoForm(btn.getAttribute("data-artist-id"));
+      });
     });
   }
 
@@ -364,6 +409,7 @@
     const artists = (siteData && siteData.artists) || [];
     const a = artists.find((x) => x.id === id);
     if (!a) return;
+    dirtyForms.delete("artist-form");
     selectedArtistId = a.id;
     document.getElementById("artist-form-heading").textContent = a.name;
     document.getElementById("btn-delete-artist").hidden = false;
@@ -376,6 +422,7 @@
   }
 
   function startNewArtist() {
+    dirtyForms.delete("artist-form");
     selectedArtistId = null;
     document.getElementById("artist-form-heading").textContent = "Ansamblu / Artist nou";
     document.getElementById("btn-delete-artist").hidden = true;
@@ -396,26 +443,59 @@
     return btoa(bin);
   }
 
-  async function ghPutFile(cfg, path, base64Content, message) {
-    const apiBase = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`;
-    const headers = {
-      Authorization: `Bearer ${cfg.token}`,
-      Accept: "application/vnd.github+json",
-      "Content-Type": "application/json"
+  // Phone photos are large and carry GPS data; redrawing them as a 1920px JPEG solves both.
+  async function preparePhoto(file) {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1920 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const name = slugify(file.name.replace(/\.[^.]+$/, "")) || "poza";
+    // The time suffix keeps a new photo from replacing an existing file.
+    return {
+      path: `assets/images/${name}-${Date.now().toString(36)}.jpg`,
+      base64: canvas.toDataURL("image/jpeg", 0.85).split(",")[1]
     };
-    let sha = undefined;
-    const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
-    if (getRes.ok) {
-      const existing = await getRes.json();
-      sha = existing.sha;
-    }
+  }
+
+  function ghRequest(cfg, path, init) {
+    return fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`
+      + (init ? "" : `?ref=${encodeURIComponent(cfg.branch)}`), {
+      cache: "no-store",
+      headers: {
+        Authorization: `Bearer ${cfg.token}`,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      ...init
+    });
+  }
+
+  async function ghError(res) {
+    if (res.status === 401) return new Error("tokenul GitHub este greșit sau a expirat.");
+    if (res.status === 409) return new Error("fișierul s-a schimbat între timp. Încearcă din nou.");
+    const err = await res.json().catch(() => ({}));
+    return new Error(err.message || `HTTP ${res.status}`);
+  }
+
+  async function ghGetJson(cfg, path) {
+    const res = await ghRequest(cfg, path);
+    if (res.status === 404) return { sha: undefined, data: null };
+    if (!res.ok) throw await ghError(res);
+    const file = await res.json();
+    const bytes = Uint8Array.from(atob(file.content.replace(/\s/g, "")), (c) => c.charCodeAt(0));
+    return { sha: file.sha, data: JSON.parse(new TextDecoder().decode(bytes)) };
+  }
+
+  async function ghPutFile(cfg, path, base64Content, message, sha) {
     const body = { message, content: base64Content, branch: cfg.branch };
     if (sha) body.sha = sha;
-    const putRes = await fetch(apiBase, { method: "PUT", headers, body: JSON.stringify(body) });
-    if (!putRes.ok) {
-      const err = await putRes.json().catch(() => ({}));
-      throw new Error(err.message || `HTTP ${putRes.status}`);
-    }
+    const res = await ghRequest(cfg, path, { method: "PUT", body: JSON.stringify(body) });
+    if (!res.ok) throw await ghError(res);
   }
 
   async function publishAllToGitHub() {
@@ -425,25 +505,56 @@
       showToast("Conectează mai întâi tokenul GitHub în tab-ul „Publicare & Domeniu”.");
       return;
     }
-    const btns = [document.getElementById("btn-publish"), document.getElementById("btn-publish-2")];
-    btns.forEach((b) => { if (b) b.disabled = true; });
+    if (loadFailed) {
+      showToast("Datele site-ului nu s-au încărcat. Reîncarcă pagina înainte să publici.");
+      return;
+    }
+    if (!confirmUnsaved()) return;
+    const btns = [document.getElementById("btn-publish")];
+    btns.forEach((b) => { b.disabled = true; });
     showToast("Se publică evenimentele și textele pe site...");
 
     try {
-      for (const [imgPath, b64] of Object.entries(pendingImages)) {
-        await ghPutFile(cfg, imgPath, b64, `Admin: upload image ${imgPath}`);
+      const base = readJson(BASE_KEY) || {};
+      const files = [
+        { field: "events", path: "data/events.json", data: events, message: "Admin: actualizare calendar evenimente" },
+        { field: "site", path: "data/site.json", data: siteData, message: "Admin: actualizare texte, donații și artiști" }
+      ];
+      let conflict = false;
+      for (const f of files) {
+        const remote = await ghGetJson(cfg, f.path);
+        const remoteStr = JSON.stringify(f.field === "events" && remote.data ? sortEvents(remote.data) : remote.data);
+        f.sha = remote.sha;
+        f.mine = JSON.stringify(f.data);
+        f.changed = f.mine !== remoteStr;
+        if (f.changed && remote.data && remoteStr !== base[f.field]) conflict = true;
       }
-      pendingImages = {};
+      if (conflict && !window.confirm("Site-ul a fost modificat din altă parte de când ai început să editezi. Dacă publici acum, acele modificări se pierd. Publici oricum?")) {
+        showToast("Publicare oprită. Nimic nu s-a schimbat pe site.");
+        return;
+      }
 
-      await ghPutFile(cfg, "data/events.json", utf8ToBase64(JSON.stringify(events, null, 2) + "\n"), "Admin: actualizare calendar evenimente");
-      if (siteData) {
-        await ghPutFile(cfg, "data/site.json", utf8ToBase64(JSON.stringify(siteData, null, 2) + "\n"), "Admin: actualizare texte, donații și artiști");
+      let count = 0;
+      for (const [imgPath, b64] of Object.entries(pendingImages)) {
+        if (events.some((ev) => ev.image === imgPath)) {
+          await ghPutFile(cfg, imgPath, b64, `Admin: upload image ${imgPath}`);
+          count++;
+        }
+        delete pendingImages[imgPath];
       }
-      showToast("Publicat cu succes! Site-ul se actualizează în ~30 secunde.");
+      for (const f of files.filter((x) => x.changed)) {
+        await ghPutFile(cfg, f.path, utf8ToBase64(JSON.stringify(f.data, null, 2) + "\n"), f.message, f.sha);
+        // Recorded per file, so a retry after a half-finished publish sees no false conflict.
+        base[f.field] = f.mine;
+        base.publishedAt = Date.now();
+        localStorage.setItem(BASE_KEY, JSON.stringify(base));
+        count++;
+      }
+      showToast(count ? "Publicat cu succes! Site-ul se actualizează în aproximativ un minut." : "Nu există modificări de publicat.");
     } catch (err) {
       showToast(`Eroare publicare: ${err.message}`);
     } finally {
-      btns.forEach((b) => { if (b) b.disabled = false; });
+      btns.forEach((b) => { b.disabled = false; });
     }
   }
 
@@ -468,24 +579,30 @@
 
     // Topbar actions
     document.getElementById("btn-preview-site").addEventListener("click", () => {
-      saveDrafts();
+      if (!confirmUnsaved() || !saveDrafts()) return;
       window.open("../index.html?draft=1", "_blank", "noopener");
     });
     document.getElementById("btn-publish").addEventListener("click", publishAllToGitHub);
 
     // Events CRUD
-    document.getElementById("btn-new-event").addEventListener("click", startNewEvent);
+    document.getElementById("btn-new-event").addEventListener("click", () => {
+      if (confirmUnsaved("event-form")) startNewEvent();
+    });
     document.getElementById("event-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const updated = readEventForm();
       const idx = events.findIndex((ev) => ev.id === selectedEventId);
       if (idx >= 0) events[idx] = updated;
       else events.unshift(updated);
-      events.sort((a, b) => new Date(b.date) - new Date(a.date));
+      sortEvents(events);
       selectedEventId = updated.id;
-      saveDrafts();
+      const ok = saveDrafts();
       loadEventIntoForm(updated.id);
-      showToast("Eveniment salvat în draft!");
+      if (ok) showToast("Eveniment salvat în draft!");
+    });
+
+    document.getElementById("f-date").addEventListener("input", (e) => {
+      document.getElementById("f-end-date").min = e.target.value;
     });
 
     ["f-title", "f-date", "f-end-date", "f-time", "f-what", "f-who", "f-where", "f-major"].forEach((id) => {
@@ -496,6 +613,8 @@
       const cur = readEventForm();
       cur.id = `${slugify(cur.title)}-copie-${Date.now().toString().slice(-4)}`;
       cur.title = `${cur.title} (Copie)`;
+      delete cur.ticketUrl;
+      delete cur.archiveUrl;
       events.unshift(cur);
       saveDrafts();
       loadEventIntoForm(cur.id);
@@ -529,24 +648,28 @@
     document.getElementById("f-image-upload").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-");
-      const targetPath = `assets/images/${safeName}`;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const res = String(reader.result || "");
-        pendingImages[targetPath] = res.includes(",") ? res.split(",")[1] : res;
-        const sel = document.getElementById("f-image");
-        if (!Array.from(sel.options).some((o) => o.value === targetPath)) {
-          const opt = document.createElement("option");
-          opt.value = targetPath;
-          opt.textContent = `${safeName} (nouă)`;
-          sel.appendChild(opt);
-        }
-        sel.value = targetPath;
-        document.getElementById("upload-label").textContent = `Pregătită: ${safeName}`;
-        showToast(`Poza ${safeName} pregătită pentru publicare.`);
-      };
-      reader.readAsDataURL(file);
+      e.target.value = "";
+      preparePhoto(file).then(({ path, base64 }) => {
+        pendingImages[path] = base64;
+        const name = path.split("/").pop();
+        document.getElementById("f-image").add(new Option(`${name} (nouă)`, path, true, true));
+        document.getElementById("upload-label").textContent = `Pregătită: ${name}`;
+        dirtyForms.add("event-form");
+        showToast("Poză pregătită. Salvează evenimentul, apoi publică înainte să închizi pagina.");
+      }).catch(() => showToast("Poza nu a putut fi citită. Încearcă un fișier .jpg, .png sau .webp."));
+    });
+
+    ["event-form", "site-content-form", "artist-form"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => dirtyForms.add(id));
+    });
+    // Photos wait only in memory, so closing the page would lose them.
+    window.addEventListener("beforeunload", (e) => {
+      if (dirtyForms.size || Object.keys(pendingImages).length) e.preventDefault();
+    });
+
+    document.getElementById("s-org-iban").addEventListener("input", (e) => {
+      const ok = !e.target.value.trim() || isValidIban(e.target.value);
+      e.target.setCustomValidity(ok ? "" : "IBAN-ul nu este valid. Verifică cifrele.");
     });
 
     // Site Content form
@@ -568,30 +691,35 @@
         phone: document.getElementById("s-org-phone").value.trim()
       });
       siteData.donations = Object.assign({}, siteData.donations, {
-        form230Url: document.getElementById("s-don-230-url").value.trim(),
-        onlineUrl: document.getElementById("s-don-online-url").value.trim(),
+        form230Url: normalizeUrl(document.getElementById("s-don-230-url").value),
+        onlineUrl: normalizeUrl(document.getElementById("s-don-online-url").value),
+        sponsorsUrl: normalizeUrl(document.getElementById("s-don-sponsors-url").value),
         form230Body: document.getElementById("s-don-230-body").value.trim()
       });
       siteData.links = Object.assign({}, siteData.links, {
-        instagram: document.getElementById("s-link-ig").value.trim(),
-        facebook: document.getElementById("s-link-fb").value.trim(),
-        youtube: document.getElementById("s-link-yt").value.trim(),
-        volunteer: document.getElementById("s-link-vol").value.trim(),
-        artistApply: document.getElementById("s-link-art").value.trim(),
-        mmb: document.getElementById("s-link-mmb").value.trim()
+        instagram: normalizeUrl(document.getElementById("s-link-ig").value),
+        facebook: normalizeUrl(document.getElementById("s-link-fb").value),
+        youtube: normalizeUrl(document.getElementById("s-link-yt").value),
+        volunteer: normalizeUrl(document.getElementById("s-link-vol").value),
+        artistApply: normalizeUrl(document.getElementById("s-link-art").value),
+        mmb: normalizeUrl(document.getElementById("s-link-mmb").value),
+        report2025: normalizeUrl(document.getElementById("s-link-rep25").value),
+        report2024: normalizeUrl(document.getElementById("s-link-rep24").value)
       });
-      saveDrafts();
-      showToast("Textele și linkurile au fost salvate în draft!");
+      loadSiteContentForm();
+      if (saveDrafts()) showToast("Textele și linkurile au fost salvate în draft!");
     });
 
     // Artists CRUD
-    document.getElementById("btn-new-artist").addEventListener("click", startNewArtist);
+    document.getElementById("btn-new-artist").addEventListener("click", () => {
+      if (confirmUnsaved("artist-form")) startNewArtist();
+    });
     document.getElementById("artist-form").addEventListener("submit", (e) => {
       e.preventDefault();
       if (!siteData.artists) siteData.artists = [];
       const name = document.getElementById("a-name").value.trim();
       const obj = {
-        id: selectedArtistId || slugify(name),
+        id: selectedArtistId || uniqueId(slugify(name) || "artist", siteData.artists),
         name,
         role: document.getElementById("a-role").value.trim(),
         tag: document.getElementById("a-tag").value.trim(),
@@ -599,7 +727,7 @@
         bio: document.getElementById("a-bio").value.trim()
       };
       const idx = siteData.artists.findIndex((x) => x.id === selectedArtistId);
-      if (idx >= 0) siteData.artists[idx] = obj;
+      if (idx >= 0) siteData.artists[idx] = Object.assign({}, siteData.artists[idx], obj);
       else siteData.artists.push(obj);
       selectedArtistId = obj.id;
       saveDrafts();
@@ -647,43 +775,41 @@
     document.getElementById("btn-download-events").addEventListener("click", () => downloadJson(events, "events.json"));
     document.getElementById("btn-download-site").addEventListener("click", () => downloadJson(siteData, "site.json"));
     document.getElementById("btn-reset-all").addEventListener("click", async () => {
-      localStorage.removeItem(DRAFT_EVENTS_KEY);
-      localStorage.removeItem(DRAFT_SITE_KEY);
+      if (!window.confirm("Ștergi toate modificările nepublicate din acest browser?")) return;
+      pendingImages = {};
       await loadAllData(true);
       showToast("Drafturile locale au fost resetate la versiunea de pe site.");
     });
   }
 
+  // A draft wins only while it holds unpublished edits; otherwise the published version is loaded.
+  async function loadOne(field, draftKey, url, forceRemote) {
+    const base = readJson(BASE_KEY) || {};
+    const draft = forceRemote ? null : readJson(draftKey);
+    // GitHub Pages can serve the old file for a while after publishing.
+    const justPublished = Date.now() - (base.publishedAt || 0) < 10 * 60 * 1000;
+    if (draft && (justPublished || JSON.stringify(draft) !== base[field])) return draft;
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) return draft;
+      const data = await res.json();
+      base[field] = JSON.stringify(field === "events" ? sortEvents(data) : data);
+      localStorage.setItem(BASE_KEY, JSON.stringify(base));
+      localStorage.removeItem(draftKey);
+      return data;
+    } catch (_e) {
+      return draft;
+    }
+  }
+
   async function loadAllData(forceRemote) {
-    const savedEv = !forceRemote && localStorage.getItem(DRAFT_EVENTS_KEY);
-    if (savedEv) {
-      try { events = JSON.parse(savedEv); } catch (_e) { events = []; }
-    } else {
-      events = [];
-    }
-    if (!events.length) {
-      try {
-        const res = await fetch("../data/events.json", { cache: "no-store" });
-        if (res.ok) events = await res.json();
-      } catch (_e) {}
-    }
+    const loadedEvents = await loadOne("events", DRAFT_EVENTS_KEY, "../data/events.json", forceRemote);
+    const loadedSite = await loadOne("site", DRAFT_SITE_KEY, "../data/site.json", forceRemote);
+    loadFailed = !loadedEvents || !loadedSite;
+    if (loadFailed) showToast("Datele site-ului nu s-au putut încărca. Reîncarcă pagina.");
+    events = sortEvents(loadedEvents || []);
+    siteData = loadedSite || { org: {}, hero: {}, story: {}, artists: [], donations: {}, links: {} };
 
-    const savedSite = !forceRemote && localStorage.getItem(DRAFT_SITE_KEY);
-    if (savedSite) {
-      try { siteData = JSON.parse(savedSite); } catch (_e) { siteData = null; }
-    } else {
-      siteData = null;
-    }
-    if (!siteData) {
-      try {
-        const res = await fetch("../data/site.json", { cache: "no-store" });
-        if (res.ok) siteData = await res.json();
-      } catch (_e) {
-        siteData = { org: {}, hero: {}, story: {}, artists: [], donations: {}, links: {} };
-      }
-    }
-
-    events.sort((a, b) => new Date(b.date) - new Date(a.date));
     if (events.length) loadEventIntoForm(events[0].id);
     else startNewEvent();
 

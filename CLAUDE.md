@@ -1,0 +1,27 @@
+# Artpulse
+
+Static site (plain HTML/CSS/JS, no build, no dependencies) for Asociația Artpulse, a cultural NGO in Bucharest. Hosted on GitHub Pages from `main` / root: a push to `main` changes the public site.
+
+- Content lives in `data/events.json` (calendar) and `data/site.json` (organisation, texts, artists, partners, links). Change content there, not in the HTML, when a field exists for it.
+- `js/site-shell.js` loads the data and renders the header, footer and theme on every public page. `js/calendar-widget.js` is the calendar, `js/themes.js` the pastel themes, `admin/` the editing panel.
+- The next upcoming event with `"major": true` picks the site theme. An event's `theme` must be an id from `js/themes.js`.
+- `/admin/` publishes straight to GitHub, so the remote can be ahead of this folder: check `git fetch` + `git status` before editing `data/`.
+- Admin drafts live in the browser's localStorage and show with `?draft=1`. The draft keys are defined in both `admin/admin.js` and `js/site-shell.js`: keep them the same.
+- Pages load JSON with `fetch`, so they need a local server; opening the files directly does not work.
+- `js/utils.js` holds the pure helpers used by the site and `/admin/`. Anything from the JSON files goes through `esc` before `innerHTML`, and through `safeUrl` / `setLink` before a link.
+- Run `node tests/check.mjs` after changing data, themes or helpers.
+- Visual rules (colours, type, spacing, voice) are in `DESIGN.md`.
+- Values such as the IBAN, phone, `#...-placeholder` links and photos are placeholders. Never invent real ones or present them as real; ask Octavian.
+- Never put a GitHub token in the repo.
+
+## Personal conventions
+
+- Claude doesn't commit by default (side sessions and worktrees included) and doesn't offer to. When work is ready, give the user the commit message; the user commits, and Claude may check the result with read-only git (`git log`, `git show`, `git status`). Only when the user explicitly asks Claude to commit does Claude make that commit. Never push or merge. No `Co-Authored-By` or any Claude attribution in messages.
+- Commit messages: `feat(<area>): ...`, `fix(<area>): ...`. Branches: `<area>/<feature>`, PRs into `main`.
+- Claude may create and switch branches itself, from up-to-date `main`. Branches are broad and long-lived (several features/phases), not one per feature: the user commits on them at each milestone and merges rarely. Claude never merges; suggest a merge into `main` only at a real milestone (a coherent set of features done and verified), not after every feature.
+- Planning stays out of the repo: per-feature plans go in `docs/claude-plans/` (gitignored), starting from `00-overview.md`. Update them as work happens (status, decisions, deviations).
+- Documentation that helps a reader of the code goes IN the repo, under `docs/`: diagrams (Mermaid preferred, renders on GitHub), architecture notes, data models. Every few features, propose a new or updated diagram/doc when the structure changed.
+- Keep `CLAUDE.md` files current as the code changes.
+- Before handing a feature over for testing, run it end-to-end in the real site and click through it. Then list the exact steps the user must run.
+- Tests and test data never touch the user's real data/files. Never press Publish in `/admin/` as a test.
+- Everything user-facing on the site and in `/admin/` is Romanian, with diacritics. New code comments are English.

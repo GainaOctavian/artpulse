@@ -8,6 +8,7 @@
   "use strict";
 
   const THEMES = window.ARTPULSE_THEMES || {};
+  const { esc, safeUrl, buildICS } = window.ArtpulseUtils;
   const DRAFT_EVENTS_KEY = "artpulse_admin_events_draft_v1";
   const DRAFT_SITE_KEY = "artpulse_admin_site_draft_v1";
   const SESSION_MOOD_KEY = "artpulse_session_mood_v1";
@@ -69,26 +70,7 @@
   }
 
   function downloadICS(ev) {
-    const startRaw = (ev.date || "2027-07-09").replace(/-/g, "");
-    const timeRaw = (ev.time || "19:00").replace(":", "") + "00";
-    const endHour = String(Math.min(23, parseInt((ev.time || "19:00").split(":")[0], 10) + 2)).padStart(2, "0");
-    const endRaw = (ev.endDate || ev.date || "2027-07-09").replace(/-/g, "");
-    const ics = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//Asociatia Artpulse//Calendar//RO",
-      "BEGIN:VEVENT",
-      `UID:${ev.id}@artpulse`,
-      `DTSTART:${startRaw}T${timeRaw}`,
-      `DTEND:${endRaw}T${endHour}0000`,
-      `SUMMARY:${ev.title}`,
-      `DESCRIPTION:${ev.what} | ${ev.who}`,
-      `LOCATION:${ev.where}`,
-      "END:VEVENT",
-      "END:VCALENDAR"
-    ].join("\r\n");
-
-    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const blob = new Blob([buildICS(ev)], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -126,9 +108,9 @@
     const statusText = document.getElementById("atmosphere-text");
     if (statusText) {
       if (!state.isManualTheme && state.nextMajorEvent) {
-        statusText.innerHTML = `<strong>Atmosferă:</strong> ${theme.name} · <em>${state.nextMajorEvent.title}</em>`;
+        statusText.innerHTML = `<strong>Atmosferă:</strong> ${theme.name} · <em>${esc(state.nextMajorEvent.title)}</em>`;
       } else if (opts.sourceEvent) {
-        statusText.innerHTML = `<strong>Previzualizare:</strong> ${theme.name} · <em>${opts.sourceEvent.title}</em>`;
+        statusText.innerHTML = `<strong>Previzualizare:</strong> ${theme.name} · <em>${esc(opts.sourceEvent.title)}</em>`;
       } else {
         statusText.innerHTML = `<strong>Atmosferă:</strong> ${theme.name}`;
       }
@@ -158,7 +140,11 @@
 
     const headerMount = document.getElementById("site-header-mount");
     if (headerMount) {
+      const main = document.querySelector("main");
+      main.id = main.id || "continut";
+      main.tabIndex = -1;
       headerMount.innerHTML = `
+        <a class="skip-link" href="#${main.id}">Sari la conținut</a>
         <div class="atmosphere-bar" role="region" aria-label="Atmosferă tematică adaptivă">
           <div class="container atmosphere-inner">
             <div class="atmosphere-status">
@@ -179,8 +165,8 @@
         <header class="site-header">
           <div class="container header-inner">
             <a href="${withDraftParam("index.html")}" class="brand-link">
-              <span class="brand-tag font-label">${org.shortTag}</span>
-              <span class="brand-name font-headline">${org.name}</span>
+              <span class="brand-tag font-label">${esc(org.shortTag)}</span>
+              <span class="brand-name font-headline">${esc(org.name)}</span>
             </a>
 
             <button type="button" id="mobile-menu-toggle" class="mobile-menu-btn" aria-expanded="false" aria-controls="main-nav">
@@ -190,7 +176,7 @@
 
             <nav id="main-nav" class="main-nav" aria-label="Navigație principală">
               ${navItems.map((item) => `
-                <a href="${withDraftParam(item.href)}" class="nav-link ${item.cls} ${activePage === item.key ? "is-current" : ""}">
+                <a href="${withDraftParam(item.href)}" class="nav-link ${item.cls} ${activePage === item.key ? "is-current" : ""}" ${activePage === item.key ? 'aria-current="page"' : ""}>
                   ${item.label}
                 </a>
               `).join("")}
@@ -252,13 +238,13 @@
         <footer class="site-footer">
           <div class="container footer-grid">
             <div class="footer-col-brand">
-              <span class="brand-tag font-label">${org.shortTag}</span>
-              <h3 class="font-headline headline-md" style="margin:10px 0 6px;">${org.name}</h3>
+              <span class="brand-tag font-label">${esc(org.shortTag)}</span>
+              <h3 class="font-headline headline-md" style="margin:10px 0 6px;">${esc(org.name)}</h3>
               <p class="text-muted" style="margin:0;font-size:14px;max-width:360px;">
                 ONG cultural din București dedicat tinerilor artiști, muzicii clasice, operei, jazzului și artelor vii în spații deschise comunității.
               </p>
               <span class="font-label text-muted tabular-nums" style="display:block;margin-top:12px;">
-                CIF ${org.cif} · Înființată ${org.founded || "2024"}
+                CIF ${esc(org.cif)} · Înființată ${esc(org.founded || "2024")}
               </span>
             </div>
 
@@ -276,16 +262,16 @@
             <div class="footer-col">
               <span class="font-label text-muted">Comunitate &amp; Social</span>
               <div class="footer-col-links">
-                <a href="${links.instagram || "#instagram"}" data-ext-label="Instagram Artpulse">Instagram</a>
-                <a href="${links.facebook || "#facebook"}" data-ext-label="Facebook Artpulse">Facebook</a>
-                <a href="${links.youtube || "#youtube"}" data-ext-label="YouTube Artpulse">YouTube</a>
-                <a href="${links.mmb || "#mmb"}" data-ext-label="Muzeul Municipiului București">Muzeul Municipiului București</a>
+                <a href="${esc(safeUrl(links.instagram) || "#instagram")}" data-ext-label="Instagram Artpulse">Instagram</a>
+                <a href="${esc(safeUrl(links.facebook) || "#facebook")}" data-ext-label="Facebook Artpulse">Facebook</a>
+                <a href="${esc(safeUrl(links.youtube) || "#youtube")}" data-ext-label="YouTube Artpulse">YouTube</a>
+                <a href="${esc(safeUrl(links.mmb) || "#mmb")}" data-ext-label="Muzeul Municipiului București">Muzeul Municipiului București</a>
                 <a href="admin/index.html">Panou Administrare</a>
               </div>
             </div>
           </div>
           <div class="container footer-bottom">
-            <span class="text-muted" style="font-size:13px;">© ${new Date().getFullYear()} ${org.name} · ${org.address}</span>
+            <span class="text-muted" style="font-size:13px;">© ${new Date().getFullYear()} ${esc([org.name, org.address].filter(Boolean).join(" · "))}</span>
             <span class="font-label text-muted">Pastel adaptiv după calendar</span>
           </div>
         </footer>
@@ -293,17 +279,22 @@
     }
   }
 
-  function bindPlaceholderLinks(rootEl) {
-    (rootEl || document).querySelectorAll("a[href^='#'], [data-ext-label]").forEach((el) => {
-      const href = el.getAttribute("href") || "";
-      if (href.startsWith("#") && href.length > 1 && !document.getElementById(href.slice(1))) {
-        el.addEventListener("click", (e) => {
-          e.preventDefault();
-          const label = el.getAttribute("data-ext-label") || el.textContent.trim();
-          showToast(`${label} — link placeholder (îl poți edita din /admin/).`);
-        });
-      }
+  // One listener that reads the href at click time, so links filled in later from site.json work.
+  function bindPlaceholderLinks() {
+    document.addEventListener("click", (e) => {
+      const el = e.target.closest("a[href^='#']");
+      const id = el ? el.getAttribute("href").slice(1) : "";
+      if (!id || document.getElementById(id)) return;
+      e.preventDefault();
+      const label = el.getAttribute("data-ext-label") || (el.querySelector("span") || el).textContent.trim();
+      showToast(state.isDraft ? `${label}: link neconfigurat, îl poți adăuga din Admin.` : `${label}: disponibil în curând.`);
     });
+  }
+
+  // Keeps the placeholder href from the HTML until site.json has a usable address.
+  function setLink(id, url) {
+    const el = document.getElementById(id);
+    if (el && safeUrl(url)) el.href = safeUrl(url);
   }
 
   async function boot(activePage) {
@@ -353,7 +344,10 @@
       applyTheme(state.nextMajorEvent ? state.nextMajorEvent.theme : "gradina-vara", { manual: false });
     }
 
-    bindPlaceholderLinks(document);
+    const cif = state.site && state.site.org && state.site.org.cif;
+    if (cif) document.querySelectorAll("[data-cif]").forEach((el) => { el.textContent = cif; });
+
+    bindPlaceholderLinks();
     return state;
   }
 
@@ -366,6 +360,6 @@
     copyText,
     downloadICS,
     withDraftParam,
-    bindPlaceholderLinks
+    setLink
   };
 })();

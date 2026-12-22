@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Despre Noi &amp; Transparență — Asociația Artpulse</title>
+  <meta name="description" content="Povestea Asociației Artpulse, edițiile Festivalului Artpulse, partenerii și datele oficiale ale ONG-ului." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ro_RO" />
+  <meta property="og:title" content="Despre Noi &amp; Transparență — Asociația Artpulse" />
+  <meta property="og:description" content="Povestea Asociației Artpulse, edițiile Festivalului Artpulse, partenerii și datele oficiale ale ONG-ului." />
+  <meta property="og:url" content="https://gainaoctavian.github.io/artpulse/despre.html" />
+  <meta property="og:image" content="https://gainaoctavian.github.io/artpulse/assets/images/hero-gradina.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
@@ -23,7 +32,7 @@
         </div>
         <div class="page-hero-aside">
           <span class="font-label text-secondary-ink">Identitate ONG</span>
-          <strong class="font-headline headline-md text-secondary-ink">CIF 49512780</strong>
+          <strong class="font-headline headline-md text-secondary-ink">CIF <span data-cif>49512780</span></strong>
           <span class="text-muted" style="font-size:13px;">Organizație non-profit activă, cu sediul în București (Sector 3) și parteneriate culturale deschise.</span>
         </div>
       </div>
@@ -79,7 +88,7 @@
     <!-- Transparency -->
     <section class="container section-block">
       <div class="poster-block block-cream">
-        <div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,0.7fr);gap:28px;align-items:center;">
+        <div class="split-grid">
           <div style="display:flex;flex-direction:column;gap:10px;">
             <span class="font-label text-secondary-ink">Transparență ONG</span>
             <h2 class="font-headline headline-lg">Date oficiale &amp; Rapoarte de activitate</h2>
@@ -104,6 +113,7 @@
 
   <div id="site-footer-mount"></div>
 
+  <script src="js/utils.js"></script>
   <script src="js/themes.js"></script>
   <script src="js/site-shell.js"></script>
   <script>
@@ -121,14 +131,14 @@
 
       document.getElementById("partners-grid").innerHTML = partners.map((p) => `
         <div class="partner-tile">
-          <strong style="font-size:15px;">${p.name}</strong>
-          <span class="text-muted" style="font-size:13.5px;">${p.note}</span>
+          <strong style="font-size:15px;">${window.ArtpulseUtils.esc(p.name)}</strong>
+          <span class="text-muted" style="font-size:13.5px;">${window.ArtpulseUtils.esc(p.note)}</span>
         </div>
       `).join("");
 
-      if (site.links && site.links.report2025) document.getElementById("rep-2025").href = site.links.report2025;
-      if (site.links && site.links.report2024) document.getElementById("rep-2024").href = site.links.report2024;
-      window.ArtpulseShell.bindPlaceholderLinks(document);
+      const links = site.links || {};
+      window.ArtpulseShell.setLink("rep-2025", links.report2025);
+      window.ArtpulseShell.setLink("rep-2024", links.report2024);
     });
   </script>
 </body>

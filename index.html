@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Asociația Artpulse — Muzică vie, operă și artă în inima Bucureștiului</title>
   <meta name="description" content="Asociația Artpulse — ONG cultural din București dedicat tinerilor artiști, Festivalului Artpulse de la Casa Filipescu-Cesianu, muzicii clasice, operei, jazzului și artelor vizuale." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ro_RO" />
+  <meta property="og:title" content="Asociația Artpulse — Muzică vie, operă și artă în inima Bucureștiului" />
+  <meta property="og:description" content="Asociația Artpulse — ONG cultural din București dedicat tinerilor artiști, Festivalului Artpulse de la Casa Filipescu-Cesianu, muzicii clasice, operei, jazzului și artelor vizuale." />
+  <meta property="og:url" content="https://gainaoctavian.github.io/artpulse/" />
+  <meta property="og:image" content="https://gainaoctavian.github.io/artpulse/assets/images/hero-gradina.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
@@ -18,7 +26,7 @@
     <!-- Poster Hero -->
     <section class="container section-block">
       <div class="hero-poster">
-        <img src="assets/images/hero-gradina.jpg" alt="Concert de vară în grădina Casei Filipescu-Cesianu" class="hero-image" />
+        <img src="assets/images/hero-gradina.jpg" alt="Concert de vară în grădina Casei Filipescu-Cesianu" class="hero-image" fetchpriority="high" />
         <div class="hero-overlay">
           <div class="hero-copy">
             <span id="hero-kicker" class="hero-kicker font-label">Grădina Casei Filipescu-Cesianu · Calea Victoriei 151</span>
@@ -49,7 +57,7 @@
         </article>
 
         <div class="story-photo">
-          <img src="assets/images/artpulse-ensemble.jpg" alt="Muzicieni și soliste Artpulse cântând în grădină la apus" />
+          <img src="assets/images/artpulse-ensemble.jpg" alt="Muzicieni și soliste Artpulse cântând în grădină la apus" loading="lazy" />
         </div>
 
         <aside class="poster-block block-mint story-side">
@@ -74,22 +82,18 @@
       <div class="calendar-shell">
         <div class="calendar-header">
           <div>
-            <span class="font-label" style="color:var(--secondary);">Repere Lunare &amp; Arhivă 2024–2027</span>
+            <span class="font-label" style="color:var(--secondary);">Repere Lunare &amp; Arhivă <span data-year-range>2024–2027</span></span>
             <h2 class="font-headline headline-lg" style="margin-top:4px;">Calendarul Stagiunii Artpulse</h2>
           </div>
 
           <div class="calendar-controls">
-            <div class="filter-group" role="tablist" aria-label="Filtrare după status">
+            <div class="filter-group" role="group" aria-label="Filtrare după status">
               <button type="button" class="filter-pill is-active" data-filter="all">Toate serile</button>
               <button type="button" class="filter-pill" data-filter="upcoming">Viitoare</button>
               <button type="button" class="filter-pill" data-filter="past">Arhivă (trecute)</button>
             </div>
-            <div class="filter-group" aria-label="Filtrare după an">
+            <div class="filter-group" role="group" aria-label="Filtrare după an">
               <button type="button" class="year-pill is-active" data-year="all">Toți anii</button>
-              <button type="button" class="year-pill" data-year="2027">2027</button>
-              <button type="button" class="year-pill" data-year="2026">2026</button>
-              <button type="button" class="year-pill" data-year="2025">2025</button>
-              <button type="button" class="year-pill" data-year="2024">2024</button>
               <a id="full-cal-link" href="calendar.html" class="year-pill" style="border-color:var(--primary);color:var(--primary);font-weight:600;">Grilă lunară →</a>
             </div>
           </div>
@@ -112,6 +116,8 @@
 
             <h3 id="sp-title" class="font-headline headline-lg">Festivalul Artpulse — Ediția a IV-a</h3>
 
+            <img id="sp-image" class="spotlight-image" alt="" hidden />
+
             <div class="spotlight-what">
               <span id="sp-what-label" class="font-label text-tertiary-ink">Ce se întâmplă</span>
               <p id="sp-what"></p>
@@ -125,6 +131,7 @@
               <div class="spotlight-box block-peach">
                 <span class="font-label text-secondary-ink">Unde are loc</span>
                 <p id="sp-where"></p>
+                <a id="sp-map" class="inline-arrow-link text-secondary-ink" target="_blank" rel="noopener" hidden>Vezi pe hartă</a>
               </div>
             </div>
 
@@ -132,6 +139,7 @@
               <span id="sp-partner" class="text-muted" style="font-size:13.5px;">Partener: Muzeul Municipiului București</span>
               <div class="action-row">
                 <button type="button" id="sp-preview-theme" class="btn-secondary">Încearcă atmosfera pe site</button>
+                <a id="sp-link" class="btn-secondary" target="_blank" rel="noopener" hidden></a>
                 <button type="button" id="sp-primary-action" class="btn-primary">Adaugă în calendar (.ics)</button>
               </div>
             </div>
@@ -188,6 +196,7 @@
 
   <div id="site-footer-mount"></div>
 
+  <script src="js/utils.js"></script>
   <script src="js/themes.js"></script>
   <script src="js/site-shell.js"></script>
   <script src="js/calendar-widget.js"></script>
@@ -205,7 +214,7 @@
       if (story.body) document.getElementById("story-body").textContent = story.body;
       if (Array.isArray(story.pills)) {
         document.getElementById("story-pills").innerHTML = story.pills
-          .map((p) => `<span class="surface-pill">${p}</span>`).join("");
+          .map((p) => `<span class="surface-pill">${window.ArtpulseUtils.esc(p)}</span>`).join("");
       }
       if (story.festivalKicker) document.getElementById("fest-kicker").textContent = story.festivalKicker;
       if (story.festivalTitle) document.getElementById("fest-title").textContent = story.festivalTitle;
@@ -214,17 +223,17 @@
       if (don.form230Title) document.getElementById("don-230-title").textContent = don.form230Title;
       if (don.form230Body) document.getElementById("don-230-body").textContent = don.form230Body;
       if (don.form230Cta) document.getElementById("don-230-cta").textContent = don.form230Cta;
-      if (don.form230Url) document.getElementById("don-230-cta").href = don.form230Url;
+      window.ArtpulseShell.setLink("don-230-cta", don.form230Url);
 
       if (don.onlineTitle) document.getElementById("don-online-title").textContent = don.onlineTitle;
       if (don.onlineBody) document.getElementById("don-online-body").textContent = don.onlineBody;
       if (don.onlineCta) document.getElementById("don-online-cta").querySelector("span").textContent = don.onlineCta;
-      if (don.onlineUrl) document.getElementById("don-online-cta").href = don.onlineUrl;
+      window.ArtpulseShell.setLink("don-online-cta", don.onlineUrl);
 
       if (don.sponsorsTitle) document.getElementById("don-sponsors-title").textContent = don.sponsorsTitle;
       if (don.sponsorsBody) document.getElementById("don-sponsors-body").textContent = don.sponsorsBody;
       if (don.sponsorsCta) document.getElementById("don-sponsors-cta").querySelector("span").textContent = don.sponsorsCta;
-      if (don.sponsorsUrl) document.getElementById("don-sponsors-cta").href = don.sponsorsUrl;
+      window.ArtpulseShell.setLink("don-sponsors-cta", don.sponsorsUrl);
 
       const cif = org.cif || "49512780";
       document.getElementById("don-cif-label").textContent = `CIF: ${cif}`;
@@ -255,7 +264,6 @@
       window.addEventListener("artpulse:themechange", (e) => syncHeroWithTheme(e.detail.theme, e.detail.options));
 
       window.ArtpulseCalendar.mountCalendar({ enableGridView: false });
-      window.ArtpulseShell.bindPlaceholderLinks(document);
     });
   </script>
 </body>

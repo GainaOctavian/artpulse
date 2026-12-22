@@ -14,6 +14,8 @@
     const shell = window.ArtpulseShell;
     const THEMES = window.ARTPULSE_THEMES || {};
     const events = shell.state.events || [];
+    const { esc, fold, safeUrl, mapUrl } = window.ArtpulseUtils;
+    const DEFAULT_IMAGES = ["assets/images/hero-gradina.jpg", "assets/images/artpulse-ensemble.jpg"];
     const enableGridView = Boolean(opts && opts.enableGridView);
 
     let viewMode = enableGridView ? "grid" : "list";
@@ -27,19 +29,39 @@
     let viewYear = parseInt(initDate.split("-")[0], 10) || 2027;
     let viewMonth = (parseInt(initDate.split("-")[1], 10) || 7) - 1; // 0-indexed
 
+    // Year buttons and counters follow the data, so a new season needs no HTML change.
+    const years = [...new Set(events.map((e) => Number(e.year)))].sort((a, b) => b - a);
+    const allYearsBtn = document.querySelector('[data-year="all"]');
+    if (allYearsBtn) {
+      allYearsBtn.insertAdjacentHTML("afterend", years
+        .map((y) => `<button type="button" class="year-pill" data-year="${y}">${y}</button>`).join(""));
+    }
+    if (years.length) {
+      document.querySelectorAll("[data-year-range]").forEach((el) => {
+        el.textContent = years.length > 1 ? `${years[years.length - 1]}–${years[0]}` : years[0];
+      });
+    }
+    const countEl = document.getElementById("cal-count");
+    if (countEl) countEl.textContent = `${events.length} evenimente · ${years.length} ani`;
+
+    function setPressed(selector, activeBtn) {
+      document.querySelectorAll(selector).forEach((b) => {
+        b.classList.toggle("is-active", b === activeBtn);
+        b.setAttribute("aria-pressed", String(b === activeBtn));
+      });
+    }
+
     function getFiltered() {
-      const q = searchQuery.trim().toLowerCase();
-      return events.filter((ev) => {
+      const q = fold(searchQuery.trim());
+      const found = events.filter((ev) => {
         const st = shell.getEventStatus(ev);
         const okSt = activeFilter === "all" || st === activeFilter;
         const okYr = activeYear === "all" || String(ev.year) === String(activeYear);
         const okQ = !q ||
-          (ev.title || "").toLowerCase().includes(q) ||
-          (ev.who || "").toLowerCase().includes(q) ||
-          (ev.where || "").toLowerCase().includes(q) ||
-          (ev.category || "").toLowerCase().includes(q);
+          fold([ev.title, ev.what, ev.who, ev.where, ev.category, ev.partner].join(" ")).includes(q);
         return okSt && okYr && okQ;
       });
+      return activeFilter === "upcoming" ? found.reverse() : found; // soonest first
     }
 
     function renderSpotlight() {
@@ -59,6 +81,22 @@
       document.getElementById("sp-where").textContent = ev.where;
       document.getElementById("sp-partner").textContent = ev.partner ? `Partener: ${ev.partner}` : "Asociația Artpulse";
 
+      const image = document.getElementById("sp-image");
+      const src = DEFAULT_IMAGES.includes(ev.image) ? "" : safeUrl(ev.image);
+      image.hidden = !src;
+      image.onerror = () => { image.hidden = true; };
+      image.alt = src ? ev.title : "";
+      if (src) image.src = src;
+
+      const showLink = (id, url, label) => {
+        const el = document.getElementById(id);
+        el.hidden = !url;
+        if (url) el.href = url;
+        if (label) el.textContent = label;
+      };
+      showLink("sp-map", mapUrl(ev));
+      showLink("sp-link", safeUrl(isUpcoming ? ev.ticketUrl : ev.archiveUrl), isUpcoming ? "Bilete" : "Galerie foto");
+
       const previewBtn = document.getElementById("sp-preview-theme");
       previewBtn.onclick = () => {
         shell.applyTheme(ev.theme, { manual: true, sourceEvent: ev });
@@ -66,13 +104,8 @@
       };
 
       const primaryAction = document.getElementById("sp-primary-action");
-      if (isUpcoming) {
-        primaryAction.textContent = "Adaugă în calendar (.ics)";
-        primaryAction.onclick = () => shell.downloadICS(ev);
-      } else {
-        primaryAction.textContent = "Galerie & arhivă foto";
-        primaryAction.onclick = () => shell.showToast("Galerie foto neconfigurată încă — linkul se poate adăuga din Studio Admin.");
-      }
+      primaryAction.hidden = !isUpcoming;
+      primaryAction.onclick = () => shell.downloadICS(ev);
     }
 
     function renderList() {
@@ -99,20 +132,20 @@
           const statusLabel = st === "upcoming" ? "Viitor" : `Arhivă ${ev.year}`;
 
           return `
-            <button type="button" class="event-row ${isSelected ? "is-selected" : ""}" data-event-id="${ev.id}">
+            <button type="button" class="event-row ${isSelected ? "is-selected" : ""}" data-event-id="${esc(ev.id)}" aria-pressed="${isSelected}">
               <div class="event-row-left">
                 <div class="date-chip" style="background:${chipBg}">
-                  <span class="font-label" style="color:${dotColor}">${ev.monthShort}</span>
-                  <span class="font-headline date-chip-day tabular-nums">${ev.dayLabel}</span>
+                  <span class="font-label" style="color:${dotColor}">${esc(ev.monthShort)}</span>
+                  <span class="font-headline date-chip-day tabular-nums">${esc(ev.dayLabel)}</span>
                 </div>
                 <div class="event-row-meta">
                   <div class="event-row-sub font-label">
-                    <span>${statusLabel} · ${ev.time}</span>
+                    <span>${esc(`${statusLabel} · ${ev.time}`)}</span>
                     <span>·</span>
                     <span class="theme-dot-inline" style="background:${dotColor}"></span>
-                    <span>${ev.themeLabel || themeObj.name}</span>
+                    <span>${esc(ev.themeLabel || themeObj.name)}</span>
                   </div>
-                  <div class="event-row-title">${ev.title}</div>
+                  <div class="event-row-title">${esc(ev.title)}</div>
                 </div>
               </div>
               <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
@@ -126,6 +159,7 @@
           selectedEventId = btn.getAttribute("data-event-id");
           renderList();
           renderSpotlight();
+          listEl.querySelector(".is-selected").focus(); // the list was rebuilt, keep keyboard focus
         });
       });
     }
@@ -212,7 +246,7 @@
 
         html += `
           <button type="button" class="cal-day ${hasEv ? "has-event" : ""} ${isSel ? "is-selected" : ""}"
-            ${hasEv ? `data-day-event="${dayEvents[0].id}" title="${dayEvents.map((x) => x.title).join(" / ")}"` : "disabled"}>
+            ${hasEv ? `data-day-event="${d}" title="${esc(dayEvents.map((x) => x.title).join(" / "))}" aria-pressed="${isSel}" aria-label="${esc(`${d} ${MONTHS_RO[viewMonth]} ${viewYear}: ${dayEvents.map((x) => x.title).join(", ")}`)}"` : "disabled"}>
             <span class="tabular-nums">${d}</span>
             ${hasEv ? `<span class="cal-day-dots">${dots}</span>` : ""}
           </button>
@@ -222,9 +256,13 @@
       daysEl.innerHTML = html;
       daysEl.querySelectorAll("[data-day-event]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          selectedEventId = btn.getAttribute("data-day-event");
+          const day = btn.getAttribute("data-day-event");
+          const list = getEventsOnDay(viewYear, viewMonth, Number(day));
+          // Clicking the same day again moves to its next event.
+          selectedEventId = list[(list.findIndex((e) => e.id === selectedEventId) + 1) % list.length].id;
           renderMonthGrid();
           renderSpotlight();
+          daysEl.querySelector(`[data-day-event="${day}"]`).focus();
         });
       });
     }
@@ -246,7 +284,9 @@
         renderList();
       }
       document.querySelectorAll("[data-cal-view]").forEach((btn) => {
-        btn.classList.toggle("is-active", btn.getAttribute("data-cal-view") === viewMode);
+        const active = btn.getAttribute("data-cal-view") === viewMode;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
       });
     }
 
@@ -254,8 +294,7 @@
     document.querySelectorAll("[data-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeFilter = btn.getAttribute("data-filter");
-        document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("is-active"));
-        btn.classList.add("is-active");
+        setPressed("[data-filter]", btn);
         if (enableGridView && viewMode === "grid") viewMode = "list";
         syncViewMode();
         renderSpotlight();
@@ -265,8 +304,7 @@
     document.querySelectorAll("[data-year]").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeYear = btn.getAttribute("data-year");
-        document.querySelectorAll("[data-year]").forEach((b) => b.classList.remove("is-active"));
-        btn.classList.add("is-active");
+        setPressed("[data-year]", btn);
         if (enableGridView && viewMode === "grid") viewMode = "list";
         syncViewMode();
         renderSpotlight();
@@ -306,6 +344,8 @@
       });
     }
 
+    setPressed("[data-filter]", document.querySelector('[data-filter="all"]'));
+    setPressed("[data-year]", allYearsBtn);
     syncViewMode();
     renderSpotlight();
   }

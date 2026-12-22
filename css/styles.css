@@ -289,6 +289,45 @@ button {
   font-size: 12px;
 }
 
+/* Keyboard access */
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 60;
+  padding: 10px 18px;
+  border-radius: var(--radius-full);
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) auto;
+  gap: 24px;
+  align-items: center;
+}
+
+.spotlight-image {
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
 /* Subpage Editorial Banner — Balanced 2-col layout */
 .page-hero {
   border-radius: var(--radius-lg);
@@ -556,6 +595,10 @@ button {
   }
   .atmosphere-switcher {
     flex-wrap: wrap;
+    flex-shrink: 1;
+  }
+  .split-grid {
+    grid-template-columns: 1fr;
   }
   .partners-grid,
   .timeline-grid {

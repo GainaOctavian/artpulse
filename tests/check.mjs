@@ -1,0 +1,63 @@
+// Run: node tests/check.mjs. Checks the data files, the shared helpers and the theme contrast.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+globalThis.window = globalThis;
+(0, eval)(read("js/utils.js"));
+(0, eval)(read("js/themes.js"));
+const U = globalThis.ArtpulseUtils;
+const themes = globalThis.ARTPULSE_THEMES;
+
+// Helpers
+assert.equal(U.esc(`<b a="1">&'`), "&#60;b a=&#34;1&#34;&#62;&#38;&#39;");
+assert.ok(U.fold("Seară de Operă").includes("opera"));
+assert.equal(U.safeUrl("javascript:alert(1)"), "");
+assert.equal(U.safeUrl("#bilete-placeholder"), "");
+assert.equal(U.safeUrl("https://a.ro/x?y=1"), "https://a.ro/x?y=1");
+assert.equal(U.safeUrl("assets/raport-2025.pdf"), "assets/raport-2025.pdf");
+assert.equal(U.normalizeUrl("instagram.com/artpulse"), "https://instagram.com/artpulse");
+assert.equal(U.normalizeUrl("assets/raport.pdf"), "assets/raport.pdf");
+assert.ok(U.isValidIban("RO49 AAAA 1B31 0075 9384 0000")); // the published example IBAN
+assert.ok(!U.isValidIban("RO49 AAAA 1B31 0075 9384 0001"));
+assert.ok(!U.isValidIban("RO00 XXXX XXXX XXXX XXXX XXXX"));
+assert.equal(U.mapUrl({ where: "Locație parteneră (urmează anunțul)" }), "");
+
+const ics = U.buildICS(
+  { id: "x", title: "Gală, operă; jazz", what: "a\nb", who: "c", where: "București", date: "2026-12-31", time: "23:30" },
+  new Date("2026-01-01T00:00:00Z")
+);
+assert.match(ics, /DTSTAMP:20260101T000000Z\r\nDTSTART:20261231T233000\r\nDTEND:20270101T013000\r\n/);
+assert.ok(ics.includes("SUMMARY:Gală\\, operă\\; jazz"));
+assert.ok(ics.split("\r\n").every((l) => Buffer.byteLength(l) <= 75));
+
+// Data
+const events = JSON.parse(read("data/events.json"));
+JSON.parse(read("data/site.json"));
+assert.equal(new Set(events.map((e) => e.id)).size, events.length, "duplicate event id");
+for (const e of events) {
+  assert.match(e.date, /^\d{4}-\d{2}-\d{2}$/, e.id);
+  assert.match(e.time, /^\d{2}:\d{2}$/, e.id);
+  assert.ok(!e.endDate || e.endDate >= e.date, `${e.id}: ends before it starts`);
+  assert.equal(e.year, Number(e.date.slice(0, 4)), `${e.id}: year`);
+  assert.equal(e.dayLabel, e.date.slice(8), `${e.id}: dayLabel`);
+  assert.ok(themes[e.theme], `${e.id}: unknown theme`);
+  assert.ok(existsSync(new URL(`../${e.image}`, import.meta.url)), `${e.id}: missing image`);
+}
+
+// Text contrast, WCAG AA (4.5:1)
+const lum = (hex) => [1, 3, 5]
+  .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+for (const t of Object.values(themes)) {
+  const v = t.vars;
+  const blocks = ["--surface", "--surface-low", "--block-mint", "--block-peach", "--block-lavender", "--block-cream"];
+  const pairs = [["--on-primary", "--primary"], ["--on-secondary", "--secondary"]];
+  for (const b of blocks) {
+    for (const ink of ["--on-surface", "--on-surface-variant", "--on-primary-container", "--on-secondary-container", "--on-tertiary-container"]) pairs.push([ink, b]);
+  }
+  for (const [fg, bg] of pairs) assert.ok(ratio(v[fg], v[bg]) >= 4.5, `${t.id}: ${fg} on ${bg} = ${ratio(v[fg], v[bg]).toFixed(2)}`);
+}
+console.log(`OK: ${events.length} events, ${Object.keys(themes).length} themes`);
