@@ -1,0 +1,2 @@
+# Calendar apps expect CRLF line ends, so git must leave this file alone
+*.ics -text
