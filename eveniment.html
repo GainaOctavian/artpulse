@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eveniment · Asociația Artpulse</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/fonts.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <article id="event" class="container event-page"></article>
+    <section id="more-events" class="container section-block" aria-labelledby="more-title" hidden>
+      <div class="section-head"><h2 id="more-title" class="font-headline headline-xl">Mai departe</h2></div>
+      <div id="more-list" class="poster-rail"></div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/site-shell.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async function () {
+      const shell = window.ArtpulseShell;
+      const { STATUS, esc, safeUrl, mapUrl, dateParts, countdown, eventJsonLd } = window.ArtpulseUtils;
+      const state = await shell.boot("calendar");
+      const box = document.getElementById("event");
+      const ev = state.events.find((e) => e.id === new URLSearchParams(location.search).get("id"));
+
+      if (!ev) {
+        box.innerHTML = `
+          <div class="event-missing">
+            <h1 class="font-headline headline-xl">Nu am găsit acest eveniment.</h1>
+            <p class="lead">Poate a fost redenumit sau scos din program.</p>
+            <a class="btn-primary" href="${shell.withDraftParam("calendar.html")}">Vezi calendarul</a>
+          </div>`;
+        return;
+      }
+
+      const features = (state.site && state.site.features) || {};
+      const siteUrl = (state.site && state.site.org && state.site.org.siteUrl) || "";
+      const upcoming = shell.getEventStatus(ev) === "upcoming";
+      const date = dateParts(ev);
+      const tickets = upcoming && ev.status !== "cancelled" && safeUrl(ev.ticketUrl);
+      const album = !upcoming && safeUrl(ev.archiveUrl);
+      const map = mapUrl(ev);
+      const row = (label, value) => (value ? `<div><dt>${label}</dt><dd>${value}</dd></div>` : "");
+      const photos = features.gallery ? (ev.gallery || []).map(safeUrl).filter(Boolean) : [];
+
+      document.title = `${ev.title} · Asociația Artpulse`;
+      shell.applyTheme(ev.theme, { local: true, sourceEvent: ev });
+      box.innerHTML = `
+        <div class="event-poster">
+          ${shell.posterImage(ev, 600, 720)}
+          <p class="poster-band poster-date"><b>${esc(date.big)}</b> ${esc(date.small)}</p>
+        </div>
+        <div class="event-body">
+          <a class="back-link" href="${shell.withDraftParam("calendar.html")}">Calendar</a>
+          <h1 class="font-headline">${esc(ev.title)}</h1>
+          <p class="event-when">
+            <strong>${esc(ev.displayDate)}, ora ${esc(ev.time)}</strong>
+            <span class="status-badge ${ev.status ? "is-alert" : ""}">${esc(STATUS[ev.status] || (upcoming ? countdown(ev) : "Arhivă"))}</span>
+          </p>
+          <div class="action-row">
+            ${tickets ? `<a class="btn-primary" href="${esc(tickets)}" target="_blank" rel="noopener">Bilete</a>` : ""}
+            ${album ? `<a class="btn-primary" href="${esc(album)}" target="_blank" rel="noopener">Galerie foto</a>` : ""}
+            ${upcoming && ev.status !== "cancelled" ? `<button type="button" id="ev-ics" class="${tickets ? "btn-secondary" : "btn-primary"}">Adaugă în calendar</button>` : ""}
+            <button type="button" id="ev-share" class="btn-secondary">Trimite unui prieten</button>
+          </div>
+          <p class="lead">${esc(ev.what)}</p>
+          <dl class="facts">
+            ${row(upcoming ? "Cine cântă" : "Cine a cântat", esc(ev.who))}
+            ${row("Unde", esc(ev.where) + (map ? ` <a href="${esc(map)}" target="_blank" rel="noopener">Vezi pe hartă</a>` : ""))}
+            ${row("Intrare", esc(ev.price))}
+            ${row("Partener", esc(ev.partner))}
+          </dl>
+        </div>
+        ${photos.length ? `<div class="event-gallery">${photos.map((src, i) => `<a href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(src)}" alt="${esc(`${ev.title}, fotografia ${i + 1}`)}" loading="lazy" /></a>`).join("")}</div>` : ""}`;
+
+      const ics = document.getElementById("ev-ics");
+      if (ics) ics.addEventListener("click", () => shell.downloadICS(ev));
+      document.getElementById("ev-share").addEventListener("click", async () => {
+        const url = siteUrl ? `${siteUrl}e/${ev.id}.html` : location.href;
+        if (!navigator.share) return shell.copyText(url, "Linkul evenimentului");
+        try { await navigator.share({ title: ev.title, text: `${ev.title}, ${ev.displayDate}`, url }); } catch (_e) { /* closed by the visitor */ }
+      });
+
+      const ld = document.createElement("script");
+      ld.type = "application/ld+json";
+      ld.textContent = JSON.stringify(eventJsonLd(ev, siteUrl));
+      document.head.append(ld);
+
+      // Upcoming first, then events of the same kind.
+      const others = state.events.filter((e) => e !== ev);
+      const more = [...others.filter((e) => shell.getEventStatus(e) === "upcoming").reverse(), ...others.filter((e) => e.category === ev.category), ...others];
+      document.getElementById("more-list").innerHTML = [...new Set(more)].slice(0, 4).map(shell.posterCard).join("");
+      document.getElementById("more-events").hidden = false;
+    });
+  </script>
+</body>
+</html>

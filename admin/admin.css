@@ -584,3 +584,27 @@ body {
     grid-column: span 1;
   }
 }
+
+/* Photos, features and repeated rows */
+.theme-dot-inline { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+.preview-art { border-radius: 16px; overflow: hidden; }
+.preview-art .poster-art { aspect-ratio: 3 / 1; }
+
+.thumbs { display: flex; flex-wrap: wrap; gap: 10px; }
+.thumbs:empty { display: none; }
+.thumbs button { position: relative; padding: 0; border: none; border-radius: 12px; overflow: hidden; background: none; }
+.thumbs img { width: 96px; height: 72px; object-fit: cover; }
+.thumbs span { position: absolute; inset: auto 0 0; padding: 2px; background-color: var(--on-surface); color: var(--surface); font-size: 12px; }
+
+.toggle-block { margin: 0; padding: 16px 0 0; border: none; border-top: 1px solid var(--outline-variant); display: flex; flex-direction: column; gap: 12px; }
+.toggle-block label:has(input[type="checkbox"]) { display: flex; gap: 10px; align-items: center; }
+.toggle-block input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
+
+.repeater { display: flex; flex-direction: column; gap: 14px; }
+.repeater-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--outline-variant); }
+.repeater-row textarea { grid-column: 1 / -1; }
+.repeater-row .btn-danger { justify-self: start; }
+
+.admin-tabs-inner { gap: 4px; }
+.admin-tab { padding-inline: 13px; }

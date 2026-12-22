@@ -1,23 +1,19 @@
 {
   "org": {
     "name": "Asociația Artpulse",
-    "shortTag": "Artpulse · 2024",
-    "subtitle": "ONG Cultural · București",
     "founded": "1 Februarie 2024",
     "cif": "49512780",
     "iban": "RO00 XXXX XXXX XXXX XXXX XXXX",
-    "bank": "Banca parteneră",
     "address": "București",
     "email": "artpulse.contact@gmail.com",
-    "phone": "+40 7XX XXX XXX"
+    "phone": "+40 7XX XXX XXX",
+    "siteUrl": "https://gainaoctavian.github.io/artpulse/"
   },
   "hero": {
-    "kicker": "Grădina Casei Filipescu-Cesianu · Calea Victoriei 151",
     "headline": "Seri de operă, jazz și artă vie sub teii Bucureștiului.",
     "ctaLabel": "Explorează calendarul stagiunii"
   },
   "story": {
-    "kicker": "Povestea Artpulse · Din 2024",
     "headline": "Tineri artiști care deschid scena către oraș.",
     "body": "Fondată în București de tineri muzicieni — printre care Ioana și Daniel-Andrei Găină-Cojuharov — Asociația Artpulse susține studenții și absolvenții UNMB. Scoatem muzica clasică, opera, opereta, musicalul, jazzul și artele vizuale din sălile rigide, în spații urbane primitoare pentru toate vârstele.",
     "pills": [
@@ -26,7 +22,6 @@
       "Spectacole pentru copii",
       "Ateliere & Expoziții"
     ],
-    "festivalKicker": "Proiect Fanion",
     "festivalTitle": "Festivalul Artpulse",
     "festivalBody": "În fiecare vară, grădina Muzeului Municipiului București (Casa Filipescu-Cesianu) devine scenă de festival pentru recitaluri camerale, operă, videomapping și expoziții deschise publicului larg."
   },
@@ -65,10 +60,22 @@
     }
   ],
   "partners": [
-    { "name": "Muzeul Municipiului București", "note": "Colaborator — spațiul Festivalului Artpulse, Casa Filipescu-Cesianu" },
-    { "name": "Universitatea Națională de Muzică din București", "note": "Comunitatea tinerilor muzicieni și soliști" },
-    { "name": "Veranda Mall", "note": "Partener Artpulse Autumn Fest & Zilele Estivale" },
-    { "name": "Noaptea Muzeelor · Muzeul Antipa", "note": "Colaborare culturală ArtpulseVox" }
+    {
+      "name": "Muzeul Municipiului București",
+      "note": "Colaborator — spațiul Festivalului Artpulse, Casa Filipescu-Cesianu"
+    },
+    {
+      "name": "Universitatea Națională de Muzică din București",
+      "note": "Comunitatea tinerilor muzicieni și soliști"
+    },
+    {
+      "name": "Veranda Mall",
+      "note": "Partener Artpulse Autumn Fest & Zilele Estivale"
+    },
+    {
+      "name": "Noaptea Muzeelor · Muzeul Antipa",
+      "note": "Colaborare culturală ArtpulseVox"
+    }
   ],
   "donations": {
     "form230Title": "Redirecționare 3,5% (Formular 230)",
@@ -91,6 +98,49 @@
     "volunteer": "#voluntari-placeholder",
     "artistApply": "#aplica-artist-placeholder",
     "report2025": "#raport-2025-placeholder",
-    "report2024": "#raport-2024-placeholder"
+    "report2024": "#raport-2024-placeholder",
+    "newsletter": ""
+  },
+  "announcement": {
+    "enabled": false,
+    "text": "",
+    "url": ""
+  },
+  "features": {
+    "calendarFeed": true,
+    "gallery": true,
+    "privacyPage": false
+  },
+  "editions": [
+    {
+      "label": "Ed. I · 10–14 iulie 2024",
+      "title": "Debutul în Grădină",
+      "body": "Peste 50 de artiști, recitalul „Te iubesc”, Gale de Musical & Operă, „Motanul încălțat”, „Traseul artei” și „O noapte furtunoasă”.",
+      "theme": "gradina-vara"
+    },
+    {
+      "label": "Ed. II · 11–13 iulie 2025",
+      "title": "Tradiție & Cyber",
+      "body": "Conceptul Cyber cu videomapping și sintetizatoare, „Graiul dulce românesc”, „Jazz in the city” și Trio Equilibrium.",
+      "theme": "cyber-modern"
+    },
+    {
+      "label": "Ed. III · 10–12 iulie 2026",
+      "title": "Orchestră & Invitați",
+      "body": "ArtpulseVox, opera „Suor Angelica” de G. Puccini și Gala cu Orchestra Artpulse și soliști din Bulgaria și Armenia.",
+      "theme": "opera-lirica"
+    },
+    {
+      "label": "Ed. IV · iulie 2027",
+      "title": "Următorul Capitol",
+      "body": "Revenim pe Calea Victoriei 151 cu noi montări în aer liber, tineri soliști UNMB și ateliere pentru familii.",
+      "theme": "gradina-vara"
+    }
+  ],
+  "campaign": {
+    "enabled": false,
+    "title": "",
+    "goal": 0,
+    "raised": 0
   }
 }

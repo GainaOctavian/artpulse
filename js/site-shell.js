@@ -8,7 +8,9 @@
   "use strict";
 
   const THEMES = window.ARTPULSE_THEMES || {};
-  const { esc, safeUrl, buildICS } = window.ArtpulseUtils;
+  const { STATUS, esc, safeUrl, buildICS, dateParts } = window.ArtpulseUtils;
+  const { poster, pulsePath } = window.ArtpulseArt;
+  const DEFAULT_IMAGES = ["assets/images/hero-gradina.jpg", "assets/images/artpulse-ensemble.jpg"];
   const DRAFT_EVENTS_KEY = "artpulse_admin_events_draft_v1";
   const DRAFT_SITE_KEY = "artpulse_admin_site_draft_v1";
   const SESSION_MOOD_KEY = "artpulse_session_mood_v1";
@@ -40,7 +42,7 @@
 
   function findNextMajorEvent(list) {
     const upcoming = list
-      .filter((e) => getEventStatus(e) === "upcoming")
+      .filter((e) => getEventStatus(e) === "upcoming" && !["cancelled", "postponed"].includes(e.status))
       .sort((a, b) => new Date(a.date) - new Date(b.date));
     return upcoming.find((e) => e.major) || upcoming[0] || list[0] || null;
   }
@@ -82,6 +84,13 @@
     showToast("Fișierul .ics a fost descărcat pentru calendarul tău!");
   }
 
+  // Fills every <div data-art="seed"> with a poster in the current colours; data-motif picks other shapes.
+  function drawArt() {
+    document.querySelectorAll("[data-art]").forEach((el) => {
+      el.innerHTML = poster(el.dataset.art, { ...THEMES[state.activeThemeId], ...(el.dataset.motif && { motif: el.dataset.motif }) }, 720, 540);
+    });
+  }
+
   function applyTheme(themeId, options) {
     const opts = options || {};
     const theme = THEMES[themeId] || THEMES["gradina-vara"];
@@ -90,7 +99,8 @@
     state.activeThemeId = theme.id;
     state.isManualTheme = Boolean(opts.manual);
 
-    try {
+    // A page about one event wears its colours without changing the visitor's choice.
+    if (!opts.local) try {
       if (state.isManualTheme) {
         sessionStorage.setItem(SESSION_MOOD_KEY, theme.id);
       } else {
@@ -105,14 +115,20 @@
       root.style.setProperty(key, theme.vars[key]);
     });
 
+    document.querySelectorAll("[data-pulse]").forEach((el) => {
+      const [w, y, amp, at, beat] = el.dataset.pulse.split(",").map(Number);
+      el.setAttribute("d", pulsePath(theme.motif, w, y, amp, at, beat));
+    });
+
+    drawArt();
     const statusText = document.getElementById("atmosphere-text");
     if (statusText) {
       if (!state.isManualTheme && state.nextMajorEvent) {
-        statusText.innerHTML = `<strong>Atmosferă:</strong> ${theme.name} · <em>${esc(state.nextMajorEvent.title)}</em>`;
+        statusText.innerHTML = `Culorile site-ului urmează programul. Acum: <strong>${theme.name}</strong>, pentru ${esc(state.nextMajorEvent.title)}.`;
       } else if (opts.sourceEvent) {
-        statusText.innerHTML = `<strong>Previzualizare:</strong> ${theme.name} · <em>${esc(opts.sourceEvent.title)}</em>`;
+        statusText.innerHTML = `Culorile site-ului: <strong>${theme.name}</strong>, pentru ${esc(opts.sourceEvent.title)}.`;
       } else {
-        statusText.innerHTML = `<strong>Atmosferă:</strong> ${theme.name}`;
+        statusText.innerHTML = `Culorile site-ului: <strong>${theme.name}</strong>, alese de tine.`;
       }
     }
 
@@ -126,9 +142,44 @@
     window.dispatchEvent(new CustomEvent("artpulse:themechange", { detail: { theme, options: opts } }));
   }
 
+  function announcement() {
+    const a = (state.site && state.site.announcement) || {};
+    if (!a.enabled || !a.text) return "";
+    const url = safeUrl(a.url);
+    return `<div class="announcement" role="status"><div class="container">${esc(a.text)}${url ? ` <a href="${esc(url)}">Detalii</a>` : ""}</div></div>`;
+  }
+
+  function posterImage(ev, w, h) {
+    const src = DEFAULT_IMAGES.includes(ev.image) ? "" : safeUrl(ev.image);
+    return src
+      ? `<img class="poster-art" src="${esc(src)}" alt="" loading="lazy" />`
+      : poster(ev.id, THEMES[ev.theme] || THEMES["gradina-vara"], w, h);
+  }
+
+  function themeStyle(themeId) {
+    const vars = (THEMES[themeId] || THEMES["gradina-vara"]).vars;
+    return Object.keys(vars).map((k) => `${k}:${vars[k]}`).join(";");
+  }
+
+  const eventHref = (ev) => withDraftParam(`eveniment.html?id=${encodeURIComponent(ev.id)}`);
+
+  function posterCard(ev) {
+    const date = dateParts(ev);
+    const status = STATUS[ev.status] || (getEventStatus(ev) === "upcoming" ? "Urmează" : "Arhivă");
+    return `
+      <a class="poster-card" style="${themeStyle(ev.theme)}" href="${esc(eventHref(ev))}">
+        ${posterImage(ev, 600, 600)}
+        <span class="poster-band">
+          <span class="poster-date"><b>${esc(date.big)}</b> ${esc(date.small)}</span>
+          <span class="poster-title">${esc(ev.title)}</span>
+          <span class="poster-meta">${esc(status)} · ${esc(ev.category)}</span>
+        </span>
+      </a>`;
+  }
+
   function renderShell(activePage) {
     const site = state.site;
-    const org = (site && site.org) || { name: "Asociația Artpulse", shortTag: "Artpulse · 2024", cif: "49512780" };
+    const org = (site && site.org) || { name: "Asociația Artpulse", cif: "49512780" };
     const links = (site && site.links) || {};
 
     const navItems = [
@@ -145,15 +196,7 @@
       main.tabIndex = -1;
       headerMount.innerHTML = `
         <a class="skip-link" href="#${main.id}">Sari la conținut</a>
-        <div class="atmosphere-bar" role="region" aria-label="Atmosferă tematică adaptivă">
-          <div class="container atmosphere-inner">
-            <div class="atmosphere-status">
-              <span class="atmosphere-dot" aria-hidden="true"></span>
-              <span id="atmosphere-text"><strong>Atmosferă automată:</strong> Grădina de Vară</span>
-            </div>
-            <div id="atmosphere-switcher" class="atmosphere-switcher" aria-label="Previzualizează direcțiile artistice"></div>
-          </div>
-        </div>
+        ${announcement()}
         ${state.isDraft ? `
           <div class="draft-banner">
             <div class="container draft-banner-inner">
@@ -165,7 +208,7 @@
         <header class="site-header">
           <div class="container header-inner">
             <a href="${withDraftParam("index.html")}" class="brand-link">
-              <span class="brand-tag font-label">${esc(org.shortTag)}</span>
+              <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24"/><path data-pulse="48,26,13,8,32"/></svg>
               <span class="brand-name font-headline">${esc(org.name)}</span>
             </a>
 
@@ -188,7 +231,67 @@
         </header>
       `;
 
-      // Render compact single-row mood switcher
+      // Mobile menu toggle
+      const toggleBtn = document.getElementById("mobile-menu-toggle");
+      const navEl = document.getElementById("main-nav");
+      if (toggleBtn && navEl) {
+        toggleBtn.addEventListener("click", () => {
+          const open = navEl.classList.toggle("is-open");
+          toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+      }
+    }
+
+    const footerMount = document.getElementById("site-footer-mount");
+    if (footerMount) {
+      footerMount.innerHTML = `
+        <footer class="site-footer">
+          <svg class="pulse-line" viewBox="0 0 1440 90" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path data-pulse="1440,50,34,1120,220"/></svg>
+          <div class="container footer-grid">
+            <div class="footer-col-brand">
+              <h2 class="font-headline headline-lg">${esc(org.name)}</h2>
+              <p>
+                ONG cultural din București dedicat tinerilor artiști, muzicii clasice, operei, jazzului și artelor vii în spații deschise comunității.
+              </p>
+              <span class="font-label tabular-nums">
+                CIF ${esc(org.cif)} · Înființată ${esc(org.founded || "2024")}
+              </span>
+            </div>
+
+            <div class="footer-col">
+              <span class="font-label">Explorează</span>
+              <div class="footer-col-links">
+                <a href="${withDraftParam("index.html")}">Acasă</a>
+                <a href="${withDraftParam("calendar.html")}">Calendar &amp; Arhivă</a>
+                <a href="${withDraftParam("artisti.html")}">Artiști &amp; Ansambluri</a>
+                <a href="${withDraftParam("despre.html")}">Despre noi &amp; Transparență</a>
+                <a href="${withDraftParam("sustine.html")}">Susține / Formular 230</a>
+              </div>
+            </div>
+
+            <div class="footer-col">
+              <span class="font-label">Comunitate</span>
+              <div class="footer-col-links">
+                <a href="${esc(safeUrl(links.instagram) || "#instagram")}" data-ext-label="Instagram Artpulse">Instagram</a>
+                <a href="${esc(safeUrl(links.facebook) || "#facebook")}" data-ext-label="Facebook Artpulse">Facebook</a>
+                <a href="${esc(safeUrl(links.youtube) || "#youtube")}" data-ext-label="YouTube Artpulse">YouTube</a>
+                ${site && site.features && site.features.privacyPage ? '<a href="confidentialitate.html">Confidențialitate</a>' : ""}
+                ${safeUrl(links.newsletter) ? `<a href="${esc(safeUrl(links.newsletter))}">Newsletter</a>` : ""}
+              </div>
+            </div>
+          </div>
+          <div class="container footer-mood">
+            <p id="atmosphere-text"></p>
+            <div id="atmosphere-switcher" class="atmosphere-switcher" role="group" aria-label="Alege culorile site-ului"></div>
+          </div>
+          <div class="container footer-bottom">
+            <a href="admin/index.html">Administrare</a>
+            <span>© ${new Date().getFullYear()} ${esc([org.name, org.address].filter(Boolean).join(" · "))}</span>
+          </div>
+        </footer>
+      `;
+
+      // Theme switcher
       const shortNames = {
         "gradina-vara": "Grădină",
         "iarna-colinde": "Iarnă",
@@ -220,61 +323,6 @@
           }
         });
       });
-
-      // Mobile menu toggle
-      const toggleBtn = document.getElementById("mobile-menu-toggle");
-      const navEl = document.getElementById("main-nav");
-      if (toggleBtn && navEl) {
-        toggleBtn.addEventListener("click", () => {
-          const open = navEl.classList.toggle("is-open");
-          toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
-        });
-      }
-    }
-
-    const footerMount = document.getElementById("site-footer-mount");
-    if (footerMount) {
-      footerMount.innerHTML = `
-        <footer class="site-footer">
-          <div class="container footer-grid">
-            <div class="footer-col-brand">
-              <span class="brand-tag font-label">${esc(org.shortTag)}</span>
-              <h3 class="font-headline headline-md" style="margin:10px 0 6px;">${esc(org.name)}</h3>
-              <p class="text-muted" style="margin:0;font-size:14px;max-width:360px;">
-                ONG cultural din București dedicat tinerilor artiști, muzicii clasice, operei, jazzului și artelor vii în spații deschise comunității.
-              </p>
-              <span class="font-label text-muted tabular-nums" style="display:block;margin-top:12px;">
-                CIF ${esc(org.cif)} · Înființată ${esc(org.founded || "2024")}
-              </span>
-            </div>
-
-            <div class="footer-col">
-              <span class="font-label text-muted">Explorează</span>
-              <div class="footer-col-links">
-                <a href="${withDraftParam("index.html")}">Acasă</a>
-                <a href="${withDraftParam("calendar.html")}">Calendar &amp; Arhivă</a>
-                <a href="${withDraftParam("artisti.html")}">Artiști &amp; Ansambluri</a>
-                <a href="${withDraftParam("despre.html")}">Despre noi &amp; Transparență</a>
-                <a href="${withDraftParam("sustine.html")}">Susține / Formular 230</a>
-              </div>
-            </div>
-
-            <div class="footer-col">
-              <span class="font-label text-muted">Comunitate &amp; Social</span>
-              <div class="footer-col-links">
-                <a href="${esc(safeUrl(links.instagram) || "#instagram")}" data-ext-label="Instagram Artpulse">Instagram</a>
-                <a href="${esc(safeUrl(links.facebook) || "#facebook")}" data-ext-label="Facebook Artpulse">Facebook</a>
-                <a href="${esc(safeUrl(links.youtube) || "#youtube")}" data-ext-label="YouTube Artpulse">YouTube</a>
-                <a href="admin/index.html">Panou Administrare</a>
-              </div>
-            </div>
-          </div>
-          <div class="container footer-bottom">
-            <span class="text-muted" style="font-size:13px;">© ${new Date().getFullYear()} ${esc([org.name, org.address].filter(Boolean).join(" · "))}</span>
-            <span class="font-label text-muted">Pastel adaptiv după calendar</span>
-          </div>
-        </footer>
-      `;
     }
   }
 
@@ -316,7 +364,7 @@
         const res = await fetch("data/site.json", { cache: "no-store" });
         if (res.ok) state.site = await res.json();
       } catch (_e) {
-        state.site = { org: { name: "Asociația Artpulse", shortTag: "Artpulse · 2024", cif: "49512780" }, links: {}, donations: {}, story: {}, artists: [], partners: [] };
+        state.site = { org: { name: "Asociația Artpulse", cif: "49512780" }, links: {}, donations: {}, story: {}, artists: [], partners: [] };
       }
     }
 
@@ -354,11 +402,16 @@
     boot,
     state,
     applyTheme,
+    drawArt,
     getEventStatus,
     showToast,
     copyText,
     downloadICS,
     withDraftParam,
-    setLink
+    setLink,
+    posterCard,
+    posterImage,
+    themeStyle,
+    eventHref
   };
 })();

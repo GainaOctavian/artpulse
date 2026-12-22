@@ -31,9 +31,18 @@ assert.match(ics, /DTSTAMP:20260101T000000Z\r\nDTSTART:20261231T233000\r\nDTEND:
 assert.ok(ics.includes("SUMMARY:Gală\\, operă\\; jazz"));
 assert.ok(ics.split("\r\n").every((l) => Buffer.byteLength(l) <= 75));
 
+assert.deepEqual(U.dateParts({ date: "2027-07-09", endDate: "2027-07-11", displayDate: "9 – 11 Iulie 2027" }), { big: "9–11", small: "iulie 2027" });
+assert.deepEqual(U.dateParts({ date: "2026-07-25", displayDate: "Iulie 2026" }), { big: "iul", small: "2026" });
+const noon = new Date(2026, 11, 22, 12);
+assert.equal(U.countdown({ date: "2026-12-23" }, noon), "mâine");
+assert.equal(U.countdown({ date: "2027-04-18" }, noon), "peste 117 zile");
+assert.equal(U.countdown({ date: "2027-01-11" }, noon), "peste 20 de zile");
+assert.equal(U.countdown({ date: "2026-12-21", endDate: "2026-12-23" }, noon), "în desfășurare");
+assert.equal(U.countdown({ date: "2026-12-21" }, noon), "");
+
 // Data
 const events = JSON.parse(read("data/events.json"));
-JSON.parse(read("data/site.json"));
+const site = JSON.parse(read("data/site.json"));
 assert.equal(new Set(events.map((e) => e.id)).size, events.length, "duplicate event id");
 for (const e of events) {
   assert.match(e.date, /^\d{4}-\d{2}-\d{2}$/, e.id);
@@ -44,6 +53,13 @@ for (const e of events) {
   assert.ok(themes[e.theme], `${e.id}: unknown theme`);
   assert.ok(existsSync(new URL(`../${e.image}`, import.meta.url)), `${e.id}: missing image`);
 }
+
+// Generated files match the data
+for (const [path, content] of Object.entries(U.generatedFiles(events, site))) {
+  assert.ok(existsSync(new URL(`../${path}`, import.meta.url)) && read(path).replaceAll("\r\n", "\n") === content.replaceAll("\r\n", "\n"), `${path} is old: run node tools/build.mjs`);
+}
+for (const e of events) assert.ok(existsSync(new URL(`../e/${e.id}.jpg`, import.meta.url)), `e/${e.id}.jpg is missing: publish from /admin/`);
+for (const ed of site.editions) assert.ok(themes[ed.theme], `${ed.label}: unknown theme`);
 
 // Text contrast, WCAG AA (4.5:1)
 const lum = (hex) => [1, 3, 5]

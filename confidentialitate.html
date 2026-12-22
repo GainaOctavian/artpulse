@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confidențialitate · Asociația Artpulse</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/fonts.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main>
+    <article class="container prose">
+      <h1 class="font-headline">Confidențialitate</h1>
+      <p>Site-ul Asociației Artpulse nu are conturi, formulare proprii, reclame sau instrumente de statistică și nu folosește cookie-uri.</p>
+      <h2 class="font-headline headline-lg">Ce rămâne în browserul tău</h2>
+      <p>Dacă alegi alte culori pentru site, alegerea se păstrează doar în fila deschisă și dispare când o închizi. Nu ajunge la noi.</p>
+      <h2 class="font-headline headline-lg">Găzduirea</h2>
+      <p>Site-ul este găzduit de GitHub Pages. Ca orice găzduire, GitHub primește adresa IP a vizitatorilor, din motive de securitate. Detalii în <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">politica GitHub</a>.</p>
+      <h2 class="font-headline headline-lg">Linkuri către alte site-uri</h2>
+      <p>Hărțile, biletele, formularele, donațiile și rețelele sociale se deschid pe site-urile lor, care au propriile reguli.</p>
+      <h2 class="font-headline headline-lg">Când ne scrii</h2>
+      <p>Folosim adresa ta de email doar ca să îți răspundem. Pentru orice întrebare sau pentru ștergerea mesajelor, scrie-ne la <a id="p-email"></a>.</p>
+    </article>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/site-shell.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async function () {
+      const { site } = await window.ArtpulseShell.boot("");
+      const email = (site && site.org && site.org.email) || "";
+      document.getElementById("p-email").textContent = email;
+      document.getElementById("p-email").href = `mailto:${email}`;
+    });
+  </script>
+</body>
+</html>

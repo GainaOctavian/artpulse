@@ -1,0 +1,269 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Asociatia Artpulse//Calend
+ ar//RO
+X-WR-CALNAME:Artpulse
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+BEGIN:VEVENT
+UID:fest-2027@artpulse
+DTSTAMP:20270709T000000Z
+DTSTART:20270709T190000
+DTEND:20270711T210000
+SUMMARY:Festivalul Artpulse — Ediția
+  a IV-a
+DESCRIPTION:Ediția a IV-a revine sub
+  teii Casei Filipescu-Cesianu cu ser
+ i de operă în aer liber\, recitaluri
+  camerale\, concerte de muzică conte
+ mporană\, ateliere creative pentru c
+ opii și expoziții de artă vizuală. |
+  Orchestra Artpulse\, ansamblul voca
+ l ArtpulseVox\, tineri soliști UNMB 
+ și invitați internaționali.
+LOCATION:Grădina Casei Filipescu-Ces
+ ianu\, Calea Victoriei 151\, Bucureș
+ ti
+END:VEVENT
+BEGIN:VEVENT
+UID:primavara-vox-2027@artpulse
+DTSTAMP:20270418T000000Z
+DTSTART:20270418T190000
+DTEND:20270418T210000
+SUMMARY:ArtpulseVox — Seară de Primă
+ vară & Musical
+DESCRIPTION:Concert vocal-scenic cu 
+ armonii contemporane\, fragmente cel
+ ebre din musical\, jazz vocal și mom
+ ente de body percussion (program ori
+ entativ\, urmează confirmarea finală
+ ). | Ansamblul vocal exclusiv femini
+ n ArtpulseVox & invitați UNMB.
+LOCATION:București — Locație partene
+ ră (urmează anunțul oficial)
+END:VEVENT
+BEGIN:VEVENT
+UID:colindatorii-2026@artpulse
+DTSTAMP:20261216T000000Z
+DTSTART:20261216T190000
+DTEND:20261216T210000
+SUMMARY:Colindătorii Artpulse — Conc
+ ert festiv de iarnă
+DESCRIPTION:Seară festivă de colinde
+  tradiționale românești și lucrări c
+ orale clasice de iarnă\, într-o atmo
+ sferă caldă dedicată comunității buc
+ ureștene. | Ansamblul vocal Artpulse
+  & soliști invitați.
+LOCATION:Casa Filipescu-Cesianu\, Ca
+ lea Victoriei 151\, București
+END:VEVENT
+BEGIN:VEVENT
+UID:autumn-fest-2026@artpulse
+DTSTAMP:20261122T000000Z
+DTSTART:20261122T110000
+DTEND:20261122T130000
+SUMMARY:Artpulse Autumn Fest — Concu
+ rs & Spectacol
+DESCRIPTION:Competiție-spectacol ded
+ icată copiilor și tinerilor la categ
+ oriile canto\, pian și dans\, oferin
+ d câștigătorilor șansa de a urca pe 
+ scenele stagiunilor Artpulse. | Tine
+ ri interpreți\, juriu de specialitat
+ e și echipa Asociației Artpulse.
+LOCATION:Veranda Mall\, Str. Ziduri 
+ Moși 23\, București
+END:VEVENT
+BEGIN:VEVENT
+UID:veranda-estival-2026@artpulse
+DTSTAMP:20260725T000000Z
+DTSTART:20260725T190000
+DTEND:20260725T210000
+SUMMARY:Zilele Estivale Artpulse — „
+ Just Dance!” & Gală
+DESCRIPTION:Mini-stagiune în aer lib
+ er la amfiteatru\, cuprinzând concer
+ tul plin de energie „Just Dance!” și
+  o gală elegantă de operetă și music
+ al. | Ansamblul ArtpulseVox și tiner
+ i soliști vocali.
+LOCATION:Amfiteatrul Veranda Mall\, 
+ București
+END:VEVENT
+BEGIN:VEVENT
+UID:gala-2026@artpulse
+DTSTAMP:20260712T000000Z
+DTSTART:20260712T190000
+DTEND:20260712T210000
+SUMMARY:Gala de Operă și Operetă — F
+ estivalul Artpulse Ed. III
+DESCRIPTION:Seara de închidere a Edi
+ ției a III-a: arii și duete celebre 
+ din operă și operetă\, cu acompaniam
+ ent orchestral integral și momente-s
+ urpriză sub cerul liber. | Orchestra
+  Artpulse și soliști invitați din Ro
+ mânia\, Bulgaria și Armenia.
+LOCATION:Grădina Casei Filipescu-Ces
+ ianu\, Calea Victoriei 151\, Bucureș
+ ti
+END:VEVENT
+BEGIN:VEVENT
+UID:suor-angelica-2026@artpulse
+DTSTAMP:20260711T000000Z
+DTSTART:20260711T190000
+DTEND:20260711T210000
+SUMMARY:Opera „Suor Angelica” de Gia
+ como Puccini — Ed. III
+DESCRIPTION:Montare scenică compactă
+ \, profund emoționantă\, a capodoper
+ ei pucciniene într-un act\, adaptată
+  special pentru intimitatea grădinii
+  istorice. | Regia: Daniel-Andrei Gă
+ ină-Cojuharov · Soliste tinere & Orc
+ hestra Artpulse.
+LOCATION:Grădina Casei Filipescu-Ces
+ ianu\, Calea Victoriei 151\, Bucureș
+ ti
+END:VEVENT
+BEGIN:VEVENT
+UID:artpulsevox-2026@artpulse
+DTSTAMP:20260710T000000Z
+DTSTART:20260710T190000
+DTEND:20260710T210000
+SUMMARY:ArtpulseVox — Deschidere Fes
+ tivalul Artpulse Ed. III
+DESCRIPTION:Deschiderea Ediției a II
+ I-a cu un program eclectic: muzică c
+ ontemporană\, folclor internațional\
+ , musical și evergreen-uri. | Ansamb
+ lul vocal exclusiv feminin ArtpulseV
+ ox.
+LOCATION:Grădina Casei Filipescu-Ces
+ ianu\, Calea Victoriei 151\, Bucureș
+ ti
+END:VEVENT
+BEGIN:VEVENT
+UID:dolce-sospiro-2026@artpulse
+DTSTAMP:20260617T000000Z
+DTSTART:20260617T190000
+DTEND:20260617T210000
+SUMMARY:„Un dolce sospiro” — Recital
+  de Muzică & Poezie
+DESCRIPTION:Recital cameral de parti
+ turi universale și poezie clasică\, 
+ într-un dialog rafinat între voce\, 
+ pian și cuvânt rostit. | Soprana Yol
+ anda Constantinescu\, pianista Lumin
+ ița Berariu și actorul Relu Poalelun
+ gi.
+LOCATION:Casa Filipescu-Cesianu\, Ca
+ lea Victoriei 151\, București
+END:VEVENT
+BEGIN:VEVENT
+UID:noaptea-muzeelor-2026@artpulse
+DTSTAMP:20260516T000000Z
+DTSTART:20260516T200000
+DTEND:20260516T220000
+SUMMARY:ArtpulseVox la Noaptea Muzee
+ lor — Muzeul Antipa
+DESCRIPTION:Concert efervescent de j
+ azz\, muzică de film\, musical și mo
+ mente de body percussion în cadrul N
+ opții Muzeelor 2026. | Ansamblul voc
+ al ArtpulseVox.
+LOCATION:Muzeul Național de Istorie 
+ Naturală „Grigore Antipa”\, Bucureșt
+ i
+END:VEVENT
+BEGIN:VEVENT
+UID:fest-2025-cyber@artpulse
+DTSTAMP:20250711T000000Z
+DTSTART:20250711T190000
+DTEND:20250711T210000
+SUMMARY:Conceptul „Cyber” & Gala de 
+ Operă — Festivalul Artpulse Ed. II
+DESCRIPTION:Dialog îndrăzneț între p
+ ian\, percuție\, voce umană și sinte
+ tizatoare\, completat de videomappin
+ g și iluminare artistică\, urmat de 
+ o Gală de operă și operetă. | Studen
+ ți și absolvenți UNMB & artiști vizu
+ ali invitați.
+LOCATION:Grădina Casei Filipescu-Ces
+ ianu\, Calea Victoriei 151\, Bucureș
+ ti
+END:VEVENT
+BEGIN:VEVENT
+UID:fest-2025-graiul@artpulse
+DTSTAMP:20250712T000000Z
+DTSTART:20250712T190000
+DTEND:20250713T210000
+SUMMARY:„Graiul dulce românesc”\, „J
+ azz in the city” & Trio Equilibrium
+DESCRIPTION:Două seri de „cocktailur
+ i muzicale”: poezie\, lied și doină 
+ românească\, concert de jazz în aer 
+ liber și recital de pian la 6 mâini.
+  | Trio Equilibrium\, soliști vocali
+  și instrumentiști UNMB.
+LOCATION:Grădina Casei Filipescu-Ces
+ ianu\, Calea Victoriei 151\, Bucureș
+ ti
+END:VEVENT
+BEGIN:VEVENT
+UID:fest-2024-noapte@artpulse
+DTSTAMP:20240714T000000Z
+DTSTART:20240714T190000
+DTEND:20240714T210000
+SUMMARY:„O noapte furtunoasă” de Pau
+ l Constantinescu — Ed. I
+DESCRIPTION:Închiderea primei ediții
+  cu celebra operă comică după I.L. C
+ aragiale\, alături de expoziția de p
+ ictură „Traseul artei” și ateliere p
+ entru copii. | 7 soliști vocali și p
+ ianist acompaniator.
+LOCATION:Grădina Casei Filipescu-Ces
+ ianu\, Calea Victoriei 151\, Bucureș
+ ti
+END:VEVENT
+BEGIN:VEVENT
+UID:fest-2024-motanul@artpulse
+DTSTAMP:20240713T000000Z
+DTSTART:20240713T110000
+DTEND:20240713T130000
+SUMMARY:„Motanul încălțat”\, „Traseu
+ l artei” & „Sueño latino” — Ed. I
+DESCRIPTION:Dimineață dedicată copii
+ lor cu spectacolul „Motanul încălțat
+ ” de Cornel Trăilescu\, ateliere de 
+ dans și picnic literar\, urmată sear
+ a de concertul latino „Sueño latino”
+ . | Tineri soliști\, 4 instrumentișt
+ i\, dansatori și artiști plastici.
+LOCATION:Grădina Casei Filipescu-Ces
+ ianu\, Calea Victoriei 151\, Bucureș
+ ti
+END:VEVENT
+BEGIN:VEVENT
+UID:fest-2024-debut@artpulse
+DTSTAMP:20240710T000000Z
+DTSTART:20240710T190000
+DTEND:20240712T210000
+SUMMARY:Debutul Festivalului Artpuls
+ e — „Te iubesc”\, Gale de Musical & 
+ Operă
+DESCRIPTION:Primele trei seri ale Fe
+ stivalului Artpulse: spectacolul-rec
+ ital original „Te iubesc”\, Gala de 
+ Musical și Gala de Operă cu peste 50
+  de tineri artiști implicați. | Stud
+ enți și absolvenți ai Universității 
+ Naționale de Muzică din București (U
+ NMB)\, dansatori și coregrafi.
+LOCATION:Grădina Casei Filipescu-Ces
+ ianu\, Calea Victoriei 151\, Bucureș
+ ti
+END:VEVENT
+END:VCALENDAR

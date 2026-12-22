@@ -13,50 +13,32 @@
   <meta property="og:image" content="https://gainaoctavian.github.io/artpulse/assets/images/hero-gradina.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..500,0..1&display=block" rel="stylesheet" />
+  <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <div id="site-header-mount"></div>
 
   <main>
-    <section class="container section-block" style="padding-bottom:32px;">
-      <div class="page-hero block-lavender">
-        <div class="page-hero-main">
-          <span class="font-label text-tertiary-ink">Vocile și Instrumentiștii Artpulse</span>
-          <h1 class="font-headline page-hero-title text-tertiary-ink">Artiști, ansambluri și tineri care dau viață scenei.</h1>
-          <p class="page-hero-lead">
-            De la Orchestra Artpulse și ansamblul vocal feminin ArtpulseVox, până la studenți UNMB, dansatori, actori și invitați internaționali — descoperă comunitatea din spatele fiecărei seri.
-          </p>
-        </div>
-        <div class="page-hero-aside">
-          <span class="font-label text-tertiary-ink">Comunitate Vie</span>
-          <strong class="font-headline headline-md text-tertiary-ink">50+ tineri artiști</strong>
-          <span class="text-muted" style="font-size:13px;">Studenți și absolvenți UNMB, soliști invitați din România, Bulgaria și Armenia.</span>
-        </div>
+    <section class="container page-head">
+      <div>
+        <h1 class="font-headline">Artiști, ansambluri și tineri care dau viață scenei.</h1>
+        <p class="lead">Orchestră, voci, dansatori, actori și invitați internaționali. Cei mai mulți sunt studenți și absolvenți UNMB.</p>
       </div>
+      <div class="page-art" data-art="artisti"></div>
     </section>
 
-    <section class="container section-block">
-      <div id="artists-grid" class="artists-grid"></div>
-    </section>
+    <section id="artists" class="container section-block artists" aria-label="Artiști și ansambluri"></section>
 
-    <!-- Call for Young Artists & Volunteers -->
     <section class="container section-block">
-      <div class="poster-block block-peach split-grid">
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <span class="font-label text-secondary-ink">Apel Deschis · Comunitate</span>
-          <h2 class="font-headline headline-lg text-secondary-ink">Ești tânăr muzician, artist vizual sau vrei să fii voluntar?</h2>
-          <p style="margin:0;">
-            Încurajăm studenții, absolvenții și voluntarii pasionați de cultură să ni se alăture pentru edițiile următoare ale Festivalului Artpulse și stagiunile din București.
-          </p>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;">
-          <a id="btn-artist-apply" href="#aplica-artist-placeholder" class="btn-primary" data-ext-label="Formular aplicare artist">Aplică ca artist</a>
-          <a id="btn-volunteer-apply" href="#voluntari-placeholder" class="btn-secondary" data-ext-label="Formular voluntariat">Înscrie-te ca voluntar</a>
+      <div class="feed-band">
+        <h2 class="font-headline headline-xl">Ești tânăr muzician, artist vizual sau vrei să fii voluntar?</h2>
+        <div>
+          <p>Studenții, absolvenții și voluntarii pasionați de cultură sunt bineveniți la edițiile următoare ale festivalului și la concertele din București.</p>
+          <div class="action-row">
+            <a id="btn-artist-apply" href="#aplica-artist-placeholder" class="btn-primary" data-ext-label="Formular aplicare artist">Aplică ca artist</a>
+            <a id="btn-volunteer-apply" href="#voluntari-placeholder" class="btn-secondary" data-ext-label="Formular voluntariat">Înscrie-te ca voluntar</a>
+          </div>
         </div>
       </div>
     </section>
@@ -66,45 +48,38 @@
 
   <script src="js/utils.js"></script>
   <script src="js/themes.js"></script>
+  <script src="js/art.js"></script>
   <script src="js/site-shell.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", async function () {
-      const state = await window.ArtpulseShell.boot("artisti");
-      const site = state.site || {};
-      const artists = site.artists || [];
-      const links = site.links || {};
+      const shell = window.ArtpulseShell;
+      const { esc, fold, safeUrl, searchText } = window.ArtpulseUtils;
+      const { site, events } = await shell.boot("artisti");
+      const links = (site && site.links) || {};
+      const motifs = ["opera", "modern", "autumn", "botanical", "winter"];
+      const accents = ["mint", "peach", "lavender", "cream"];
 
-      const accentClassMap = {
-        mint: { bg: "block-mint", ink: "text-primary-ink" },
-        peach: { bg: "block-peach", ink: "text-secondary-ink" },
-        lavender: { bg: "block-lavender", ink: "text-tertiary-ink" },
-        cream: { bg: "block-cream", ink: "text-secondary-ink" }
-      };
-
-      const { esc } = window.ArtpulseUtils;
-      const grid = document.getElementById("artists-grid");
-      grid.innerHTML = artists.map((a) => {
-        const sty = accentClassMap[a.accent] || accentClassMap.mint;
+      document.getElementById("artists").innerHTML = ((site && site.artists) || []).map((a, i) => {
+        const shows = events.filter((ev) => searchText(ev).includes(fold(a.name))).length;
+        const photo = safeUrl(a.image);
         return `
-          <article class="poster-block ${sty.bg}">
-            <div style="display:flex;flex-direction:column;gap:10px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span class="font-label ${sty.ink}">${esc(a.tag || "Ansamblu")}</span>
-                <span class="surface-pill">${esc(a.role)}</span>
-              </div>
-              <h2 class="font-headline headline-lg ${sty.ink}">${esc(a.name)}</h2>
-              <p style="margin:0;">${esc(a.bio)}</p>
+          <article class="artist">
+            ${photo ? `<img src="${esc(photo)}" alt="${esc(a.name)}" loading="lazy" />` : `<div data-art="${esc(a.id)}" data-motif="${motifs[i % motifs.length]}"></div>`}
+            <div class="artist-text block-${accents.includes(a.accent) ? a.accent : "mint"}">
+              <h2 class="font-headline headline-xl">${esc(a.name)}</h2>
+              <p class="artist-role">${esc(a.role)}</p>
+              <p>${esc(a.bio)}</p>
+              ${shows ? `<a href="${esc(shell.withDraftParam(`calendar.html?q=${encodeURIComponent(a.name)}`))}" class="inline-arrow-link">
+                <span>${shows === 1 ? "O apariție" : `${shows} apariții`} în calendar</span>
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+              </a>` : ""}
             </div>
-            <a href="${window.ArtpulseShell.withDraftParam("calendar.html")}" class="inline-arrow-link ${sty.ink}">
-              <span>Vezi aparițiile în calendar</span>
-              <span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px;">arrow_forward</span>
-            </a>
-          </article>
-        `;
+          </article>`;
       }).join("");
+      shell.drawArt();
 
-      window.ArtpulseShell.setLink("btn-artist-apply", links.artistApply);
-      window.ArtpulseShell.setLink("btn-volunteer-apply", links.volunteer);
+      shell.setLink("btn-artist-apply", links.artistApply);
+      shell.setLink("btn-volunteer-apply", links.volunteer);
     });
   </script>
 </body>

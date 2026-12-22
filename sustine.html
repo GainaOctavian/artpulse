@@ -13,108 +13,59 @@
   <meta property="og:image" content="https://gainaoctavian.github.io/artpulse/assets/images/hero-gradina.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..500,0..1&display=block" rel="stylesheet" />
+  <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <div id="site-header-mount"></div>
 
   <main>
-    <section class="container section-block" style="padding-bottom:32px;">
-      <div class="page-hero block-cream">
-        <div class="page-hero-main">
-          <span class="font-label text-secondary-ink">Fii parte din poveste</span>
-          <h1 class="font-headline page-hero-title">Susține tinerii artiști și spectacolele cu acces deschis.</h1>
-          <p class="page-hero-lead">
-            Fiecare contribuție — fie că redirecționezi gratuit 3,5% din impozit, donezi punctual sau sponsorizezi prin compania ta — ajunge direct în producția concertelor, a partiturilor și a atelierelor pentru copii.
-          </p>
+    <section class="support-band">
+      <div class="container support-inner">
+        <strong class="support-figure font-headline" aria-hidden="true">3,5%</strong>
+        <div class="support-text">
+          <h1 class="font-headline headline-xl">Susține tinerii artiști și spectacolele cu acces deschis.</h1>
+          <p id="s-230-body" class="lead"></p>
+          <div class="action-row">
+            <a id="s-230-cta" href="#formular-230" class="btn-light">Completează Formular 230</a>
+            <button type="button" id="copy-cif" class="btn-outline-light">Copiază CIF <span data-cif>49512780</span></button>
+          </div>
         </div>
-        <div class="page-hero-aside">
-          <span class="font-label text-secondary-ink">Redirecționare 3,5%</span>
-          <strong class="font-headline headline-md">0 lei cost pentru tine</strong>
-          <span class="text-muted" style="font-size:13px;">Sprijini direct concertele tinerilor muzicieni din București cu CIF <span data-cif>49512780</span>.</span>
-        </div>
+        <ol id="s-230-steps" class="support-steps" hidden>
+          <li><strong>Completezi online în 2 minute</strong> Datele Asociației Artpulse sunt deja trecute.</li>
+          <li><strong>Semnezi pe ecran</strong> Alegi 1 an sau 2 ani, fără drumuri la ANAF.</li>
+          <li><strong>Sprijini concertele</strong> Nu te costă nimic: sunt bani deja reținuți din impozit.</li>
+        </ol>
       </div>
     </section>
 
-    <!-- 3.5% Formular 230 Detailed Block -->
-    <section class="container section-block">
-      <div class="poster-block block-peach" style="gap:24px;">
-        <div class="split-grid">
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <span class="font-label text-secondary-ink">Gratuit pentru persoane fizice</span>
-            <h2 id="s-230-title" class="font-headline headline-lg text-secondary-ink">Redirecționare 3,5% (Formular 230)</h2>
-            <p id="s-230-body" style="margin:0;"></p>
-          </div>
-          <a id="s-230-cta" href="#formular-230" class="btn-primary">Completează Formular 230</a>
-        </div>
-
-        <div id="s-230-steps" class="steps-grid" hidden>
-          <div class="step-card">
-            <span class="font-label text-secondary-ink">Pasul 01</span>
-            <strong>Completezi online în 2 minute</strong>
-            <span class="text-muted" style="font-size:13.5px;">Datele Asociației Artpulse (CIF <span data-cif>49512780</span>) vor fi precompletate automat.</span>
-          </div>
-          <div class="step-card">
-            <span class="font-label text-secondary-ink">Pasul 02</span>
-            <strong>Semnezi simplu pe ecran</strong>
-            <span class="text-muted" style="font-size:13.5px;">Poți opta pentru 1 an sau 2 ani — fără drumuri la ANAF.</span>
-          </div>
-          <div class="step-card">
-            <span class="font-label text-secondary-ink">Pasul 03</span>
-            <strong>Sprijini direct stagiunea</strong>
-            <span class="text-muted" style="font-size:13.5px;">Nu te costă nimic în plus: sunt bani deja reținuți din impozitul pe venit.</span>
-          </div>
-        </div>
-      </div>
+    <section id="campaign" class="container campaign" aria-labelledby="campaign-title" hidden>
+      <h2 id="campaign-title" class="font-headline headline-xl"></h2>
+      <progress id="campaign-bar" aria-labelledby="campaign-title"></progress>
+      <p id="campaign-text"></p>
     </section>
 
-    <!-- Bank Transfer + Online + Sponsors -->
-    <section class="container section-block">
-      <div class="artists-grid">
-        <article class="poster-block block-mint">
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <span class="font-label text-primary-ink">Donații Online &amp; Transfer Bancar</span>
-            <h2 id="s-online-title" class="font-headline headline-lg text-primary-ink">Donații online &amp; transfer</h2>
-            <p id="s-online-body" style="margin:0;"></p>
-            <div style="background:var(--surface);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;margin-top:6px;">
-              <div class="cif-row" style="margin:0;justify-content:space-between;">
-                <span class="font-label text-muted">Titular: <strong style="color:var(--on-surface);">Asociația Artpulse</strong></span>
-              </div>
-              <div class="cif-row" style="margin:0;justify-content:space-between;">
-                <span id="s-iban" class="font-label tabular-nums">IBAN: disponibil în curând</span>
-                <button type="button" id="copy-iban" class="copy-btn" hidden>Copiază IBAN</button>
-              </div>
-              <div class="cif-row" style="margin:0;justify-content:space-between;">
-                <span id="s-cif" class="font-label tabular-nums">CIF: 49512780</span>
-                <button type="button" id="copy-cif" class="copy-btn">Copiază CIF</button>
-              </div>
-            </div>
-          </div>
-          <div>
-            <a id="s-online-cta" href="#donatii-online" class="btn-primary">Donează online</a>
-          </div>
-        </article>
-
-        <article class="poster-block block-lavender">
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <span class="font-label text-tertiary-ink">Companii &amp; Contact Direct</span>
-            <h2 id="s-sponsors-title" class="font-headline headline-lg text-tertiary-ink">Sponsorizări &amp; Contact</h2>
-            <p id="s-sponsors-body" style="margin:0;"></p>
-            <div style="background:var(--surface);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;margin-top:6px;font-size:14px;">
-              <div id="s-email-row" hidden><strong class="font-label text-muted">Email:</strong> <a id="s-email"></a></div>
-              <div id="s-phone-row" hidden><strong class="font-label text-muted">Telefon:</strong> <a id="s-phone"></a></div>
-              <div><strong class="font-label text-muted">Oraș:</strong> <span id="s-address">București</span></div>
-            </div>
-          </div>
-          <div>
-            <a id="s-sponsors-cta" href="#sponsorizari" class="btn-primary">Contact sponsorizări</a>
-          </div>
-        </article>
-      </div>
+    <section class="container section-block two-col support-ways">
+      <article>
+        <h2 id="s-online-title" class="font-headline headline-xl">Donații online</h2>
+        <p id="s-online-body" class="lead"></p>
+        <a id="s-online-cta" href="#donatii-online" class="btn-primary">Donează online</a>
+        <dl class="facts">
+          <div><dt>Titular</dt><dd>Asociația Artpulse</dd></div>
+          <div><dt>IBAN</dt><dd><span id="s-iban">disponibil în curând</span> <button type="button" id="copy-iban" class="copy-btn" hidden>Copiază</button></dd></div>
+          <div><dt>CIF</dt><dd data-cif>49512780</dd></div>
+        </dl>
+      </article>
+      <article>
+        <h2 id="s-sponsors-title" class="font-headline headline-xl">Sponsorizări</h2>
+        <p id="s-sponsors-body" class="lead"></p>
+        <a id="s-sponsors-cta" href="#sponsorizari" class="btn-primary">Contact sponsorizări</a>
+        <dl class="facts">
+          <div id="s-email-row" hidden><dt>Email</dt><dd><a id="s-email"></a></dd></div>
+          <div id="s-phone-row" hidden><dt>Telefon</dt><dd><a id="s-phone"></a></dd></div>
+          <div><dt>Oraș</dt><dd id="s-address">București</dd></div>
+        </dl>
+      </article>
     </section>
   </main>
 
@@ -122,55 +73,60 @@
 
   <script src="js/utils.js"></script>
   <script src="js/themes.js"></script>
+  <script src="js/art.js"></script>
   <script src="js/site-shell.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", async function () {
-      const state = await window.ArtpulseShell.boot("sustine");
-      const site = state.site || {};
+      const shell = window.ArtpulseShell;
+      const { isPlaceholder, isValidIban, safeUrl } = window.ArtpulseUtils;
+      const site = (await shell.boot("sustine")).site || {};
       const don = site.donations || {};
       const org = site.org || {};
+      const el = (id) => document.getElementById(id);
+      const setText = (id, value) => { if (value) el(id).textContent = value; };
 
-      if (don.form230Title) document.getElementById("s-230-title").textContent = don.form230Title;
-      if (don.form230Body) document.getElementById("s-230-body").textContent = don.form230Body;
-      if (don.form230Cta) document.getElementById("s-230-cta").textContent = don.form230Cta;
-      window.ArtpulseShell.setLink("s-230-cta", don.form230Url);
+      setText("s-230-body", don.form230Body);
+      setText("s-230-cta", don.form230Cta);
+      setText("s-online-title", don.onlineTitle);
+      setText("s-online-body", don.onlineBody);
+      setText("s-online-cta", don.onlineCta);
+      setText("s-sponsors-title", don.sponsorsTitle);
+      setText("s-sponsors-body", don.sponsorsBody);
+      setText("s-sponsors-cta", don.sponsorsCta);
+      setText("s-address", org.address);
+      shell.setLink("s-230-cta", don.form230Url);
+      shell.setLink("s-online-cta", don.onlineUrl);
+      shell.setLink("s-sponsors-cta", don.sponsorsUrl);
       // The steps describe the online form, so they wait until there is one.
-      document.getElementById("s-230-steps").hidden = !window.ArtpulseUtils.safeUrl(don.form230Url);
+      el("s-230-steps").hidden = !safeUrl(don.form230Url);
 
-      if (don.onlineTitle) document.getElementById("s-online-title").textContent = don.onlineTitle;
-      if (don.onlineBody) document.getElementById("s-online-body").textContent = don.onlineBody;
-      if (don.onlineCta) document.getElementById("s-online-cta").textContent = don.onlineCta;
-      window.ArtpulseShell.setLink("s-online-cta", don.onlineUrl);
-
-      if (don.sponsorsTitle) document.getElementById("s-sponsors-title").textContent = don.sponsorsTitle;
-      if (don.sponsorsBody) document.getElementById("s-sponsors-body").textContent = don.sponsorsBody;
-      if (don.sponsorsCta) document.getElementById("s-sponsors-cta").textContent = don.sponsorsCta;
-      window.ArtpulseShell.setLink("s-sponsors-cta", don.sponsorsUrl);
-
-      const { isPlaceholder, isValidIban } = window.ArtpulseUtils;
-      const iban = org.iban || "";
-      const cif = org.cif || "49512780";
       // Never show or copy an account number that is a template or fails the checksum.
-      if (isValidIban(iban)) {
-        document.getElementById("s-iban").textContent = `IBAN: ${iban}`;
-        document.getElementById("copy-iban").hidden = false;
+      if (isValidIban(org.iban)) {
+        setText("s-iban", org.iban);
+        el("copy-iban").hidden = false;
       }
-      document.getElementById("s-cif").textContent = `CIF: ${cif}`;
       if (org.email) {
-        document.getElementById("s-email-row").hidden = false;
-        document.getElementById("s-email").textContent = org.email;
-        document.getElementById("s-email").href = `mailto:${org.email}`;
+        el("s-email-row").hidden = false;
+        setText("s-email", org.email);
+        el("s-email").href = `mailto:${org.email}`;
       }
       if (!isPlaceholder(org.phone)) {
-        document.getElementById("s-phone-row").hidden = false;
-        document.getElementById("s-phone").textContent = org.phone;
-        document.getElementById("s-phone").href = `tel:${org.phone.replace(/[^+\d]/g, "")}`;
+        el("s-phone-row").hidden = false;
+        setText("s-phone", org.phone);
+        el("s-phone").href = `tel:${org.phone.replace(/[^+\d]/g, "")}`;
       }
-      document.getElementById("s-address").textContent = org.address || "";
+      el("copy-iban").addEventListener("click", () => shell.copyText(org.iban, "IBAN"));
+      el("copy-cif").addEventListener("click", () => shell.copyText(org.cif, `CIF ${org.cif}`));
 
-      document.getElementById("copy-iban").addEventListener("click", () => window.ArtpulseShell.copyText(iban, "IBAN"));
-      document.getElementById("copy-cif").addEventListener("click", () => window.ArtpulseShell.copyText(cif, `CIF ${cif}`));
-
+      const c = site.campaign || {};
+      if (c.enabled && c.title && c.goal > 0) {
+        const lei = (n) => `${Number(n || 0).toLocaleString("ro-RO")} lei`;
+        el("campaign").hidden = false;
+        setText("campaign-title", c.title);
+        el("campaign-bar").max = c.goal;
+        el("campaign-bar").value = c.raised || 0;
+        setText("campaign-text", `${lei(c.raised)} strânși din ${lei(c.goal)}`);
+      }
     });
   </script>
 </body>

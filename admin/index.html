@@ -6,10 +6,7 @@
   <title>Studio Administrare — Asociația Artpulse</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..500,0..1&display=block" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/fonts.css" />
   <link rel="stylesheet" href="../css/styles.css" />
   <link rel="stylesheet" href="admin.css" />
 </head>
@@ -49,6 +46,10 @@
         <button type="button" class="admin-tab" data-tab="artists" role="tab" aria-selected="false">
           <span class="material-symbols-outlined" aria-hidden="true">groups</span>
           <span>Artiști &amp; Ansambluri</span>
+        </button>
+        <button type="button" class="admin-tab" data-tab="extras" role="tab" aria-selected="false">
+          <span class="material-symbols-outlined" aria-hidden="true">view_agenda</span>
+          <span>Pagini &amp; Funcții</span>
         </button>
         <button type="button" class="admin-tab" data-tab="publish" role="tab" aria-selected="false">
           <span class="material-symbols-outlined" aria-hidden="true">rocket_launch</span>
@@ -177,6 +178,24 @@
         </div>
 
         <div class="form-grid">
+          <div class="form-field">
+            <label for="f-status" class="form-label">Stare</label>
+            <select id="f-status" class="admin-input">
+              <option value="">Are loc normal</option>
+              <option value="sold-out">Locuri epuizate</option>
+              <option value="postponed">Amânat</option>
+              <option value="cancelled">Anulat</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="f-price" class="form-label">Intrare (opțional)</label>
+            <input id="f-price" type="text" class="admin-input" placeholder="ex. Intrare liberă sau 50 lei" />
+          </div>
+          <div class="form-field form-span-2">
+            <span class="form-label">Galerie foto (apare pe pagina evenimentului)</span>
+            <div id="f-gallery" class="thumbs"></div>
+            <label class="upload-pill"><span class="material-symbols-outlined" aria-hidden="true">photo_camera</span><span>Adaugă fotografii</span><input id="f-gallery-upload" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden /></label>
+          </div>
           <div class="form-field form-span-2">
             <label for="f-image" class="form-label">Imagine eveniment</label>
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
@@ -207,6 +226,7 @@
           <span class="font-label text-primary-ink">Previzualizare live — Cum apare în calendar</span>
           <span id="pv-status" class="font-label">Eveniment Viitor</span>
         </div>
+        <div id="pv-art" class="preview-art"></div>
         <div id="pv-surface" class="preview-spotlight">
           <div class="preview-top">
             <span id="pv-badge" class="font-label preview-badge">Grădina de Vară</span>
@@ -245,10 +265,6 @@
             <div class="form-field form-span-2">
               <label for="s-hero-headline" class="form-label">Titlu mare Hero</label>
               <input id="s-hero-headline" type="text" class="admin-input" />
-            </div>
-            <div class="form-field">
-              <label for="s-hero-kicker" class="form-label">Etichetă Hero</label>
-              <input id="s-hero-kicker" type="text" class="admin-input" />
             </div>
             <div class="form-field">
               <label for="s-hero-cta" class="form-label">Text buton Hero</label>
@@ -317,6 +333,10 @@
             <div class="form-field">
               <label for="s-link-yt" class="form-label">YouTube</label>
               <input id="s-link-yt" type="text" class="admin-input" placeholder="https://youtube.com/..." />
+            </div>
+            <div class="form-field">
+              <label for="s-link-news" class="form-label">Newsletter (pagina de abonare)</label>
+              <input id="s-link-news" type="text" class="admin-input" placeholder="https://..." />
             </div>
             <div class="form-field">
               <label for="s-link-vol" class="form-label">Formular Voluntari</label>
@@ -396,6 +416,11 @@
               <option value="cream">Crem Unt</option>
             </select>
           </div>
+          <div class="form-field">
+            <span class="form-label">Fotografie (fără ea apare o ilustrație)</span>
+            <div id="a-image" class="thumbs"></div>
+            <label class="upload-pill"><span class="material-symbols-outlined" aria-hidden="true">photo_camera</span><span>Alege fotografia</span><input id="a-image-upload" type="file" accept="image/jpeg,image/png,image/webp" hidden /></label>
+          </div>
           <div class="form-field form-span-2">
             <label for="a-bio" class="form-label">Prezentare scurtă *</label>
             <textarea id="a-bio" rows="4" class="admin-input" required placeholder="Povestește pe scurt cine sunt și ce aduc pe scenă..."></textarea>
@@ -413,6 +438,67 @@
     </section>
   </section>
 
+  <!-- TAB: PAGINI & FUNCȚII -->
+  <section id="panel-extras" class="admin-container admin-single-col" role="tabpanel" hidden>
+    <form id="extras-form" autocomplete="off">
+      <div class="admin-two-col">
+        <div class="admin-card">
+          <h2 class="font-headline headline-md">Funcții</h2>
+
+          <fieldset class="toggle-block">
+            <label><input id="x-ann" type="checkbox" /> <strong>Anunț sus pe fiecare pagină</strong></label>
+            <div class="form-field">
+              <label for="x-ann-text" class="form-label">Textul anunțului</label>
+              <input id="x-ann-text" type="text" class="admin-input" maxlength="140" placeholder="ex. Concertul de sâmbătă se mută la ora 20:00" />
+            </div>
+            <div class="form-field">
+              <label for="x-ann-url" class="form-label">Link (opțional)</label>
+              <input id="x-ann-url" type="text" class="admin-input" placeholder="https://..." />
+            </div>
+          </fieldset>
+
+          <fieldset class="toggle-block">
+            <label><input id="x-camp" type="checkbox" /> <strong>Campanie de strângere de fonduri (pagina Susține)</strong></label>
+            <div class="form-field">
+              <label for="x-camp-title" class="form-label">Pentru ce strângeți</label>
+              <input id="x-camp-title" type="text" class="admin-input" />
+            </div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="x-camp-goal" class="form-label">Țintă (lei)</label>
+                <input id="x-camp-goal" type="number" min="0" class="admin-input" />
+              </div>
+              <div class="form-field">
+                <label for="x-camp-raised" class="form-label">Strâns până acum (lei)</label>
+                <input id="x-camp-raised" type="number" min="0" class="admin-input" />
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="toggle-block">
+            <label><input id="x-feed" type="checkbox" /> <strong>Abonare la calendar</strong></label>
+            <label><input id="x-gallery" type="checkbox" /> <strong>Galerii foto pe paginile evenimentelor</strong></label>
+            <label><input id="x-privacy" type="checkbox" /> <strong>Pagina de confidențialitate</strong></label>
+            <p class="form-hint">Citiți <a href="../confidentialitate.html" target="_blank" rel="noopener">textul paginii</a> înainte să o porniți.</p>
+          </fieldset>
+        </div>
+
+        <div class="admin-card">
+          <h2 class="font-headline headline-md">Edițiile festivalului</h2>
+          <div id="rep-editions" class="repeater"></div>
+          <button type="button" class="btn-secondary admin-btn-sm" data-add="editions">Adaugă ediție</button>
+          <h2 class="font-headline headline-md">Parteneri</h2>
+          <div id="rep-partners" class="repeater"></div>
+          <button type="button" class="btn-secondary admin-btn-sm" data-add="partners">Adaugă partener</button>
+        </div>
+      </div>
+      <div class="form-footer">
+        <span class="form-hint">Salvează în draft, apoi apasă „Publică pe site”.</span>
+        <button type="submit" class="btn-primary">Salvează paginile și funcțiile</button>
+      </div>
+    </form>
+  </section>
+
   <!-- TAB 4: PUBLICARE & DOMENIU -->
   <section id="panel-publish" class="admin-container admin-single-col" role="tabpanel" hidden>
     <div class="admin-two-col">
@@ -425,7 +511,7 @@
         </div>
 
         <p class="form-hint">
-          Configurează o singură dată pe acest browser. Tokenul rămâne salvat <strong>doar local în browserul tău</strong> și permite butonului „Publică pe site” de sus să actualizeze <code>data/events.json</code>, <code>data/site.json</code> și pozele noi în ~30 secunde.
+          Configurează o singură dată pe acest browser. Tokenul rămâne salvat <strong>doar local în browserul tău</strong> și permite butonului „Publică pe site” de sus să actualizeze calendarul, textele, pozele, imaginile de distribuit și abonamentul la calendar, totul dintr-o singură salvare.
         </p>
 
         <div class="form-grid">
@@ -481,6 +567,7 @@
 
   <script src="../js/utils.js"></script>
   <script src="../js/themes.js"></script>
+  <script src="../js/art.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>

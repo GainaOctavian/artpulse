@@ -7,7 +7,9 @@
   "use strict";
 
   const THEMES = window.ARTPULSE_THEMES || {};
-  const { esc, fold, normalizeUrl, isValidIban } = window.ArtpulseUtils;
+  const { esc, fold, normalizeUrl, isValidIban, generatedFiles } = window.ArtpulseUtils;
+  const { poster, shareImage } = window.ArtpulseArt;
+  const DEFAULT_IMAGES = ["assets/images/hero-gradina.jpg", "assets/images/artpulse-ensemble.jpg"];
   const DRAFT_EVENTS_KEY = "artpulse_admin_events_draft_v1";
   const DRAFT_SITE_KEY = "artpulse_admin_site_draft_v1";
   const BASE_KEY = "artpulse_admin_base_v1"; // the published version the drafts started from
@@ -27,6 +29,8 @@
   let searchQuery = "";
   let selectedThemeId = "gradina-vara";
   let pendingImages = {};
+  let gallery = []; // photos of the event in the form
+  let artistImage = [];
   let loadFailed = false;
 
   function showToast(msg) {
@@ -130,7 +134,7 @@
 
   /* ======================= TAB SWITCHING ======================= */
   function switchTab(tabName) {
-    ["events", "content", "artists", "publish"].forEach((name) => {
+    ["events", "content", "artists", "extras", "publish"].forEach((name) => {
       const panel = document.getElementById(`panel-${name}`);
       if (panel) panel.hidden = name !== tabName;
     });
@@ -249,9 +253,46 @@
     document.getElementById("f-link").value = realOrEmpty(getStatus(ev) === "upcoming" ? ev.ticketUrl : ev.archiveUrl);
     document.getElementById("upload-label").textContent = "Încarcă poză nouă (.jpg / .png / .webp)";
 
+    document.getElementById("f-status").value = ev.status || "";
+    document.getElementById("f-price").value = ev.price || "";
+    gallery = [...(ev.gallery || [])];
+    renderThumbs("f-gallery", gallery, "event-form");
+
     renderThemePicker();
     renderEventList();
     updateLivePreview();
+  }
+
+  const photoSrc = (path) => (pendingImages[path] ? `data:image/jpeg;base64,${pendingImages[path]}` : `../${path}`);
+
+  // Photos as buttons: clicking one takes it out of the list.
+  function renderThumbs(boxId, list, formId) {
+    const box = document.getElementById(boxId);
+    box.innerHTML = list.map((path, i) => `
+      <button type="button" data-i="${i}" aria-label="Scoate fotografia ${i + 1}"><img src="${esc(photoSrc(path))}" alt="" /><span>Scoate</span></button>`).join("");
+    box.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => {
+      list.splice(Number(btn.dataset.i), 1);
+      dirtyForms.add(formId);
+      renderThumbs(boxId, list, formId);
+    }));
+  }
+
+  function bindUpload(inputId, formId, onPhoto) {
+    document.getElementById(inputId).addEventListener("change", async (e) => {
+      const files = [...e.target.files];
+      e.target.value = "";
+      for (const file of files) {
+        try {
+          const { path, base64 } = await preparePhoto(file);
+          pendingImages[path] = base64;
+          dirtyForms.add(formId);
+          onPhoto(path);
+          showToast("Poză pregătită. Salvează, apoi publică înainte să închizi pagina.");
+        } catch (_e) {
+          showToast(`„${file.name}” nu a putut fi citită. Încearcă un fișier .jpg, .png sau .webp.`);
+        }
+      }
+    });
   }
 
   function startNewEvent() {
@@ -279,6 +320,10 @@
     document.getElementById("f-partner").value = "";
     document.getElementById("f-image").value = "assets/images/hero-gradina.jpg";
     document.getElementById("f-link").value = "";
+    document.getElementById("f-status").value = "";
+    document.getElementById("f-price").value = "";
+    gallery = [];
+    renderThumbs("f-gallery", gallery, "event-form");
 
     renderThemePicker();
     renderEventList();
@@ -318,6 +363,11 @@
     });
     if (endVal) obj.endDate = endVal;
     else delete obj.endDate;
+    const optional = { status: document.getElementById("f-status").value, price: document.getElementById("f-price").value.trim(), gallery: gallery.length ? [...gallery] : "" };
+    for (const [key, value] of Object.entries(optional)) {
+      if (value) obj[key] = value;
+      else delete obj[key];
+    }
     obj[getStatus(obj) === "upcoming" ? "ticketUrl" : "archiveUrl"] = linkVal;
     return obj;
   }
@@ -326,6 +376,10 @@
     const ev = readEventForm();
     const themeObj = THEMES[ev.theme] || THEMES["gradina-vara"];
     const status = getStatus(ev);
+
+    document.getElementById("pv-art").innerHTML = DEFAULT_IMAGES.includes(ev.image)
+      ? poster(ev.id, themeObj, 900, 300)
+      : `<img class="poster-art" src="${esc(photoSrc(ev.image))}" alt="" />`;
 
     const surface = document.getElementById("pv-surface");
     surface.style.backgroundColor = themeObj.vars["--block-cream"];
@@ -358,7 +412,6 @@
     const links = siteData.links || {};
 
     document.getElementById("s-hero-headline").value = hero.headline || "";
-    document.getElementById("s-hero-kicker").value = hero.kicker || "";
     document.getElementById("s-hero-cta").value = hero.ctaLabel || "";
     document.getElementById("s-story-headline").value = story.headline || "";
     document.getElementById("s-story-body").value = story.body || "";
@@ -375,11 +428,95 @@
     document.getElementById("s-link-ig").value = realOrEmpty(links.instagram);
     document.getElementById("s-link-fb").value = realOrEmpty(links.facebook);
     document.getElementById("s-link-yt").value = realOrEmpty(links.youtube);
+    document.getElementById("s-link-news").value = realOrEmpty(links.newsletter);
     document.getElementById("s-link-vol").value = realOrEmpty(links.volunteer);
     document.getElementById("s-link-art").value = realOrEmpty(links.artistApply);
     document.getElementById("s-link-rep25").value = realOrEmpty(links.report2025);
     document.getElementById("s-link-rep24").value = realOrEmpty(links.report2024);
     dirtyForms.delete("site-content-form");
+  }
+
+  /* ======================= PAGES & FEATURES ======================= */
+  const REPEATERS = {
+    editions: [["label", "ex. Ed. V · iulie 2028"], ["title", "Titlu"], ["theme", "Culori"], ["body", "Ce a fost în program"]],
+    partners: [["name", "Nume"], ["note", "Rolul lui"]]
+  };
+
+  function addRow(name, item, index) {
+    const row = document.createElement("div");
+    row.className = "repeater-row";
+    row.dataset.index = index;
+    row.innerHTML = REPEATERS[name].map(([key, label]) => {
+      const attrs = `class="admin-input" data-key="${key}" aria-label="${label}"`;
+      if (key === "theme") {
+        return `<select ${attrs}>${Object.values(THEMES).map((t) => `<option value="${t.id}" ${t.id === item.theme ? "selected" : ""}>${t.name}</option>`).join("")}</select>`;
+      }
+      if (key === "body") return `<textarea ${attrs} rows="3" placeholder="${label}">${esc(item[key])}</textarea>`;
+      return `<input ${attrs} type="text" placeholder="${label}" value="${esc(item[key])}" ${["title", "name"].includes(key) ? "required" : ""} />`;
+    }).join("") + `<button type="button" class="btn-danger admin-btn-sm">Șterge</button>`;
+    row.querySelector("button").addEventListener("click", () => {
+      row.remove();
+      dirtyForms.add("extras-form");
+    });
+    document.getElementById(`rep-${name}`).append(row);
+    return row;
+  }
+
+  function readRows(name) {
+    return [...document.querySelectorAll(`#rep-${name} .repeater-row`)].map((row) => {
+      const saved = (siteData[name] || [])[row.dataset.index] || {};
+      return Object.assign({}, saved, Object.fromEntries([...row.querySelectorAll("[data-key]")].map((el) => [el.dataset.key, el.value.trim()])));
+    });
+  }
+
+  function loadExtrasForm() {
+    const ann = siteData.announcement || {};
+    const camp = siteData.campaign || {};
+    const features = siteData.features || {};
+    document.getElementById("x-ann").checked = Boolean(ann.enabled);
+    document.getElementById("x-ann-text").value = ann.text || "";
+    document.getElementById("x-ann-url").value = ann.url || "";
+    document.getElementById("x-camp").checked = Boolean(camp.enabled);
+    document.getElementById("x-camp-title").value = camp.title || "";
+    document.getElementById("x-camp-goal").value = camp.goal || "";
+    document.getElementById("x-camp-raised").value = camp.raised || "";
+    document.getElementById("x-feed").checked = Boolean(features.calendarFeed);
+    document.getElementById("x-gallery").checked = Boolean(features.gallery);
+    document.getElementById("x-privacy").checked = Boolean(features.privacyPage);
+    for (const name of Object.keys(REPEATERS)) {
+      document.getElementById(`rep-${name}`).innerHTML = "";
+      (siteData[name] || []).forEach((item, i) => addRow(name, item, i));
+    }
+    dirtyForms.delete("extras-form");
+  }
+
+  function saveExtrasForm() {
+    const camp = {
+      enabled: document.getElementById("x-camp").checked,
+      title: document.getElementById("x-camp-title").value.trim(),
+      goal: Number(document.getElementById("x-camp-goal").value),
+      raised: Number(document.getElementById("x-camp-raised").value)
+    };
+    const ann = {
+      enabled: document.getElementById("x-ann").checked,
+      text: document.getElementById("x-ann-text").value.trim(),
+      url: normalizeUrl(document.getElementById("x-ann-url").value)
+    };
+    if (ann.enabled && !ann.text) return showToast("Scrie textul anunțului sau debifează-l.");
+    if (camp.enabled && !(camp.title && camp.goal > 0)) return showToast("Campania are nevoie de un titlu și de o țintă în lei.");
+    Object.assign(siteData, {
+      announcement: ann,
+      campaign: camp,
+      features: Object.assign({}, siteData.features, {
+        calendarFeed: document.getElementById("x-feed").checked,
+        gallery: document.getElementById("x-gallery").checked,
+        privacyPage: document.getElementById("x-privacy").checked
+      }),
+      editions: readRows("editions"),
+      partners: readRows("partners")
+    });
+    loadExtrasForm();
+    if (saveDrafts()) showToast("Paginile și funcțiile au fost salvate în draft!");
   }
 
   /* ======================= TAB 3: ARTISTS ======================= */
@@ -417,6 +554,8 @@
     document.getElementById("a-tag").value = a.tag || "";
     document.getElementById("a-accent").value = a.accent || "mint";
     document.getElementById("a-bio").value = a.bio || "";
+    artistImage = a.image ? [a.image] : [];
+    renderThumbs("a-image", artistImage, "artist-form");
     renderArtistsList();
   }
 
@@ -430,6 +569,8 @@
     document.getElementById("a-tag").value = "Invitat";
     document.getElementById("a-accent").value = "mint";
     document.getElementById("a-bio").value = "";
+    artistImage = [];
+    renderThumbs("a-image", artistImage, "artist-form");
     renderArtistsList();
     document.getElementById("a-name").focus();
   }
@@ -461,42 +602,37 @@
     };
   }
 
-  function ghRequest(cfg, path, init) {
-    return fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`
-      + (init ? "" : `?ref=${encodeURIComponent(cfg.branch)}`), {
+  // With a body it writes, without one it reads. Returns null for something that does not exist.
+  async function gh(cfg, path, body, method) {
+    const res = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/${path}`, {
+      method: method || (body ? "POST" : "GET"),
       cache: "no-store",
       headers: {
         Authorization: `Bearer ${cfg.token}`,
         Accept: "application/vnd.github+json",
         "Content-Type": "application/json"
       },
-      ...init
+      body: body && JSON.stringify(body)
     });
-  }
-
-  async function ghError(res) {
-    if (res.status === 401) return new Error("tokenul GitHub este greșit sau a expirat.");
-    if (res.status === 409) return new Error("fișierul s-a schimbat între timp. Încearcă din nou.");
+    if (res.ok) return res.json();
+    if (res.status === 404 && !body) return null;
+    if (res.status === 401) throw new Error("tokenul GitHub este greșit sau a expirat.");
+    if (method === "PATCH") throw new Error("site-ul s-a schimbat chiar acum din altă parte. Încearcă din nou.");
     const err = await res.json().catch(() => ({}));
-    return new Error(err.message || `HTTP ${res.status}`);
+    throw new Error(err.message || `HTTP ${res.status}`);
   }
 
-  async function ghGetJson(cfg, path) {
-    const res = await ghRequest(cfg, path);
-    if (res.status === 404) return { sha: undefined, data: null };
-    if (!res.ok) throw await ghError(res);
-    const file = await res.json();
+  async function ghGetJson(cfg, path, ref) {
+    const file = await gh(cfg, `contents/${path}?ref=${ref}`);
+    if (!file) return null;
     const bytes = Uint8Array.from(atob(file.content.replace(/\s/g, "")), (c) => c.charCodeAt(0));
-    return { sha: file.sha, data: JSON.parse(new TextDecoder().decode(bytes)) };
+    return JSON.parse(new TextDecoder().decode(bytes));
   }
 
-  async function ghPutFile(cfg, path, base64Content, message, sha) {
-    const body = { message, content: base64Content, branch: cfg.branch };
-    if (sha) body.sha = sha;
-    const res = await ghRequest(cfg, path, { method: "PUT", body: JSON.stringify(body) });
-    if (!res.ok) throw await ghError(res);
-  }
+  // The share picture is drawn again only when something visible on it changed.
+  const shareKey = (ev) => ev && JSON.stringify([ev.title, ev.date, ev.endDate, ev.displayDate, ev.theme, ev.image]);
 
+  /** Publishes everything as one commit: either all of it reaches the site or nothing does. */
   async function publishAllToGitHub() {
     const cfg = getGhConfig();
     if (!cfg.token) {
@@ -509,51 +645,70 @@
       return;
     }
     if (!confirmUnsaved()) return;
-    const btns = [document.getElementById("btn-publish")];
-    btns.forEach((b) => { b.disabled = true; });
-    showToast("Se publică evenimentele și textele pe site...");
+    const btn = document.getElementById("btn-publish");
+    btn.disabled = true;
+    showToast("Se publică pe site...");
 
     try {
+      const mine = { events: JSON.stringify(events), site: JSON.stringify(siteData) };
+      const branch = encodeURI(cfg.branch);
+      const ref = await gh(cfg, `git/ref/heads/${branch}`);
+      if (!ref) throw new Error("nu găsesc repository-ul sau branch-ul din setări.");
+      const head = ref.object.sha;
+      const commit = await gh(cfg, `git/commits/${head}`);
+      const remoteEvents = sortEvents((await ghGetJson(cfg, "data/events.json", head)) || []);
+      const remote = { events: JSON.stringify(remoteEvents), site: JSON.stringify(await ghGetJson(cfg, "data/site.json", head)) };
+
       const base = readJson(BASE_KEY) || {};
-      const files = [
-        { field: "events", path: "data/events.json", data: events, message: "Admin: actualizare calendar evenimente" },
-        { field: "site", path: "data/site.json", data: siteData, message: "Admin: actualizare texte, donații și artiști" }
-      ];
-      let conflict = false;
-      for (const f of files) {
-        const remote = await ghGetJson(cfg, f.path);
-        const remoteStr = JSON.stringify(f.field === "events" && remote.data ? sortEvents(remote.data) : remote.data);
-        f.sha = remote.sha;
-        f.mine = JSON.stringify(f.data);
-        f.changed = f.mine !== remoteStr;
-        if (f.changed && remote.data && remoteStr !== base[f.field]) conflict = true;
-      }
+      const conflict = ["events", "site"].some((f) => mine[f] !== remote[f] && remote[f] !== base[f]);
       if (conflict && !window.confirm("Site-ul a fost modificat din altă parte de când ai început să editezi. Dacă publici acum, acele modificări se pierd. Publici oricum?")) {
         showToast("Publicare oprită. Nimic nu s-a schimbat pe site.");
         return;
       }
 
-      let count = 0;
-      for (const [imgPath, b64] of Object.entries(pendingImages)) {
-        if (events.some((ev) => ev.image === imgPath)) {
-          await ghPutFile(cfg, imgPath, b64, `Admin: upload image ${imgPath}`);
-          count++;
+      const files = [];
+      const addText = (path, content) => files.push({ path, mode: "100644", type: "blob", content });
+      const addImage = async (path, base64) => {
+        const blob = await gh(cfg, "git/blobs", { content: base64, encoding: "base64" });
+        files.push({ path, mode: "100644", type: "blob", sha: blob.sha });
+      };
+      if (mine.events !== remote.events) addText("data/events.json", `${JSON.stringify(events, null, 2)}\n`);
+      if (mine.site !== remote.site) addText("data/site.json", `${JSON.stringify(siteData, null, 2)}\n`);
+      for (const [path, base64] of Object.entries(pendingImages)) {
+        if (mine.events.includes(path) || mine.site.includes(path)) await addImage(path, base64);
+      }
+
+      if (siteData.org && siteData.org.siteUrl) {
+        const generated = generatedFiles(events, siteData);
+        Object.entries(generated).forEach(([path, content]) => addText(path, content));
+        const existing = ((await gh(cfg, `contents/e?ref=${head}`)) || []).map((f) => f.path);
+        for (const ev of events) {
+          const path = `e/${ev.id}.jpg`;
+          const same = shareKey(ev) === shareKey(remoteEvents.find((x) => x.id === ev.id));
+          if (!generated[`e/${ev.id}.html`] || (same && existing.includes(path))) continue;
+          const photo = DEFAULT_IMAGES.includes(ev.image) ? "" : photoSrc(ev.image);
+          const theme = THEMES[ev.theme] || THEMES["gradina-vara"];
+          await addImage(path, await shareImage(ev, theme, photo).catch(() => shareImage(ev, theme)));
         }
-        delete pendingImages[imgPath];
+        // Events that were deleted lose their pages too.
+        const kept = new Set(events.map((ev) => ev.id));
+        existing.filter((p) => !kept.has(p.slice(2).replace(/\.\w+$/, "")))
+          .forEach((path) => files.push({ path, mode: "100644", type: "blob", sha: null }));
       }
-      for (const f of files.filter((x) => x.changed)) {
-        await ghPutFile(cfg, f.path, utf8ToBase64(JSON.stringify(f.data, null, 2) + "\n"), f.message, f.sha);
-        // Recorded per file, so a retry after a half-finished publish sees no false conflict.
-        base[f.field] = f.mine;
-        base.publishedAt = Date.now();
-        localStorage.setItem(BASE_KEY, JSON.stringify(base));
-        count++;
+
+      const tree = files.length ? await gh(cfg, "git/trees", { base_tree: commit.tree.sha, tree: files }) : commit.tree;
+      const changed = tree.sha !== commit.tree.sha;
+      if (changed) {
+        const next = await gh(cfg, "git/commits", { message: "Admin: actualizare site", tree: tree.sha, parents: [head] });
+        await gh(cfg, `git/refs/heads/${branch}`, { sha: next.sha, force: false }, "PATCH");
       }
-      showToast(count ? "Publicat cu succes! Site-ul se actualizează în aproximativ un minut." : "Nu există modificări de publicat.");
+      pendingImages = {};
+      localStorage.setItem(BASE_KEY, JSON.stringify({ ...mine, publishedAt: Date.now() }));
+      showToast(changed ? "Publicat cu succes! Site-ul se actualizează în aproximativ un minut." : "Nu există modificări de publicat.");
     } catch (err) {
       showToast(`Eroare publicare: ${err.message}`);
     } finally {
-      btns.forEach((b) => { b.disabled = false; });
+      btn.disabled = false;
     }
   }
 
@@ -614,6 +769,8 @@
       cur.title = `${cur.title} (Copie)`;
       delete cur.ticketUrl;
       delete cur.archiveUrl;
+      delete cur.gallery;
+      delete cur.status;
       events.unshift(cur);
       saveDrafts();
       loadEventIntoForm(cur.id);
@@ -644,21 +801,15 @@
       });
     });
 
-    document.getElementById("f-image-upload").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      e.target.value = "";
-      preparePhoto(file).then(({ path, base64 }) => {
-        pendingImages[path] = base64;
-        const name = path.split("/").pop();
-        document.getElementById("f-image").add(new Option(`${name} (nouă)`, path, true, true));
-        document.getElementById("upload-label").textContent = `Pregătită: ${name}`;
-        dirtyForms.add("event-form");
-        showToast("Poză pregătită. Salvează evenimentul, apoi publică înainte să închizi pagina.");
-      }).catch(() => showToast("Poza nu a putut fi citită. Încearcă un fișier .jpg, .png sau .webp."));
+    bindUpload("f-image-upload", "event-form", (path) => {
+      const name = path.split("/").pop();
+      document.getElementById("f-image").add(new Option(`${name} (nouă)`, path, true, true));
+      document.getElementById("upload-label").textContent = `Pregătită: ${name}`;
+      updateLivePreview();
     });
+    document.getElementById("f-image").addEventListener("change", updateLivePreview);
 
-    ["event-form", "site-content-form", "artist-form"].forEach((id) => {
+    ["event-form", "site-content-form", "artist-form", "extras-form"].forEach((id) => {
       document.getElementById(id).addEventListener("input", () => dirtyForms.add(id));
     });
     // Photos wait only in memory, so closing the page would lose them.
@@ -676,7 +827,6 @@
       e.preventDefault();
       siteData.hero = Object.assign({}, siteData.hero, {
         headline: document.getElementById("s-hero-headline").value.trim(),
-        kicker: document.getElementById("s-hero-kicker").value.trim(),
         ctaLabel: document.getElementById("s-hero-cta").value.trim()
       });
       siteData.story = Object.assign({}, siteData.story, {
@@ -699,6 +849,7 @@
         instagram: normalizeUrl(document.getElementById("s-link-ig").value),
         facebook: normalizeUrl(document.getElementById("s-link-fb").value),
         youtube: normalizeUrl(document.getElementById("s-link-yt").value),
+        newsletter: normalizeUrl(document.getElementById("s-link-news").value),
         volunteer: normalizeUrl(document.getElementById("s-link-vol").value),
         artistApply: normalizeUrl(document.getElementById("s-link-art").value),
         report2025: normalizeUrl(document.getElementById("s-link-rep25").value),
@@ -706,6 +857,24 @@
       });
       loadSiteContentForm();
       if (saveDrafts()) showToast("Textele și linkurile au fost salvate în draft!");
+    });
+
+    // Pages & features
+    document.getElementById("extras-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      saveExtrasForm();
+    });
+    document.querySelectorAll("[data-add]").forEach((btn) => btn.addEventListener("click", () => {
+      dirtyForms.add("extras-form");
+      addRow(btn.dataset.add, {}, -1).querySelector("input").focus();
+    }));
+    bindUpload("f-gallery-upload", "event-form", (path) => {
+      gallery.push(path);
+      renderThumbs("f-gallery", gallery, "event-form");
+    });
+    bindUpload("a-image-upload", "artist-form", (path) => {
+      artistImage = [path];
+      renderThumbs("a-image", artistImage, "artist-form");
     });
 
     // Artists CRUD
@@ -722,7 +891,8 @@
         role: document.getElementById("a-role").value.trim(),
         tag: document.getElementById("a-tag").value.trim(),
         accent: document.getElementById("a-accent").value,
-        bio: document.getElementById("a-bio").value.trim()
+        bio: document.getElementById("a-bio").value.trim(),
+        image: artistImage[0] || ""
       };
       const idx = siteData.artists.findIndex((x) => x.id === selectedArtistId);
       if (idx >= 0) siteData.artists[idx] = Object.assign({}, siteData.artists[idx], obj);
@@ -812,6 +982,7 @@
     else startNewEvent();
 
     loadSiteContentForm();
+    loadExtrasForm();
     if (siteData.artists && siteData.artists.length) loadArtistIntoForm(siteData.artists[0].id);
     else startNewArtist();
   }

@@ -6,6 +6,10 @@ Site static (HTML/CSS/JS pur, zero build) pentru **Asociația Artpulse**, constr
 - **Atmosferă tematică automată:** la încărcare, site-ul verifică data curentă față de `data/events.json`, identifică următorul eveniment major (`"major": true`) și aplică automat direcția lui pastel (`gradina-vara`, `iarna-colinde`, `toamna-fest`, `opera-lirica`, `cyber-modern`).
 - **Previzualizare tematică live:** din bara de sus sau din butonul „Încearcă atmosfera pe site” al oricărui eveniment, poți vedea instant cum se transformă site-ul pentru fiecare tip de spectacol.
 - **Calendar interactiv complet (viitoare + arhivă 2024–2027):** filtre pe status și ani, fișă detaliată (ce se întâmplă, cine cântă, unde are loc), export real `.ics` pentru evenimentele viitoare.
+- **Pagină pentru fiecare eveniment** (`eveniment.html?id=...`), cu link de distribuit, imagine proprie pentru Facebook și WhatsApp și date pentru Google.
+- **Abonare la calendar** (`calendar.ics`): evenimentele noi apar singure în telefon.
+- **Afișe generate** din tema fiecărui eveniment (`js/art.js`), până există fotografii.
+- **Funcții pregătite, oprite:** anunț sus pe pagină, campanie de fonduri, newsletter, pagină de confidențialitate. Se pornesc din admin, tab-ul „Pagini & Funcții”.
 - **Zonă donații & linkuri externe placeholder:** structurată pentru Formular 230 (3,5%), donații online, sponsorizări companii (`CIF 49512780` cu buton de copiere).
 
 ## Cum adaugi un eveniment nou
@@ -22,7 +26,7 @@ Pentru persoanele non-tehnice, panoul de administrare este disponibil la `/admin
 - IBAN-ul este verificat la salvare; pe site apare numai un IBAN valid.
 - Dacă site-ul a fost modificat din altă parte între timp, panoul te avertizează înainte să publici.
 - **Previzualizează site:** deschide homepage-ul cu modificările locale (`?draft=1`) înainte de publicare.
-- **Publică pe site:** conectare cu un GitHub Fine-Grained Token (salvat doar în browserul administratorului) care actualizează direct `data/events.json`, `data/site.json` și imaginile noi în `assets/images/`.
+- **Publică pe site:** conectare cu un GitHub Fine-Grained Token (salvat doar în browserul administratorului) care salvează totul într-un singur commit: datele, pozele, calendarul și paginile de distribuit. După o editare de mână în `data/`, rulează `node tools/build.mjs`.
 
 ## Rulare și verificare locală
 - `python -m http.server 4173`, apoi `http://localhost:4173`.

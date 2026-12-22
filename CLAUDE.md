@@ -3,6 +3,12 @@
 Static site (plain HTML/CSS/JS, no build, no dependencies) for Asociația Artpulse, a cultural NGO in Bucharest. Hosted on GitHub Pages from `main` / root: a push to `main` changes the public site.
 
 - Content lives in `data/events.json` (calendar) and `data/site.json` (organisation, texts, artists, partners, links). Change content there, not in the HTML, when a field exists for it.
+- `js/art.js` draws the poster art and the "pulse" line from the theme's `motif`, always the same for the same event id, plus the share picture (1200 x 630). `eveniment.html?id=<event id>` is the page of one event.
+- `calendar.ics`, `sitemap.xml` and `e/` are generated (`generatedFiles` in `js/utils.js`): never edit them. `/admin/` writes them when it publishes; after editing `data/` by hand run `node tools/build.mjs`. Only `/admin/` draws the pictures `e/<id>.jpg`.
+- Features that wait for content are off in `data/site.json`: `announcement`, `campaign`, `features.privacyPage`, `links.newsletter`. They are switched from the "Pagini & Funcții" tab in `/admin/`.
+- `org.siteUrl` is used by the share pages, the feed and the sitemap: change it, then run the build, if the domain changes. Event ids are public links: do not rename them.
+- `/admin/` publishes everything as one commit through the GitHub Git Data API.
+- Fonts are local (`css/fonts.css`). `icons.woff2` holds only the icons listed there: a new icon needs a new file.
 - `js/site-shell.js` loads the data and renders the header, footer and theme on every public page. `js/calendar-widget.js` is the calendar, `js/themes.js` the pastel themes, `admin/` the editing panel.
 - The next upcoming event with `"major": true` picks the site theme. An event's `theme` must be an id from `js/themes.js`.
 - `/admin/` publishes straight to GitHub, so the remote can be ahead of this folder: check `git fetch` + `git status` before editing `data/`.

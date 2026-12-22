@@ -158,3 +158,12 @@ motion:
 ## Voice & Content Strategy
 
 Joyful, poetic, and welcoming Romanian. Highlights open-air accessibility, youth energy, and the historic garden setting on Calea Victoriei 151.
+
+## Poster language
+
+- **Pulse:** one continuous line with one beat, drawn by `js/art.js`. The beat has the shape of the theme's motif. It appears in the logo, the home hero, every poster and the footer; do not add it anywhere else.
+- **Posters:** an event without its own photo gets a generated poster (botanical, winter, autumn, opera or modern). A poster always wears its event's colours, whatever the site theme is.
+- **Overlap:** a pastel block sits over the edge of a photo or poster (home hero, story, artists, about). One such pair per section.
+- **Dates are the display type:** the day in Instrument Serif at poster size, the month and year small next to it.
+- **One loud section per page:** the solid primary band is kept for 3,5% support.
+- The theme switcher sits in the footer, so the header belongs to the brand.
