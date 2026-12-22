@@ -7,7 +7,7 @@
   "use strict";
 
   const THEMES = window.ARTPULSE_THEMES || {};
-  const { esc, fold, normalizeUrl, isValidIban, generatedFiles, contentTexts, setLang, localizeEvent } = window.ArtpulseUtils;
+  const { esc, fold, normalizeUrl, facebookUrl, isValidIban, generatedFiles, contentTexts, setLang, localizeEvent } = window.ArtpulseUtils;
   const { poster, shareImage } = window.ArtpulseArt;
   const DEFAULT_IMAGES = ["assets/images/hero-gradina.jpg", "assets/images/artpulse-ensemble.jpg"];
   const DRAFT_EVENTS_KEY = "artpulse_admin_events_draft_v1";
@@ -259,6 +259,7 @@
 
     document.getElementById("f-status").value = ev.status || "";
     document.getElementById("f-price").value = ev.price || "";
+    document.getElementById("f-facebook").value = ev.facebookUrl || "";
     gallery = [...(ev.gallery || [])];
     renderThumbs("f-gallery", gallery, "event-form");
 
@@ -367,7 +368,7 @@
     });
     if (endVal) obj.endDate = endVal;
     else delete obj.endDate;
-    const optional = { status: document.getElementById("f-status").value, price: document.getElementById("f-price").value.trim(), gallery: gallery.length ? [...gallery] : "" };
+    const optional = { facebookUrl: facebookUrl(document.getElementById("f-facebook").value), status: document.getElementById("f-status").value, price: document.getElementById("f-price").value.trim(), gallery: gallery.length ? [...gallery] : "" };
     for (const [key, value] of Object.entries(optional)) {
       if (value) obj[key] = value;
       else delete obj[key];
@@ -793,6 +794,11 @@
     });
     document.getElementById("event-form").addEventListener("submit", (e) => {
       e.preventDefault();
+      const fb = document.getElementById("f-facebook");
+      if (fb.value.trim() && !facebookUrl(fb.value)) {
+        fb.focus();
+        return showToast("Linkul de Facebook nu este bun. Copiază adresa postării, de forma https://www.facebook.com/...");
+      }
       const updated = readEventForm();
       const idx = events.findIndex((ev) => ev.id === selectedEventId);
       if (idx >= 0) events[idx] = updated;
@@ -818,6 +824,7 @@
       cur.title = `${cur.title} (Copie)`;
       delete cur.ticketUrl;
       delete cur.archiveUrl;
+      delete cur.facebookUrl;
       delete cur.gallery;
       delete cur.status;
       events.unshift(cur);

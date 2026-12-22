@@ -8,7 +8,7 @@
   function mountCalendar() {
     const shell = window.ArtpulseShell;
     const THEMES = window.ARTPULSE_THEMES;
-    const { STATUS, esc, safeUrl, mapUrl, dateParts, countdown, searchText, fold, monthName, t } = window.ArtpulseUtils;
+    const { STATUS, esc, safeUrl, facebookUrl, mapUrl, dateParts, countdown, searchText, fold, monthName, t } = window.ArtpulseUtils;
     const events = shell.state.events; // newest first
     const $ = (id) => document.getElementById(id);
     const isUpcoming = (ev) => shell.getEventStatus(ev) === "upcoming";
@@ -42,6 +42,7 @@
       const upcoming = isUpcoming(ev);
       const cancelled = ev.status === "cancelled";
       const date = dateParts(ev);
+      const facebook = facebookUrl(ev.facebookUrl);
       const map = mapUrl(ev);
       const link = !cancelled && safeUrl(upcoming ? ev.ticketUrl : ev.archiveUrl);
       $("cal-spotlight").innerHTML = `
@@ -61,6 +62,7 @@
             <a class="btn-primary" href="${esc(shell.eventHref(ev))}">Pagina evenimentului</a>
             ${link ? `<a class="btn-secondary" href="${esc(link)}" target="_blank" rel="noopener">${upcoming ? "Bilete" : "Galerie foto"}</a>` : ""}
             ${upcoming && !cancelled ? `<button type="button" class="btn-secondary" data-ics>Adaugă în calendar</button>` : ""}
+            ${facebook ? `<a class="btn-secondary" href="${esc(facebook)}" target="_blank" rel="noopener">Postarea pe Facebook</a>` : ""}
           </div>
         </div>`;
       const ics = $("cal-spotlight").querySelector("[data-ics]");

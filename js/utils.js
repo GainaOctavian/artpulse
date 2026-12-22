@@ -27,6 +27,12 @@
     return /^([\w-]+\.)+[a-z]{2,}(\/|$)/i.test(url) ? `https://${url}` : url;
   }
 
+  // A link on Facebook itself, or "": the button must never promise Facebook and open something else.
+  function facebookUrl(value) {
+    const url = normalizeUrl(value);
+    return /^https?:\/\/([\w-]+\.)*(facebook\.com|fb\.com|fb\.me|fb\.watch)\/\S+$/i.test(url) ? url : "";
+  }
+
   // Template values such as "RO00 XXXX" or "+40 7XX XXX XXX".
   function isPlaceholder(value) {
     return !value || /XXX/i.test(value);
@@ -272,7 +278,7 @@
 
   root.ArtpulseUtils = {
     setLang, t, localize, localizeEvent, monthName, contentTexts, langSuffix,
-    STATUS, esc, fold, safeUrl, normalizeUrl, isPlaceholder, isValidIban, mapUrl,
+    STATUS, esc, fold, safeUrl, normalizeUrl, facebookUrl, isPlaceholder, isValidIban, mapUrl,
     dateParts, countdown, searchText, buildICS, eventJsonLd, generatedFiles
   };
 })(typeof window === "undefined" ? globalThis : window);

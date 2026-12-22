@@ -54,6 +54,10 @@ for (const e of events) {
   assert.ok(existsSync(new URL(`../${e.image}`, import.meta.url)), `${e.id}: missing image`);
 }
 
+assert.equal(U.facebookUrl("facebook.com/artpulse/posts/123"), "https://facebook.com/artpulse/posts/123");
+assert.ok(U.facebookUrl("https://www.facebook.com/share/p/abc/") && U.facebookUrl("https://fb.me/e/abc"));
+for (const bad of ["", "https://www.facebook.com/", "https://evilfacebook.com/x", "https://facebook.com.evil.ro/x", "https://evil.ro/facebook.com/x", "javascript:alert(1)"]) assert.equal(U.facebookUrl(bad), "", bad);
+
 // English
 const en = JSON.parse(read("data/en.json"));
 U.setLang("en", en);

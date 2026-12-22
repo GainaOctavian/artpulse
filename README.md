@@ -24,6 +24,7 @@ Pentru persoanele non-tehnice, panoul de administrare este disponibil la `/admin
 - Adăugare, editare, duplicare și ștergere evenimente cu previzualizare live.
 - Selector vizual pentru direcția pastel a fiecărui eveniment + bifă „Eveniment major”.
 - Pozele încărcate sunt micșorate automat la 1920 px și apar în fișa evenimentului. Linkurile de bilete sau galerie apar ca buton doar dacă sunt completate.
+- Fiecare eveniment poate avea linkul postării de pe Facebook; pe site apare ca buton, doar dacă este completat.
 - IBAN-ul este verificat la salvare; pe site apare numai un IBAN valid.
 - Dacă site-ul a fost modificat din altă parte între timp, panoul te avertizează înainte să publici.
 - **Previzualizează site:** deschide homepage-ul cu modificările locale (`?draft=1`) înainte de publicare.

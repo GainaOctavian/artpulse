@@ -28,7 +28,7 @@
   <script>
     document.addEventListener("DOMContentLoaded", async function () {
       const shell = window.ArtpulseShell;
-      const { STATUS, esc, safeUrl, mapUrl, dateParts, countdown, eventJsonLd, t, langSuffix } = window.ArtpulseUtils;
+      const { STATUS, esc, safeUrl, facebookUrl, mapUrl, dateParts, countdown, eventJsonLd, t, langSuffix } = window.ArtpulseUtils;
       const state = await shell.boot("calendar");
       const box = document.getElementById("event");
       const ev = state.events.find((e) => e.id === new URLSearchParams(location.search).get("id"));
@@ -49,6 +49,7 @@
       const date = dateParts(ev);
       const tickets = upcoming && ev.status !== "cancelled" && safeUrl(ev.ticketUrl);
       const album = !upcoming && safeUrl(ev.archiveUrl);
+      const facebook = facebookUrl(ev.facebookUrl);
       const map = mapUrl(ev);
       const row = (label, value) => (value ? `<div><dt>${label}</dt><dd>${value}</dd></div>` : "");
       const photos = features.gallery ? (ev.gallery || []).map(safeUrl).filter(Boolean) : [];
@@ -71,6 +72,7 @@
             ${tickets ? `<a class="btn-primary" href="${esc(tickets)}" target="_blank" rel="noopener">Bilete</a>` : ""}
             ${album ? `<a class="btn-primary" href="${esc(album)}" target="_blank" rel="noopener">Galerie foto</a>` : ""}
             ${upcoming && ev.status !== "cancelled" ? `<button type="button" id="ev-ics" class="${tickets ? "btn-secondary" : "btn-primary"}">Adaugă în calendar</button>` : ""}
+            ${facebook ? `<a class="btn-secondary" href="${esc(facebook)}" target="_blank" rel="noopener">Postarea pe Facebook</a>` : ""}
             <button type="button" id="ev-share" class="btn-secondary">Trimite unui prieten</button>
           </div>
           <p class="lead">${esc(ev.what)}</p>
