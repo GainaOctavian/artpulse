@@ -257,7 +257,7 @@
         <header class="site-header">
           <div class="container header-inner">
             <a href="${withDraftParam("index.html")}" class="brand-link">
-              <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24"/><path data-pulse="48,26,13,8,32"/></svg>
+              <img class="brand-mark" src="assets/favicon.svg" width="48" height="48" alt="" />
               <span class="brand-name font-headline">${esc(org.name)}</span>
             </a>
 
@@ -299,6 +299,7 @@
           <svg class="pulse-line" viewBox="0 0 1440 90" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path data-pulse="1440,50,34,1120,220"/></svg>
           <div class="container footer-grid">
             <div class="footer-col-brand">
+              <img class="footer-logo" src="assets/images/logo-artpulse.webp" width="669" height="508" alt="Logo Artpulse" loading="lazy" />
               <h2 class="font-headline headline-lg">${esc(org.name)}</h2>
               <p>
                 ONG cultural din București dedicat tinerilor artiști, muzicii clasice, operei, jazzului și artelor vii în spații deschise comunității.

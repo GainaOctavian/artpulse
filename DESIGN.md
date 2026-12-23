@@ -161,7 +161,8 @@ Joyful, poetic, and welcoming Romanian. Highlights open-air accessibility, youth
 
 ## Poster language
 
-- **Pulse:** one continuous line with one beat, drawn by `js/art.js`. The beat has the shape of the theme's motif. It appears in the logo, the home hero, every poster and the footer; do not add it anywhere else.
+- **Pulse:** one continuous line with one beat, drawn by `js/art.js`. The beat has the shape of the theme's motif. It appears in the home hero, every poster and the footer; do not add it anywhere else.
+- **Logo:** the association's own, never redrawn or recoloured. The round emblem (`assets/favicon.svg`) goes in the header and the browser tab; the whole logo (`assets/images/logo-artpulse.webp`) has white letters, so it only goes on dark backgrounds, now in the footer.
 - **Posters:** an event without its own photo gets a generated poster (botanical, winter, autumn, opera or modern). A poster always wears its event's colours, whatever the site theme is.
 - **Overlap:** a pastel block sits over the edge of a photo or poster (home hero, story, artists, about). One such pair per section.
 - **Dates are the display type:** the day in Instrument Serif at poster size, the month and year small next to it.

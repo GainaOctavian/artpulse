@@ -189,20 +189,15 @@ button {
 }
 
 .brand-mark {
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
-  border-radius: 50%;
-  overflow: hidden;
 }
 
-.brand-mark circle { fill: var(--primary); }
-
-.brand-mark path {
-  fill: none;
-  stroke: var(--block-peach);
-  stroke-width: 3.5;
-  stroke-linejoin: round;
+/* The official logo has white letters: only on a dark background. */
+.footer-logo {
+  width: 210px;
+  height: auto;
 }
 
 .brand-tag {
