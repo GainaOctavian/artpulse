@@ -21,6 +21,7 @@
     winter: { smooth: false, points: [[0, 0], [60, 0], [74, -0.5], [86, 0.3], [100, -1], [114, 0.3], [126, -0.5], [140, 0], [200, 0]] },
     autumn: { smooth: true, points: [[0, 0], [35, 0], [60, -1], [90, 0], [112, -0.62], [136, 0], [152, -0.3], [170, 0], [200, 0]] },
     opera: { smooth: true, points: [[0, 0], [30, 0], [75, 0.7], [110, -1], [150, 0.5], [180, 0], [200, 0]] },
+    recital: { smooth: true, points: [[0, 0], [40, 0], [58, -0.35], [74, 0], [92, -0.65], [108, 0], [126, -1], [144, 0], [200, 0]] },
     modern: { smooth: false, points: [[0, 0], [50, 0], [50, -0.6], [75, -0.6], [75, 0.6], [100, 0.6], [100, -1], [125, -1], [125, 0.3], [145, 0.3], [145, 0], [200, 0]] }
   };
 
@@ -85,6 +86,17 @@
         s += fold(i * f, f + 1, i % 2 ? c.third : c.strong, len) + fold(w - (i + 1) * f, f + 1, i % 2 ? c.third : c.strong, len + r() * 30);
       }
       for (let i = 4; i < 7; i++) s += fold(i * f, f + 1, i % 2 ? c.third : c.strong, h * 0.1 + r() * 30);
+      return s;
+    },
+    recital(r, w, h, c) {
+      const n = 7;
+      const k = w / n;
+      const top = h * 0.68;
+      const lid = h * (0.12 + r() * 0.1);
+      let s = `<circle cx="${w * (0.68 + r() * 0.14)}" cy="${h * 0.26}" r="${w * 0.15}" fill="${c.warm}"/>`
+        + `<path d="M0 ${top}V${lid}C${w * 0.42} ${lid} ${w * 0.34} ${h * 0.44} ${w * 0.66} ${h * 0.46}S${w} ${h * 0.56} ${w} ${top}Z" fill="${c.strong}"/><rect y="${top - h * 0.02}" width="${w}" height="${h * 0.02}" fill="${c.warm}"/>`;
+      for (let i = 0; i < n; i++) s += `<rect x="${i * k + 3}" y="${top}" width="${k - 6}" height="${h}" fill="${i === 4 ? c.soft2 : "#fffdf7"}"/>`;
+      for (let i = 0; i < n - 1; i++) if (i !== 2) s += `<rect x="${(i + 0.7) * k}" y="${top}" width="${k * 0.6}" height="${h * 0.17}" fill="${c.strong}"/>`;
       return s;
     },
     modern(r, w, h, c) {

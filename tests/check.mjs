@@ -1,6 +1,6 @@
 // Run: node tests/check.mjs. Checks the data files, the shared helpers and the theme contrast.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 globalThis.window = globalThis;
@@ -83,6 +83,12 @@ for (const [path, content] of Object.entries(U.generatedFiles(events, site, en))
 }
 for (const e of events) for (const x of ["jpg", "en.jpg"]) assert.ok(existsSync(new URL(`../e/${e.id}.${x}`, import.meta.url)), `e/${e.id}.${x} is missing: publish from /admin/`);
 for (const ed of site.editions) assert.ok(themes[ed.theme], `${ed.label}: unknown theme`);
+
+// Every recording the decor asks for exists, and none is left over
+const decor = read("js/decor.js"), sounds = readdirSync(new URL("../assets/sounds/", import.meta.url)).filter((f) => f.endsWith(".mp3")).map((f) => f.slice(0, -4));
+const needs = decor.slice(decor.indexOf("const HARP"), decor.indexOf("/** The record under"));
+const asked = new Set([...[...needs.matchAll(/numbered\("([\w-]+)", \[([\d, ]+)\]\)/g)].flatMap((m) => m[2].split(", ").map((n) => `${m[1]}-${n}`)), ...[...needs.matchAll(/"((?:snow)-\d+|applause)"/g)].map((m) => m[1])]);
+assert.deepEqual([...asked].sort(), sounds.sort(), "assets/sounds does not match NEEDS in js/decor.js");
 
 // Text contrast, WCAG AA (4.5:1)
 const lum = (hex) => [1, 3, 5]

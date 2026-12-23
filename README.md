@@ -3,7 +3,7 @@
 Site static (HTML/CSS/JS pur, zero build) pentru **Asociația Artpulse**, construit pe direcția vizuală **Grădina de Vară** din Stitch, cu **motor tematic adaptiv în funcție de evenimentul major care urmează în calendar**.
 
 ## Funcționalități
-- **Atmosferă tematică automată:** la încărcare, site-ul verifică data curentă față de `data/events.json`, identifică următorul eveniment major (`"major": true`) și aplică automat direcția lui pastel (`gradina-vara`, `iarna-colinde`, `toamna-fest`, `opera-lirica`, `cyber-modern`).
+- **Atmosferă tematică automată:** la încărcare, site-ul verifică data curentă față de `data/events.json`, identifică următorul eveniment major (`"major": true`) și aplică automat direcția lui pastel (`gradina-vara`, `iarna-colinde`, `toamna-fest`, `opera-lirica`, `recital-cameral`, `cyber-modern`).
 - **Previzualizare tematică live:** din bara de sus sau din butonul „Încearcă atmosfera pe site” al oricărui eveniment, poți vedea instant cum se transformă site-ul pentru fiecare tip de spectacol.
 - **Calendar interactiv complet (viitoare + arhivă 2024–2027):** filtre pe status și ani, fișă detaliată (ce se întâmplă, cine cântă, unde are loc), export real `.ics` pentru evenimentele viitoare.
 - **Pagină pentru fiecare eveniment** (`eveniment.html?id=...`), cu link de distribuit, imagine proprie pentru Facebook și WhatsApp și date pentru Google.
@@ -14,7 +14,7 @@ Site static (HTML/CSS/JS pur, zero build) pentru **Asociația Artpulse**, constr
 - **Zonă donații & linkuri externe placeholder:** structurată pentru Formular 230 (3,5%), donații online, sponsorizări companii (`CIF 49512780` cu buton de copiere).
 
 ## Cum adaugi un eveniment nou
-Deschide `data/events.json` și adaugă un obiect nou (cu `date` în format `YYYY-MM-DD`, `major: true/false` și `theme` ales dintre `gradina-vara`, `iarna-colinde`, `toamna-fest`, `opera-lirica`, `cyber-modern`).
+Deschide `data/events.json` și adaugă un obiect nou (cu `date` în format `YYYY-MM-DD`, `major: true/false` și `theme` ales dintre `gradina-vara`, `iarna-colinde`, `toamna-fest`, `opera-lirica`, `recital-cameral`, `cyber-modern`).
 
 ## Cum înlocuiești pozele
 Vezi `assets/images/README.md`.
@@ -31,7 +31,7 @@ Pentru persoanele non-tehnice, panoul de administrare este disponibil la `/admin
 - **Publică pe site:** conectare cu un GitHub Fine-Grained Token (salvat doar în browserul administratorului) care salvează totul într-un singur commit: datele, pozele, calendarul și paginile de distribuit. După o editare de mână în `data/`, rulează `node tools/build.mjs`.
 
 ## Rulare și verificare locală
-- `python -m http.server 4173`, apoi `http://localhost:4173`.
+- `python tools/serve.py`, apoi `http://artpulse.localhost:4173`.
 - `node tests/check.mjs` verifică datele, funcțiile comune și contrastul temelor.
 
 ## Note domeniu & predare către ONG

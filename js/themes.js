@@ -112,6 +112,33 @@ window.ARTPULSE_THEMES = {
       "--on-tertiary-container": "#261A47"
     }
   },
+  "recital-cameral": {
+    id: "recital-cameral",
+    name: "Recital Cameral",
+    seasonNote: "Abanos, fildeș și roșu de pâslă · Pian, voce & poezie",
+    heroKicker: "Recitaluri Artpulse · Pian, Voce & Poezie",
+    heroHeadline: "Muzică de aproape, cât să auzi și respirația.",
+    motif: "recital",
+    vars: {
+      "--surface": "#FBFAF6",
+      "--surface-low": "#F3F0E8",
+      "--on-surface": "#1C1A1F",
+      "--on-surface-variant": "#4C4750",
+      "--outline-variant": "#CFC8BC",
+      "--block-mint": "#EFE6D3",
+      "--block-peach": "#F3DFD0",
+      "--block-lavender": "#E9E4DC",
+      "--block-cream": "#F7F0DC",
+      "--primary": "#2A2630",
+      "--on-primary": "#FFFFFF",
+      "--on-primary-container": "#1C1A1F",
+      "--secondary": "#8C2F39",
+      "--on-secondary": "#FFFFFF",
+      "--on-secondary-container": "#4F141B",
+      "--tertiary": "#7A5A2E",
+      "--on-tertiary-container": "#3E2B10"
+    }
+  },
   "cyber-modern": {
     id: "cyber-modern",
     name: "Pastel Electric",

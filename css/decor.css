@@ -1,0 +1,80 @@
+/* Theme decor for the empty spaces: corner, frieze, margins. Drawn and played by js/decor.js. Only transform and opacity move. */
+.decor { position: absolute; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.decor svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* Only the moving parts: fill-box would shift the ones placed with a transform attribute. */
+.decor [class^="d-"] { transform-box: fill-box; animation-play-state: paused; }
+.decor.is-live [class^="d-"] { animation-play-state: running; }
+
+/* Desktop and tablet: the free corner above the headline block. Phone: next to the date of the next event. */
+.decor-corner { clip-path: inset(0 0 0 -300px); }
+.hero > .decor-corner { left: var(--page-margin); top: 0; }
+.next-up { position: relative; }
+.next-up > .decor-corner { right: var(--page-margin); clip-path: inset(0); border-bottom: 2px solid var(--on-surface); }
+
+.decor-frieze { left: 0; right: 0; bottom: 100%; overflow: hidden; }
+.decor-frieze.is-hanging { bottom: auto; top: 0; overflow: visible; }
+.has-frieze { position: relative; }
+
+.decor-margin { position: fixed; top: 0; bottom: 0; width: calc((100vw - 1216px) / 2 - 20px); overflow: hidden; display: none; pointer-events: none; }
+.decor-margin.r { right: 0; }
+@media (min-width: 1360px) { .decor-margin { display: block; } }
+
+.d-open-l, .d-open-r { transform: scaleX(var(--k, .2)); animation: d-open 2.8s .5s cubic-bezier(.65,0,.2,1) backwards; }
+.d-open-l { transform-origin: 0 0; } .d-open-r { transform-origin: 100% 0; }
+@keyframes d-open { from { transform: none; } }
+.d-sway { transform-origin: 50% 100%; animation: d-sway var(--t, 5s) var(--d, 0s) ease-in-out infinite alternate; }
+@keyframes d-sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+.d-grow { transform-origin: 50% 100%; animation: d-grow 1.1s var(--d, 0s) cubic-bezier(.2,.9,.3,1.1) backwards; }
+@keyframes d-grow { from { transform: scale(.3, 0); } }
+.d-fade { animation: d-fade 1.2s var(--d, 0s) backwards; }
+@keyframes d-fade { from { opacity: 0; } }
+.d-ripple { transform-origin: 50% 0; animation: d-ripple 6s var(--d) ease-in-out infinite; }
+@keyframes d-ripple { 0%, 24%, 100% { transform: none; } 8% { transform: scaleY(1.09); } 16% { transform: scaleY(.95); } }
+.d-press { transform-origin: 50% 0; animation: d-press var(--t) var(--d) infinite; }
+@keyframes d-press { 0%, 9%, 100% { transform: none; } 2%, 5% { transform: scaleY(.95); } }
+.d-lit { opacity: 0; animation: d-lit var(--t) var(--d) infinite; }
+@keyframes d-lit { 0%, 13%, 100% { opacity: 0; } 2%, 5% { opacity: 1; } }
+.d-rise { opacity: 0; animation: d-rise var(--t) var(--d) ease-out infinite; }
+@keyframes d-rise { 0% { opacity: 0; transform: none; } 6% { opacity: 1; } 24% { opacity: .9; } 38%, 100% { opacity: 0; transform: translate(12px, -120px) rotate(14deg); } }
+.d-glow { animation: d-glow 4s var(--d) ease-in-out infinite alternate backwards; }
+@keyframes d-glow { from { opacity: 0; } to { opacity: 1; } }
+.d-ring { transform-origin: 50% 0; animation: d-ring 5.5s var(--d) ease-in-out infinite; }
+@keyframes d-ring { 0%, 70%, 100% { transform: none; } 7% { transform: rotate(8deg); } 17% { transform: rotate(-6.5deg); } 28% { transform: rotate(4.5deg); } 40% { transform: rotate(-2.6deg); } 54% { transform: rotate(1.2deg); } }
+.d-fall { opacity: 0; animation: d-fall var(--t) var(--d) linear infinite; }
+@keyframes d-fall { 0% { opacity: 0; transform: translate(0, 0); } 8%, 88% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy)); } }
+.d-turn { transform-origin: 50% 50%; animation: d-turn 3s ease-in-out infinite alternate; }
+@keyframes d-turn { from { transform: rotate(-40deg); } to { transform: rotate(45deg); } }
+.d-spin { transform-origin: 50% 50%; animation: d-spin 7s linear infinite; }
+@keyframes d-spin { to { transform: rotate(360deg); } }
+.d-wave { opacity: 0; transform-origin: 50% 50%; animation: d-wave 4.5s var(--d) ease-out infinite; }
+@keyframes d-wave { 0% { opacity: .9; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.3); } }
+.d-eq { transform: scaleY(.4); transform-origin: 50% 100%; animation: d-eq var(--t) var(--d) ease-in-out infinite alternate; }
+@keyframes d-eq { 0% { transform: scaleY(.12); } 40% { transform: scaleY(var(--a)); } 65% { transform: scaleY(.3); } 100% { transform: scaleY(var(--b)); } }
+
+
+/* Toys. "scale", "rotate" and "translate" are used for the visitor's touch, so they add to the running animation. */
+.decor [data-a] { cursor: pointer; }
+/* These sit around the moving part: a browser does not repaint "scale" on an element whose transform is animated. */
+[data-a="scallop"], [data-a="bar"] { transform-box: fill-box; transform-origin: 50% 0; }
+[data-a="bar"] { transform-origin: 50% 100%; }
+[data-a="vinyl"] { transform-origin: 200px 262px; }
+.decor [data-a="curtain"], .decor [data-a="scallop"], .decor [data-a="vinyl"], .decor [data-a="leaf"] { cursor: grab; }
+.decor.is-held, .decor.is-held [data-a] { cursor: grabbing; }
+.decor .no-touch, .decor .d-lit { pointer-events: none; }
+.decor-margin .d-fall { pointer-events: auto; }
+[data-a="curtain"].is-free { animation: none; transition: transform .7s cubic-bezier(.5,0,.2,1); }
+[data-a="scallop"] { transition: scale .7s cubic-bezier(.3,2.2,.5,1); }
+[data-a="bar"] { transition: scale .25s ease-out; }
+[data-a="bulb"].is-off .d-glow, [data-a="house"].is-off .d-glow { animation: none; opacity: 0; }
+[data-a="bulb"].is-off .bulb { fill: #8d8566; }
+[data-a="house"].is-on .d-glow { animation: none; }
+[data-a="arm"] { transition: rotate .5s ease-in-out; }
+.decor.is-stopped [data-a="arm"] { rotate: -14deg; }
+.decor.is-stopped .d-spin { animation-play-state: paused; }
+.decor.is-stopped .d-wave { animation: none; }
+.decor-burst { position: fixed; z-index: 60; width: 0; height: 0; overflow: visible; pointer-events: none; }
+
+/* Stopped by the visitor, or by the system setting: finished drawings that do not move. */
+.decor-still .decor * { animation: none !important; transition: none !important; }
+.decor-still .decor-margin { display: none; }
+.decor-credits { align-self: center; color: inherit; font-size: .75rem; text-underline-offset: 3px; }

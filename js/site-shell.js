@@ -348,6 +348,7 @@
         "iarna-colinde": "Iarnă",
         "toamna-fest": "Toamnă",
         "opera-lirica": "Operă",
+        "recital-cameral": "Recital",
         "cyber-modern": "Electric"
       };
       const switcher = document.getElementById("atmosphere-switcher");
@@ -393,6 +394,19 @@
   function setLink(id, url) {
     const el = document.getElementById(id);
     if (el && safeUrl(url)) el.href = safeUrl(url);
+  }
+
+  // Playful drawings for the empty spaces. Loaded last, so they never hold up the page.
+  function loadDecor() {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "css/decor.css";
+    css.onload = () => {
+      const js = document.createElement("script");
+      js.src = "js/decor.js";
+      document.body.appendChild(js);
+    };
+    document.head.appendChild(css);
   }
 
   async function boot(activePage) {
@@ -452,6 +466,7 @@
     if (cif) document.querySelectorAll("[data-cif]").forEach((el) => { el.textContent = cif; });
 
     bindPlaceholderLinks();
+    loadDecor();
     return state;
   }
 

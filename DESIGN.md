@@ -155,6 +155,14 @@ motion:
     timingFunction: cubic-bezier(0.2, 0, 0, 1)
 ```
 
+### Theme decor
+
+- Each theme has its own drawings: opera (stage, curtain, valance), recital (piano), garden (lights, plants), autumn (music stand, leaves), winter (bells, snowy houses), electric (record, equalizer).
+- They live only in empty space, never over a photo or text. Desktop and tablet: the corner above the headline block, plus the frieze above the coloured band or footer. Phone: next to the date of the next event, plus a lower frieze. Side margins only from 1360 px.
+- Everything answers to the pointer; sound comes only from the visitor's own click or tap.
+- Sounds stay in the background: quiet, equally loud, and heard at once with the click.
+- "Oprește animațiile și sunetele" sits in the footer with the theme switcher. With reduced motion the drawings are still.
+
 ## Voice & Content Strategy
 
 Joyful, poetic, and welcoming Romanian. Highlights open-air accessibility, youth energy, and the historic garden setting on Calea Victoriei 151.
@@ -163,7 +171,7 @@ Joyful, poetic, and welcoming Romanian. Highlights open-air accessibility, youth
 
 - **Pulse:** one continuous line with one beat, drawn by `js/art.js`. The beat has the shape of the theme's motif. It appears in the home hero, every poster and the footer; do not add it anywhere else.
 - **Logo:** the association's own, never redrawn or recoloured. The round emblem (`assets/favicon.svg`) goes in the header and the browser tab; the whole logo (`assets/images/logo-artpulse.webp`) has white letters, so it only goes on dark backgrounds, now in the footer.
-- **Posters:** an event without its own photo gets a generated poster (botanical, winter, autumn, opera or modern). A poster always wears its event's colours, whatever the site theme is.
+- **Posters:** an event without its own photo gets a generated poster (botanical, winter, autumn, opera, recital or modern). A poster always wears its event's colours, whatever the site theme is.
 - **Overlap:** a pastel block sits over the edge of a photo or poster (home hero, story, artists, about). One such pair per section.
 - **Dates are the display type:** the day in Instrument Serif at poster size, the month and year small next to it.
 - **One loud section per page:** the solid primary band is kept for 3,5% support.

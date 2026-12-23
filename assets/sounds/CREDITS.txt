@@ -1,0 +1,27 @@
+Sunetele site-ului Artpulse / Sound credits
+
+Toate înregistrările au fost tăiate, egalizate ca volum și comprimate.
+All recordings were trimmed, levelled and compressed.
+
+piano-*, harp-*, chime-*
+  Steinway B, concert harp and hand chimes of the Versilian Community Sample Library
+  and VSCO 2: Community Edition, Versilian Studios. CC0 1.0
+  https://github.com/sgossner/VCSL, https://github.com/sgossner/VSCO-2-CE
+
+applause
+  Mixed from single hand claps of Body Percussion. CC0 1.0
+  https://github.com/sfzinstruments/body_percussion
+
+oo-*
+  Choir samples derived from VocalSet (Wilkins, Seetharaman, Wahl, Pardo 2018), CC BY 4.0,
+  https://doi.org/10.5281/zenodo.1442513 - epic-choir by thepok, https://github.com/thepok/epic-choir
+
+rhodes-*
+  jRhodes3d (1977 Rhodes Mark I Stage 73) by Jeff Learman, CC BY 4.0
+  https://github.com/sfzinstruments/jlearman.jRhodes3d
+
+leaves-*, snow-*, cloth-*
+  "Oculus Audio Pack 01" by Oculus VR, LLC
+  (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0.
+
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
