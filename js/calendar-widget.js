@@ -22,6 +22,7 @@
 
     let view = "grid";
     let status = "all";
+    const { slide } = window.ArtpulseFlow;
     let year = "all";
     let query = "";
     let selected = events.filter(isUpcoming).pop() || events[0];
@@ -37,8 +38,11 @@
       return status === "upcoming" ? found.reverse() : found; // soonest first
     }
 
+    let shown = null;
     function renderSpotlight() {
       const ev = selected;
+      if (ev === shown) return; // typing in the search box must not replay its entrance
+      shown = ev;
       const upcoming = isUpcoming(ev);
       const cancelled = ev.status === "cancelled";
       const date = dateParts(ev);
@@ -145,11 +149,13 @@
 
     function showMonth(y, m) {
       const date = new Date(y, m, 1);
+      const way = Math.sign(date - new Date(viewYear, viewMonth, 1));
       viewYear = date.getFullYear();
       viewMonth = date.getMonth();
       const prefix = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}`;
       selected = events.filter((ev) => ev.date.startsWith(prefix)).pop() || selected;
       render();
+      if (way) slide($("month-grid-days"), way);
     }
 
     $("cal-year").insertAdjacentHTML("beforeend", [...new Set(events.map((e) => e.year))].map((y) => `<option>${y}</option>`).join(""));
@@ -158,9 +164,9 @@
       return `<option value="${y}-${m - 1}">${month(m - 1)} ${y}</option>`;
     }).join(""));
 
-    document.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => setStatus(b.dataset.filter)));
-    document.querySelectorAll("[data-cal-view]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.calView; render(); }));
-    $("cal-year").addEventListener("change", (e) => { year = e.target.value; setStatus(status); });
+    document.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => { setStatus(b.dataset.filter); slide($("event-list")); }));
+    document.querySelectorAll("[data-cal-view]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.calView; render(); slide($(view === "grid" ? "month-cal-box" : "event-list"), view === "grid" ? -1 : 1); }));
+    $("cal-year").addEventListener("change", (e) => { year = e.target.value; setStatus(status); slide($("event-list")); });
     $("cal-search").addEventListener("input", (e) => { query = e.target.value; setStatus(status); });
     $("month-jump").addEventListener("change", (e) => { if (e.target.value) showMonth(...e.target.value.split("-").map(Number)); });
     $("month-prev").addEventListener("click", () => showMonth(viewYear, viewMonth - 1));

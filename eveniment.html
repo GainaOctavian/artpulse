@@ -2,11 +2,15 @@
 <html lang="ro">
 <head>
   <meta charset="UTF-8" />
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Eveniment · Asociația Artpulse</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/flow.css" />
+  <link rel="expect" href="#page-end" blocking="render" />
+  <script src="js/flow.js"></script>
 </head>
 <body>
   <div id="site-header-mount"></div>
@@ -26,7 +30,7 @@
   <script src="js/art.js"></script>
   <script src="js/site-shell.js"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", async function () {
+    (async function () {
       const shell = window.ArtpulseShell;
       const { STATUS, esc, safeUrl, facebookUrl, mapUrl, dateParts, countdown, eventJsonLd, t, langSuffix } = window.ArtpulseUtils;
       const state = await shell.boot("calendar");
@@ -103,7 +107,8 @@
       const more = [...others.filter((e) => shell.getEventStatus(e) === "upcoming").reverse(), ...others.filter((e) => e.category === ev.category), ...others];
       document.getElementById("more-list").innerHTML = [...new Set(more)].slice(0, 4).map(shell.posterCard).join("");
       document.getElementById("more-events").hidden = false;
-    });
+    })();
   </script>
+  <span id="page-end" hidden></span>
 </body>
 </html>

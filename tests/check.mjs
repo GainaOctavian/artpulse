@@ -1,11 +1,13 @@
 // Run: node tests/check.mjs. Checks the data files, the shared helpers and the theme contrast.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 globalThis.window = globalThis;
 (0, eval)(read("js/utils.js"));
 (0, eval)(read("js/themes.js"));
+(0, eval)(read("js/art.js"));
 const U = globalThis.ArtpulseUtils;
 const themes = globalThis.ARTPULSE_THEMES;
 
@@ -39,6 +41,14 @@ assert.equal(U.countdown({ date: "2027-04-18" }, noon), "peste 117 zile");
 assert.equal(U.countdown({ date: "2027-01-11" }, noon), "peste 20 de zile");
 assert.equal(U.countdown({ date: "2026-12-21", endDate: "2026-12-23" }, noon), "în desfășurare");
 assert.equal(U.countdown({ date: "2026-12-21" }, noon), "");
+
+// Posters: every theme has an object and four glass colours, and a seed always gives the same picture
+for (const theme of Object.values(themes)) {
+  assert.ok(theme.glass?.length === 4 && theme.glass.flat().every((c) => /^#[0-9a-f]{6}$/i.test(c)), `${theme.id}: glass colours`);
+  const draw = () => globalThis.ArtpulseArt.poster("x", theme, 60, 60).replace(/cut-\d+/g, "");
+  assert.equal(draw(), draw());
+  assert.doesNotMatch(draw(), /undefined|NaN/, theme.id);
+}
 
 // Data
 const events = JSON.parse(read("data/events.json"));
@@ -105,4 +115,20 @@ for (const t of Object.values(themes)) {
   }
   for (const [fg, bg] of pairs) assert.ok(ratio(v[fg], v[bg]) >= 4.5, `${t.id}: ${fg} on ${bg} = ${ratio(v[fg], v[bg]).toFixed(2)}`);
 }
+// QR codes: read back by OpenCV when they were made (2026-12-25); here only that nothing changed since.
+(0, eval)(read("js/qr.js"));
+const hash = (text) => createHash("sha256").update(globalThis.ArtpulseQR.matrix(text).flat().map(Number).join("")).digest("hex").slice(0, 12);
+for (const [text, want] of [
+  ["https://gainaoctavian.github.io/artpulse/e/fest-2027.html", "3caded075d0d"],
+  ["Seară de operă, ăâîșț", "ea0831819d5a"],
+  ["x".repeat(150), "1336208e1616"],
+  ["x".repeat(213), "f673820bb5cc"]
+]) assert.equal(hash(text), want, `QR code changed for ${text.length} characters`);
+assert.throws(() => globalThis.ArtpulseQR.matrix("x".repeat(214)));
+for (const page of ["index", "calendar", "artisti", "despre", "sustine", "eveniment", "confidentialitate"]) {
+  const html = read(`${page}.html`);
+  for (const [file] of html.matchAll(/assets\/images\/[\w.-]+/g)) assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `${page}.html: no ${file}`);
+  assert.ok(html.includes("@view-transition") && html.includes('href="#page-end" blocking="render"') && html.includes('id="page-end"') && html.includes('js/flow.js') && html.includes('css/flow.css'), `${page}.html has no page transition`);
+}
+
 console.log(`OK: ${events.length} events, ${Object.keys(themes).length} themes`);

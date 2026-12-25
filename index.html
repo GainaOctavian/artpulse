@@ -2,6 +2,7 @@
 <html lang="ro">
 <head>
   <meta charset="UTF-8" />
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Asociația Artpulse — Muzică vie, operă și artă în inima Bucureștiului</title>
   <meta name="description" content="Asociația Artpulse — ONG cultural din București dedicat tinerilor artiști, Festivalului Artpulse de la Casa Filipescu-Cesianu, muzicii clasice, operei, jazzului și artelor vizuale." />
@@ -15,13 +16,16 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/flow.css" />
+  <link rel="expect" href="#page-end" blocking="render" />
+  <script src="js/flow.js"></script>
 </head>
 <body>
   <div id="site-header-mount"></div>
 
   <main id="top">
     <section class="container hero">
-      <img src="assets/images/hero-gradina.jpg" alt="Concert de vară într-o grădină, sub lumini" class="hero-photo" fetchpriority="high" />
+      <img src="assets/images/hero-gradina-1376.webp" srcset="assets/images/hero-gradina-760.webp 760w, assets/images/hero-gradina-1376.webp 1376w" sizes="(max-width: 760px) 92vw, 68vw" width="1376" height="768" alt="Concert de vară într-o grădină, sub lumini" class="hero-photo" fetchpriority="high" />
       <div class="hero-block">
         <h1 id="hero-headline" class="font-headline">Seri de operă, jazz și artă vie sub teii Bucureștiului.</h1>
         <a id="hero-cta" href="calendar.html" class="btn-primary btn-large">Explorează calendarul stagiunii</a>
@@ -53,7 +57,7 @@
         </a>
       </div>
       <div class="story-visual">
-        <img src="assets/images/artpulse-ensemble.jpg" alt="Soprană și ansamblu cameral cântând într-o grădină" loading="lazy" />
+        <img src="assets/images/artpulse-ensemble-1200.webp" srcset="assets/images/artpulse-ensemble-720.webp 720w, assets/images/artpulse-ensemble-1200.webp 1200w" sizes="(max-width: 760px) 92vw, 46vw" width="1200" height="896" alt="Soprană și ansamblu cameral cântând într-o grădină" loading="lazy" />
         <div class="story-festival">
           <h3 id="fest-title" class="font-headline headline-lg">Festivalul Artpulse</h3>
           <p id="fest-body"></p>
@@ -92,7 +96,7 @@
   <script src="js/art.js"></script>
   <script src="js/site-shell.js"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", async function () {
+    (async function () {
       const shell = window.ArtpulseShell;
       const { STATUS, esc, dateParts, countdown, safeUrl, t } = window.ArtpulseUtils;
       const state = await shell.boot("home");
@@ -135,16 +139,19 @@
         const box = document.getElementById("next-up");
         box.hidden = false;
         box.innerHTML = `
-          <p class="next-date font-headline"><b>${esc(date.big)}</b><span>${esc(date.small)}</span></p>
+          <div class="next-poster" style="${shell.themeStyle(next.theme)}">
+            <a href="${esc(shell.eventHref(next))}" tabindex="-1" aria-hidden="true">${shell.posterImage(next, 720, 744)}</a>
+            <p class="next-date font-headline"><b>${esc(date.big)}</b><span>${esc(date.small)}</span></p>
+          </div>
           <div class="next-text">
             <p class="next-when">${esc(STATUS[next.status] || (new Date(`${next.date}T00:00:00`) < new Date(new Date().toDateString()) ? "Se întâmplă acum" : t("Urmează {x}", { x: countdown(next) })))}</p>
-            <h2 class="font-headline headline-lg"><a href="${esc(shell.eventHref(next))}">${esc(next.title)}</a></h2>
+            <h2 class="font-headline headline-xl"><a href="${esc(shell.eventHref(next))}">${esc(next.title)}</a></h2>
             <p>${esc(next.where)}</p>
-          </div>
-          <div class="action-row">
-            ${tickets ? `<a class="btn-primary" href="${esc(tickets)}" target="_blank" rel="noopener">Bilete</a>` : ""}
-            <a class="${tickets ? "btn-secondary" : "btn-primary"}" href="${esc(shell.eventHref(next))}">Vezi detalii</a>
-            <button type="button" class="btn-secondary" id="next-ics">Adaugă în calendar</button>
+            <div class="action-row">
+              ${tickets ? `<a class="btn-primary" href="${esc(tickets)}" target="_blank" rel="noopener">Bilete</a>` : ""}
+              <a class="${tickets ? "btn-secondary" : "btn-primary"}" href="${esc(shell.eventHref(next))}">Vezi detalii</a>
+              <button type="button" class="btn-secondary" id="next-ics">Adaugă în calendar</button>
+            </div>
           </div>`;
         document.getElementById("next-ics").addEventListener("click", () => shell.downloadICS(next));
       }
@@ -156,7 +163,8 @@
       }
       syncHero(window.ARTPULSE_THEMES[state.activeThemeId]);
       window.addEventListener("artpulse:themechange", (e) => syncHero(e.detail.theme));
-    });
+    })();
   </script>
+  <span id="page-end" hidden></span>
 </body>
 </html>

@@ -11,6 +11,7 @@ window.ARTPULSE_THEMES = {
     heroKicker: "Grădina Casei Filipescu-Cesianu · Calea Victoriei 151",
     heroHeadline: "Seri de operă, jazz și artă vie sub teii Bucureștiului.",
     motif: "botanical",
+    glass: [["#f8c566", "#fbd27c"], ["#ef9a63", "#e98a7c"], ["#5f9a68", "#7db486"], ["#376847", "#4b8059"]],
     vars: {
       "--surface": "#F9FAF5",
       "--surface-low": "#F3F4EF",
@@ -38,6 +39,7 @@ window.ARTPULSE_THEMES = {
     heroKicker: "Stagiune de Iarnă · Colindătorii Artpulse",
     heroHeadline: "Armonii corale și seri calde de iarnă în inima orașului.",
     motif: "winter",
+    glass: [["#f2c766", "#e9b85a"], ["#d99a3f", "#c98a34"], ["#b8485f", "#a33b52"], ["#7d2c43", "#8f3a52"]],
     vars: {
       "--surface": "#F7F9FC",
       "--surface-low": "#EEF2F7",
@@ -65,6 +67,7 @@ window.ARTPULSE_THEMES = {
     heroKicker: "Artpulse Autumn Fest · Descoperim Tineri Artiști",
     heroHeadline: "Scena deschisă pentru vocile și instrumentiștii de mâine.",
     motif: "autumn",
+    glass: [["#f2b854", "#eda93f"], ["#dd8a36", "#cf7628"], ["#bb5230", "#a84526"], ["#8f4422", "#a2532c"]],
     vars: {
       "--surface": "#FCF9F4",
       "--surface-low": "#F4EFE6",
@@ -92,6 +95,7 @@ window.ARTPULSE_THEMES = {
     heroKicker: "Stagiune Lirică · Operă, Operetă & Orchestră",
     heroHeadline: "Emoția operei, eliberată din sălile rigide și adusă aproape.",
     motif: "opera",
+    glass: [["#f3cd86", "#eebf6c"], ["#d98a62", "#cf7358"], ["#b23a4c", "#9e2b42"], ["#7a2446", "#652043"]],
     vars: {
       "--surface": "#FCF8F6",
       "--surface-low": "#F4ECEA",
@@ -119,6 +123,7 @@ window.ARTPULSE_THEMES = {
     heroKicker: "Recitaluri Artpulse · Pian, Voce & Poezie",
     heroHeadline: "Muzică de aproape, cât să auzi și respirația.",
     motif: "recital",
+    glass: [["#ecd09a", "#e4c07a"], ["#cfa25c", "#bd8f4a"], ["#a8434a", "#b9595c"], ["#6b2b3a", "#7d3341"]],
     vars: {
       "--surface": "#FBFAF6",
       "--surface-low": "#F3F0E8",
@@ -146,6 +151,7 @@ window.ARTPULSE_THEMES = {
     heroKicker: "Artpulse Contemporary · Vocal, Jazz & Videomapping",
     heroHeadline: "Muzică vie, armonii contemporane și artă fără granițe.",
     motif: "modern",
+    glass: [["#f28b77", "#ff9d8b"], ["#2f45b8", "#5a70e0"], ["#3fa396", "#57b8ab"], ["#4159cf", "#24379c"]],
     vars: {
       "--surface": "#F7F8FC",
       "--surface-low": "#EDEFF7",

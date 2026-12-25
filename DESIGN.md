@@ -124,7 +124,7 @@ spacing:
 
 ## Elevation & Depth
 
-Color-blocked depth using distinct botanical pastel surfaces (`botanical-mint`, `sunlit-peach`, `wisteria-lavender`) with soft organic framing—no heavy drop shadows.
+Color-blocked depth using distinct botanical pastel surfaces (`botanical-mint`, `sunlit-peach`, `wisteria-lavender`) with soft organic framing—no heavy drop shadows. One exception: the framed poster of the next event, which hangs on the page.
 
 ## Shapes
 
@@ -153,14 +153,22 @@ motion:
     duration: 280ms
     delay: 0ms
     timingFunction: cubic-bezier(0.2, 0, 0, 1)
+  river: # entering the site, another page, other colours
+    duration: 1000ms
+    timingFunction: cubic-bezier(0.6, 0.05, 0.4, 0.95)
+  arrive: # a section on scroll, the first screen, the event chosen in the calendar
+    from: 44px lower, transparent
+    timingFunction: cubic-bezier(0.2, 0, 0, 1)
 ```
+
+The site moves like a river. Bands of water in the theme's glass colours (`glass`, then `--primary`), held by pale lines like the panes of the posters and sliding along their own shores, cross the whole screen and leave the next view behind them: to the left when going forward in the menu, to the right when going back. The menu stays still above the water and the poster you click floats on it to its place on the event page. Inside a page things rise into place, one after the other. The logo and the beating pulse open the site once per visit, while it loads, and the logo then flies to its place in the menu. The mark of the current page glides along the menu. Behind every page a pale river in the block colours (`.stream`) winds down as you scroll; text may stand on it, so it keeps to the block colours. Months and lists in the calendar come in from the side they belong to. No other kind of entrance. Where the device or the connection cannot carry this, pages fade into each other and nothing else moves.
 
 ### Theme decor
 
 - The corner is a stained glass window, taken from the round emblem: rings of colour cut into panes, with the paper showing between them. The rings come out from one light (the sun, a spotlight, the moon, the record), and one subject stands in front of it, cut by nothing important.
 - Each theme has its own window and frieze: opera (singer on stage, velvet curtain, valance), recital (piano), garden (sunset, lights, plants), autumn (music stand, maple leaves), winter (moon, bells, snowy houses), electric (record, equalizer).
 - Every pane plays a note of the theme. The margin pieces are few, at most three on a side.
-- They live only in empty space, never over a photo or text. Desktop and tablet: the corner above the headline block, plus the frieze above the coloured band or footer. Phone: next to the date of the next event, plus a lower frieze. Side margins only from 1360 px.
+- They live only in empty space, never over a photo or text. Desktop and tablet: the corner above the headline block, plus the frieze above the coloured band or footer. Phone: in the date band of the next event's poster, plus a lower frieze. Side margins only from 1360 px.
 - Everything answers to the pointer; sound comes only from the visitor's own click or tap.
 - Sounds stay in the background: quiet, equally loud, and heard at once with the click.
 - "Oprește animațiile și sunetele" sits in the footer with the theme switcher. With reduced motion the drawings are still.
@@ -171,9 +179,10 @@ Joyful, poetic, and welcoming Romanian. Highlights open-air accessibility, youth
 
 ## Poster language
 
-- **Pulse:** one continuous line with one beat, drawn by `js/art.js`. The beat has the shape of the theme's motif. It appears in the home hero, every poster and the footer; do not add it anywhere else.
+- **Pulse:** one continuous line with one beat, drawn by `js/art.js`. The beat has the shape of the theme's motif. It appears in the home hero and the footer; do not add it anywhere else.
 - **Logo:** the association's own, never redrawn or recoloured. The round emblem (`assets/favicon.svg`) goes in the header and the browser tab; the whole logo (`assets/images/logo-artpulse.webp`) has white letters, so it only goes on dark backgrounds, now in the footer.
-- **Posters:** an event without its own photo gets a generated poster (botanical, winter, autumn, opera, recital or modern). A poster always wears its event's colours, whatever the site theme is.
+- **Posters:** an event without its own photo gets a generated poster: one big object cut from stained glass on plain paper (botanical: harp or songbird; winter: bell; autumn: violin; opera: mask or fan; recital: grand piano; modern: headphones or microphone). The object is always whole, never cropped, with nothing else around it. A poster always wears its event's colours, whatever the site theme is.
+- **Next event:** the poster hangs in a white mat with the date in a dark band, only on the home page and only for the next event.
 - **Overlap:** a pastel block sits over the edge of a photo or poster (home hero, story, artists, about). One such pair per section.
 - **Dates are the display type:** the day in Rozha One at poster size, the month and year small next to it.
 - **One loud section per page:** the solid primary band is kept for 3,5% support.

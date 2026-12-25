@@ -1,0 +1,212 @@
+/* The river (js/flow.js) and everything else that arrives on a page. DESIGN.md, "Motion".
+   Browsers that do not know these rules show the page at once; with reduced motion nothing here runs. */
+:root {
+  /* The theme's glass, set by applyTheme() */
+  --water-1: #f8c566;
+  --water-2: #ef9a63;
+  --river-time: 1000ms;
+}
+
+.river i { position: fixed; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
+.river i:nth-child(1) { view-transition-name: water-1; }
+.river i:nth-child(2) { view-transition-name: water-2; }
+.river i:nth-child(3) { view-transition-name: water-3; }
+.river i:nth-child(4) { view-transition-name: water-4; }
+.river i:nth-child(5) { view-transition-name: water-5; }
+
+/* Entering the site */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 30px;
+  background-color: var(--surface);
+}
+.intro img { view-transition-name: brand; animation: intro-open 900ms cubic-bezier(0.2, 0, 0, 1) both; }
+.intro svg { width: min(400px, 74vw); fill: none; stroke: var(--primary); stroke-width: 5; stroke-linejoin: round; }
+.intro path { stroke-dasharray: 1 1; animation: intro-beat 1500ms cubic-bezier(0.5, 0, 0.3, 1) infinite; }
+@keyframes intro-open { from { clip-path: circle(0); rotate: -50deg; scale: 0.7; } to { clip-path: circle(72%); } }
+@keyframes intro-beat { from { stroke-dashoffset: 1; } 62%, 72% { stroke-dashoffset: 0; } to { stroke-dashoffset: -1; } }
+
+@property --shore { syntax: "<length-percentage>"; inherits: false; initial-value: 100%; }
+
+/* The river that runs down behind every page, further with each scroll */
+main { position: relative; isolation: isolate; }
+.stream { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.stream path { fill: none; vector-effect: non-scaling-stroke; transition: stroke var(--ease-theme); }
+.stream path:nth-child(1) { stroke: var(--block-mint); stroke-width: clamp(42px, 8vw, 116px); }
+.stream path:nth-child(2) { stroke: var(--surface); stroke-width: clamp(28px, 5.4vw, 78px); }
+.stream path:nth-child(3) { stroke: var(--block-cream); stroke-width: clamp(23px, 4.7vw, 68px); }
+.stream path:nth-child(4) { stroke: var(--surface); stroke-width: clamp(12px, 2.4vw, 35px); }
+.stream path:nth-child(5) { stroke: var(--block-peach); stroke-width: clamp(8px, 1.7vw, 25px); }
+
+/* Waiting for the next page on a slow connection */
+.is-leaving::after {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 90;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, var(--water-1), var(--water-2), var(--primary), transparent) 0 0 / 50% 100% no-repeat;
+  opacity: 0;
+  animation: fade-in 200ms 250ms forwards, wait-run 1200ms 250ms linear infinite;
+}
+@keyframes wait-run { from { background-position: -100% 0; } to { background-position: 200% 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.is-entering) .site-header { view-transition-name: site-header; }
+  .is-landing .brand-mark { view-transition-name: brand; }
+  html:not(.is-entering) .nav-link.is-current { view-transition-name: nav-now; }
+  .event-poster .poster-art { view-transition-name: poster; }
+  ::view-transition { background-color: var(--surface); }
+
+  /* The old page drifts with the current, the new one comes to rest after it. They change places while the water covers everything. */
+  [data-flow="next"] { --way: -1; }
+  [data-flow="back"] { --way: 1; }
+  [data-flow]::view-transition-group(root) { animation: none; }
+  [data-flow]::view-transition-old(root) { animation: page-out var(--river-time) linear both; mix-blend-mode: normal; }
+  [data-flow]::view-transition-new(root) { animation: page-in var(--river-time) linear both; mix-blend-mode: normal; }
+
+  [data-flow]::view-transition-group(water-1),
+  [data-flow]::view-transition-group(water-2),
+  [data-flow]::view-transition-group(water-3),
+  [data-flow]::view-transition-group(water-4),
+  [data-flow]::view-transition-group(water-5) {
+    --wide: 150vw;
+    top: -50%;
+    left: calc(50vw - var(--wide) / 2);
+    width: var(--wide);
+    height: 200%;
+    z-index: 1;
+    transform: none;
+    background-color: var(--surface);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 200' preserveAspectRatio='none'%3E%3Cpath d='M7.1 0C7.3 0.8 8.2 3.3 8.5 5.0C8.8 6.7 8.9 8.3 8.9 10.0C8.9 11.7 8.6 13.3 8.4 15.0C8.2 16.7 7.8 18.3 7.5 20.0C7.2 21.7 6.9 23.3 6.6 25.0C6.4 26.7 6.3 28.3 6.1 30.0C6.0 31.7 6.0 33.3 5.9 35.0C5.8 36.7 5.7 38.3 5.5 40.0C5.3 41.7 5.1 43.3 4.9 45.0C4.6 46.7 4.3 48.3 4.0 50.0C3.7 51.7 3.4 53.3 3.3 55.0C3.2 56.7 3.2 58.3 3.3 60.0C3.5 61.7 3.8 63.3 4.3 65.0C4.8 66.7 5.5 68.3 6.1 70.0C6.8 71.7 7.6 73.3 8.2 75.0C8.8 76.7 9.4 78.3 9.7 80.0C10.0 81.7 10.1 83.3 9.9 85.0C9.8 86.7 9.4 88.3 8.9 90.0C8.4 91.7 7.6 93.3 6.9 95.0C6.3 96.7 5.5 98.3 4.9 100.0C4.3 101.7 3.8 103.3 3.5 105.0C3.2 106.7 3.1 108.3 3.1 110.0C3.1 111.7 3.4 113.3 3.6 115.0C3.8 116.7 4.2 118.3 4.5 120.0C4.8 121.7 5.1 123.3 5.4 125.0C5.6 126.7 5.7 128.3 5.9 130.0C6.0 131.7 6.0 133.3 6.1 135.0C6.2 136.7 6.3 138.3 6.5 140.0C6.7 141.7 6.9 143.3 7.1 145.0C7.4 146.7 7.7 148.3 8.0 150.0C8.3 151.7 8.6 153.3 8.7 155.0C8.8 156.7 8.8 158.3 8.7 160.0C8.5 161.7 8.2 163.3 7.7 165.0C7.2 166.7 6.5 168.3 5.9 170.0C5.2 171.7 4.4 173.3 3.8 175.0C3.2 176.7 2.6 178.3 2.3 180.0C2.0 181.7 1.9 183.3 2.1 185.0C2.2 186.7 2.6 188.3 3.1 190.0C3.6 191.7 4.4 193.3 5.1 195.0C5.7 196.7 6.8 199.2 7.1 200.0L145.1 200C144.8 199.2 143.7 196.7 143.1 195.0C142.4 193.3 141.6 191.7 141.1 190.0C140.6 188.3 140.2 186.7 140.1 185.0C139.9 183.3 140.0 181.7 140.3 180.0C140.6 178.3 141.2 176.7 141.8 175.0C142.4 173.3 143.2 171.7 143.9 170.0C144.5 168.3 145.2 166.7 145.7 165.0C146.2 163.3 146.5 161.7 146.7 160.0C146.8 158.3 146.8 156.7 146.7 155.0C146.6 153.3 146.3 151.7 146.0 150.0C145.7 148.3 145.4 146.7 145.1 145.0C144.9 143.3 144.7 141.7 144.5 140.0C144.3 138.3 144.2 136.7 144.1 135.0C144.0 133.3 144.0 131.7 143.9 130.0C143.7 128.3 143.6 126.7 143.4 125.0C143.1 123.3 142.8 121.7 142.5 120.0C142.2 118.3 141.8 116.7 141.6 115.0C141.4 113.3 141.1 111.7 141.1 110.0C141.1 108.3 141.2 106.7 141.5 105.0C141.8 103.3 142.3 101.7 142.9 100.0C143.5 98.3 144.3 96.7 144.9 95.0C145.6 93.3 146.4 91.7 146.9 90.0C147.4 88.3 147.8 86.7 147.9 85.0C148.1 83.3 148.0 81.7 147.7 80.0C147.4 78.3 146.8 76.7 146.2 75.0C145.6 73.3 144.8 71.7 144.1 70.0C143.5 68.3 142.8 66.7 142.3 65.0C141.8 63.3 141.5 61.7 141.3 60.0C141.2 58.3 141.2 56.7 141.3 55.0C141.4 53.3 141.7 51.7 142.0 50.0C142.3 48.3 142.6 46.7 142.9 45.0C143.1 43.3 143.3 41.7 143.5 40.0C143.7 38.3 143.8 36.7 143.9 35.0C144.0 33.3 144.0 31.7 144.1 30.0C144.3 28.3 144.4 26.7 144.6 25.0C144.9 23.3 145.2 21.7 145.5 20.0C145.8 18.3 146.2 16.7 146.4 15.0C146.6 13.3 146.9 11.7 146.9 10.0C146.9 8.3 146.8 6.7 146.5 5.0C146.2 3.3 145.3 0.8 145.1 0.0Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+    animation: water var(--river-time) cubic-bezier(0.6, 0.05, 0.4, 0.95) both;
+  }
+  /* Glass and the pale line that holds it, as in the posters. Each pair also slides along its own edge, so the shore moves like water. */
+  [data-flow]::view-transition-group(water-1) { --wide: 204vw; --along: 34%; background-color: var(--water-1); }
+  [data-flow]::view-transition-group(water-2) { --wide: 177vw; --along: -30%; }
+  [data-flow]::view-transition-group(water-3) { --wide: calc(177vw - 16px); --along: -30%; background-color: var(--water-2); }
+  [data-flow]::view-transition-group(water-4) { --wide: 152vw; --along: 22%; }
+  [data-flow]::view-transition-group(water-5) { --wide: calc(152vw - 16px); --along: 22%; background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='260'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.2' stroke-width='5'%3E%3Cpath d='M0 30 C100 -4 200 64 300 30 S500 64 600 30'/%3E%3Cpath d='M0 95 C100 73 200 117 300 95 S500 117 600 95'/%3E%3Cpath d='M0 150 C100 110 200 190 300 150 S500 190 600 150'/%3E%3Cpath d='M0 230 C100 204 200 256 300 230 S500 256 600 230'/%3E%3C/g%3E%3C/svg%3E"); }
+
+  /* The menu stays where it is; where only one page shows it, it comes and goes under the water. */
+  [data-flow]::view-transition-group(site-header) { z-index: 2; animation-duration: 560ms; animation-timing-function: cubic-bezier(0.3, 0, 0, 1); }
+  [data-flow]::view-transition-new(site-header):only-child { animation: fade-in 260ms calc(var(--river-time) * 0.62) both; }
+  [data-flow]::view-transition-old(site-header):only-child { animation: fade-out 200ms both; }
+
+  /* The logo of the intro flies to its place in the menu; the mark of the current page glides to the next one. */
+  [data-flow]::view-transition-group(brand) { z-index: 4; animation-duration: var(--river-time); animation-timing-function: cubic-bezier(0.6, 0, 0.1, 1); }
+  [data-flow]::view-transition-group(nav-now) { z-index: 3; border-radius: var(--radius-full); overflow: clip; animation-duration: 560ms; animation-timing-function: cubic-bezier(0.3, 0, 0, 1); }
+  ::view-transition-old(nav-now),
+  ::view-transition-new(nav-now) { width: 100%; height: 100%; object-fit: none; }
+  [data-flow]::view-transition-new(nav-now):only-child { animation: fade-in 260ms calc(var(--river-time) * 0.62) both; }
+
+  /* The chosen poster floats on the water to its place on the new page. */
+  [data-flow]::view-transition-group(poster) {
+    z-index: 3;
+    border-radius: var(--radius-lg);
+    overflow: clip;
+    animation-duration: var(--river-time);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.1, 1);
+  }
+  ::view-transition-old(poster),
+  ::view-transition-new(poster) { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; }
+  ::view-transition-old(poster) { animation: none; }
+  ::view-transition-new(poster) { animation: fade-in 160ms both; } /* the two cuts differ a little: only one is seen on the way */
+  [data-flow]::view-transition-old(poster):only-child { animation: fade-out 300ms both; }
+  [data-flow]::view-transition-new(poster):only-child { animation: arrive 500ms calc(var(--river-time) * 0.6) cubic-bezier(0.2, 0, 0, 1) both; }
+
+  /* The first screen settles while the water leaves it. */
+  .hero-photo { animation: settle 1500ms cubic-bezier(0.2, 0, 0, 1) backwards; }
+  .hero-block,
+  .page-head > *,
+  .about-head > *,
+  .event-body > * { animation: arrive 700ms 260ms cubic-bezier(0.2, 0, 0, 1) backwards; }
+  .page-head > :nth-child(2), .about-head > :nth-child(2), .event-body > :nth-child(2) { animation-delay: 310ms; }
+  .page-head > :nth-child(n + 3), .about-head > :nth-child(n + 3), .event-body > :nth-child(3) { animation-delay: 360ms; }
+  .event-body > :nth-child(4) { animation-delay: 410ms; }
+  .event-body > :nth-child(5) { animation-delay: 460ms; }
+  .event-body > :nth-child(n + 6) { animation-delay: 510ms; }
+  .hero-pulse path { animation-delay: 500ms; }
+  .is-entering main * { animation-play-state: paused; }
+
+  /* The event chosen in the calendar: picture first, then its text line by line. */
+  .spotlight-art { animation: unroll 620ms cubic-bezier(0.2, 0, 0, 1) backwards; }
+  .spotlight-body > * { animation: arrive 460ms 140ms cubic-bezier(0.2, 0, 0, 1) backwards; }
+  .spotlight-body > :nth-child(2) { animation-delay: 190ms; }
+  .spotlight-body > :nth-child(3) { animation-delay: 240ms; }
+  .spotlight-body > :nth-child(n + 4) { animation-delay: 290ms; }
+
+  .main-nav.is-open { animation: unfold 340ms cubic-bezier(0.2, 0, 0, 1); }
+  .main-nav.is-open > * { animation: arrive 380ms cubic-bezier(0.2, 0, 0, 1) backwards; }
+  .main-nav.is-open > :nth-child(2) { animation-delay: 40ms; }
+  .main-nav.is-open > :nth-child(3) { animation-delay: 80ms; }
+  .main-nav.is-open > :nth-child(4) { animation-delay: 120ms; }
+  .main-nav.is-open > :nth-child(5) { animation-delay: 160ms; }
+
+  /* On scroll things rise into place, one after the other in a row. */
+  @supports (animation-timeline: view()) {
+    .section-head,
+    .poster-card,
+    .artist,
+    .story > *,
+    .two-col > *,
+    .feed-band,
+    .support-inner > *,
+    .support-steps > *,
+    .support-more > * {
+      --late: 0px;
+      animation: arrive cubic-bezier(0.2, 0, 0, 1) both;
+      animation-timeline: view();
+      animation-range: entry var(--late) entry calc(260px + var(--late));
+    }
+    .poster-card:nth-child(4n + 2), .story > :nth-child(2), .two-col > :nth-child(2), .support-inner > :nth-child(2) { --late: 50px; }
+    .poster-card:nth-child(4n + 3) { --late: 100px; }
+    .poster-card:nth-child(4n) { --late: 150px; }
+
+    .stream {
+      mask: linear-gradient(#000 var(--shore), transparent calc(var(--shore) + 45vh));
+      animation: stream-down linear both;
+      animation-timeline: view();
+      animation-range: exit-crossing 0% entry-crossing 100%; /* its end stays in the lower half of the screen */
+    }
+
+    .site-footer .pulse-line path {
+      stroke-dasharray: 1;
+      animation: pulse-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+
+/* The light mode (js/flow.js): everything is in its place at once and only the pages fade into each other. */
+.is-light main *, .is-light .site-footer *, .is-light .main-nav, .is-light .main-nav * { animation: none !important; }
+.is-light .stream { mask: none; }
+.is-light::view-transition-group(*) { animation-duration: 220ms; }
+
+@keyframes water {
+  from { translate: calc(var(--way) * -154vw) calc(var(--along) * -0.5); }
+  to { translate: calc(var(--way) * 154vw) calc(var(--along) * 0.5); }
+}
+@keyframes page-out {
+  from { animation-timing-function: cubic-bezier(0.6, 0, 1, 0.7); }
+  50% { translate: calc(var(--way) * 14vw) 0; opacity: 1; }
+  50.1%, to { translate: calc(var(--way) * 14vw) 0; opacity: 0; }
+}
+@keyframes page-in {
+  from, 49.9% { translate: calc(var(--way) * -14vw) 0; opacity: 0; }
+  50% { translate: calc(var(--way) * -14vw) 0; opacity: 1; animation-timing-function: cubic-bezier(0, 0.4, 0.2, 1); }
+  to { opacity: 1; }
+}
+@keyframes stream-down { from { --shore: 45vh; } to { --shore: 100%; } }
+@keyframes unfold { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes arrive { from { opacity: 0; translate: 0 44px; } }
+@keyframes settle { from { scale: 1.08; } }
+@keyframes unroll { from { clip-path: inset(0 100% 0 0 round var(--radius-lg)); } to { clip-path: inset(0 round var(--radius-lg)); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { to { opacity: 0; } }

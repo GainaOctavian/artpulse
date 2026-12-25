@@ -33,7 +33,7 @@
     let dict = null;
     try {
       if (state.isDraft) dict = JSON.parse(localStorage.getItem(DRAFT_EN_KEY) || "null");
-      if (!dict) dict = await (await fetch("data/en.json", { cache: "no-store" })).json();
+      if (!dict) dict = await load("data/en.json");
       setLang("en", dict);
       document.documentElement.lang = "en";
       translate(document.documentElement);
@@ -164,6 +164,9 @@
       root.style.setProperty(key, theme.vars[key]);
     });
 
+    root.style.setProperty("--water-1", theme.glass[0][0]); // the river, css/flow.css
+    root.style.setProperty("--water-2", theme.glass[1][0]);
+
     document.querySelectorAll("[data-pulse]").forEach((el) => {
       const [w, y, amp, at, beat] = el.dataset.pulse.split(",").map(Number);
       el.setAttribute("d", pulsePath(theme.motif, w, y, amp, at, beat));
@@ -243,6 +246,9 @@
       const main = document.querySelector("main");
       main.id = main.id || "continut";
       main.tabIndex = -1;
+      // The river behind the page (css/flow.css): one winding course, drawn five times from wide to narrow.
+      const course = `<path d="M-6 3C30 1 108 6 97 20S-4 32 4 47 106 60 97 74 40 92 -8 97"/>`;
+      main.insertAdjacentHTML("beforeend", `<svg class="stream" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${course.repeat(5)}</svg>`);
       headerMount.innerHTML = `
         <a class="skip-link" href="#${main.id}">Sari la conținut</a>
         ${announcement()}
@@ -257,7 +263,7 @@
         <header class="site-header">
           <div class="container header-inner">
             <a href="${withDraftParam("index.html")}" class="brand-link">
-              <img class="brand-mark" src="assets/favicon.svg" width="48" height="48" alt="" />
+              <img class="brand-mark" src="assets/images/mark.webp" width="48" height="48" alt="" />
               <span class="brand-name font-headline">${esc(org.name)}</span>
             </a>
 
@@ -296,10 +302,10 @@
     if (footerMount) {
       footerMount.innerHTML = `
         <footer class="site-footer">
-          <svg class="pulse-line" viewBox="0 0 1440 90" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path data-pulse="1440,50,34,1120,220"/></svg>
+          <svg class="pulse-line" viewBox="0 0 1440 90" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path data-pulse="1440,50,34,1120,220" pathLength="1"/></svg>
           <div class="container footer-grid">
             <div class="footer-col-brand">
-              <img class="footer-logo" src="assets/images/logo-artpulse.webp" width="669" height="508" alt="Logo Artpulse" loading="lazy" />
+              <img class="footer-logo" src="assets/images/logo-artpulse-420.webp" width="669" height="508" alt="Logo Artpulse" loading="lazy" />
               <h2 class="font-headline headline-lg">${esc(org.name)}</h2>
               <p>
                 ONG cultural din București dedicat tinerilor artiști, muzicii clasice, operei, jazzului și artelor vii în spații deschise comunității.
@@ -367,10 +373,10 @@
           const id = btn.getAttribute("data-mood-btn");
           if (id === "auto") {
             const autoId = state.nextMajorEvent ? state.nextMajorEvent.theme : "gradina-vara";
-            applyTheme(autoId, { manual: false });
+            window.ArtpulseFlow.river(() => applyTheme(autoId, { manual: false }));
             showToast("Atmosferă sincronizată automat cu calendarul.");
           } else {
-            applyTheme(id, { manual: true });
+            window.ArtpulseFlow.river(() => applyTheme(id, { manual: true }));
             showToast(t("Atmosferă schimbată: {x}", { x: t(THEMES[id].name) }));
           }
         });
@@ -409,6 +415,37 @@
     document.head.appendChild(css);
   }
 
+  // From one page to the next the data comes from this tab's memory, so the new page is complete at its first paint
+  // and the transition has something to show. The fresh copy still loads, for the page after. A reload skips the memory.
+  const visit = performance.getEntriesByType("navigation")[0];
+  const fromSite = document.referrer.startsWith(`${window.location.origin}/`) && !(visit && visit.type === "reload");
+
+  async function load(path) {
+    const key = `artpulse_${path}`;
+    const fresh = fetch(path, { cache: "no-store" }).then(async (res) => {
+      if (!res.ok) throw new Error(`${path}: ${res.status}`);
+      const text = await res.text();
+      const data = JSON.parse(text);
+      try { sessionStorage.setItem(key, text); } catch (_e) { /* full or blocked: only the shortcut is lost */ }
+      return data;
+    });
+    let saved = null;
+    try { saved = fromSite && JSON.parse(sessionStorage.getItem(key)); } catch (_e) { /* same */ }
+    if (!saved) return fresh;
+    fresh.catch(() => {});
+    return saved;
+  }
+
+  // The poster you click grows into the poster of the event page (css/styles.css, "poster").
+  function bindPosterMorph() {
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest('a[href*="eveniment.html"]');
+      const art = link && link.closest(".poster-card, .next-up, .event-spotlight")?.querySelector(".poster-art");
+      if (!art) return;
+      document.querySelectorAll(".poster-art").forEach((el) => { el.style.viewTransitionName = el === art ? "poster" : "none"; });
+    });
+  }
+
   async function boot(activePage) {
     state.isDraft = isDraftMode();
     const english = isEnglish ? loadEnglish() : null;
@@ -427,8 +464,7 @@
 
     if (!state.site) {
       try {
-        const res = await fetch("data/site.json", { cache: "no-store" });
-        if (res.ok) state.site = await res.json();
+        state.site = await load("data/site.json");
       } catch (_e) {
         state.site = { org: { name: "Asociația Artpulse", cif: "49512780" }, links: {}, donations: {}, story: {}, artists: [], partners: [] };
       }
@@ -436,8 +472,7 @@
 
     if (!state.events.length) {
       try {
-        const res = await fetch("data/events.json", { cache: "no-store" });
-        if (res.ok) state.events = await res.json();
+        state.events = await load("data/events.json");
       } catch (_e) {
         state.events = [];
       }
@@ -454,8 +489,10 @@
     renderShell(activePage);
 
     // Restore session mood if user manually chose one, otherwise auto from next major event
-    let savedMood = null;
-    try { savedMood = sessionStorage.getItem(SESSION_MOOD_KEY); } catch (_e) {}
+    const readMood = () => { try { return sessionStorage.getItem(SESSION_MOOD_KEY); } catch (_e) { return null; } };
+    const savedMood = readMood();
+    // A page made ready in advance can be opened after the visitor chose other colours: make it again.
+    if (document.prerendering) document.addEventListener("prerenderingchange", () => { if (readMood() !== savedMood) window.location.reload(); }, { once: true });
     if (savedMood && THEMES[savedMood]) {
       applyTheme(savedMood, { manual: true });
     } else {
@@ -466,7 +503,11 @@
     if (cif) document.querySelectorAll("[data-cif]").forEach((el) => { el.textContent = cif; });
 
     bindPlaceholderLinks();
-    loadDecor();
+    bindPosterMorph();
+    // Drawing it takes time that the river needs, and then a free moment (Safari has no requestIdleCallback).
+    window.ArtpulseFlow.settled.then(() => (window.requestIdleCallback || setTimeout)(loadDecor));
+    if (!isEnglish && !window.ArtpulseFlow.light) setTimeout(() => load("data/en.json").catch(() => {}), 2500); // so that EN opens at once
+    setTimeout(window.ArtpulseFlow.ready); // after the page's own script has filled it in
     return state;
   }
 

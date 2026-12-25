@@ -2,6 +2,7 @@
 <html lang="ro">
 <head>
   <meta charset="UTF-8" />
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Susține Artpulse &amp; Contact — Asociația Artpulse</title>
   <meta name="description" content="Susține tinerii artiști Artpulse: redirecționare 3,5% prin Formular 230, donații și sponsorizări." />
@@ -15,6 +16,9 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/flow.css" />
+  <link rel="expect" href="#page-end" blocking="render" />
+  <script src="js/flow.js"></script>
 </head>
 <body>
   <div id="site-header-mount"></div>
@@ -76,7 +80,7 @@
   <script src="js/art.js"></script>
   <script src="js/site-shell.js"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", async function () {
+    (async function () {
       const shell = window.ArtpulseShell;
       const { isPlaceholder, isValidIban, safeUrl, t } = window.ArtpulseUtils;
       const site = (await shell.boot("sustine")).site || {};
@@ -127,7 +131,8 @@
         el("campaign-bar").value = c.raised || 0;
         setText("campaign-text", t("{a} strânși din {b}", { a: lei(c.raised), b: lei(c.goal) }));
       }
-    });
+    })();
   </script>
+  <span id="page-end" hidden></span>
 </body>
 </html>

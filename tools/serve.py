@@ -1,5 +1,5 @@
 """Local server for the site: python tools/serve.py, then http://artpulse.localhost:4173.
-The browser keeps no old copies, and an open page reloads by itself when a file changes (not /admin/, where someone may be typing)."""
+The browser asks each time if its copy is still good, as on the public site, and an open page reloads by itself when a file changes (not /admin/, where someone may be typing)."""
 import functools
 import http.server
 import io
@@ -17,8 +17,10 @@ def changed():
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"  # one connection for many files
+
     def end_headers(self):
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
     def reply(self, body, kind):
@@ -43,4 +45,5 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    http.server.ThreadingHTTPServer.request_queue_size = 64  # with the default 5, a page asking for many files at once was refused some
     http.server.ThreadingHTTPServer(("127.0.0.1", 4173), functools.partial(Handler, directory=str(ROOT))).serve_forever()

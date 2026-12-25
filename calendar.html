@@ -2,6 +2,7 @@
 <html lang="ro">
 <head>
   <meta charset="UTF-8" />
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Calendar &amp; Arhivă — Asociația Artpulse</title>
   <meta name="description" content="Calendarul Asociației Artpulse: concerte, operă, jazz și ateliere viitoare în București, plus arhiva edițiilor trecute." />
@@ -15,6 +16,9 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/flow.css" />
+  <link rel="expect" href="#page-end" blocking="render" />
+  <script src="js/flow.js"></script>
 </head>
 <body>
   <div id="site-header-mount"></div>
@@ -90,7 +94,7 @@
   <script src="js/site-shell.js"></script>
   <script src="js/calendar-widget.js"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", async function () {
+    (async function () {
       const shell = window.ArtpulseShell;
       const { site } = await shell.boot("calendar");
       window.ArtpulseCalendar.mountCalendar();
@@ -102,7 +106,8 @@
       document.getElementById("feed-apple").href = webcal;
       document.getElementById("feed-google").href = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;
       document.getElementById("feed-copy").addEventListener("click", () => shell.copyText(url, "Linkul calendarului"));
-    });
+    })();
   </script>
+  <span id="page-end" hidden></span>
 </body>
 </html>

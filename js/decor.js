@@ -19,13 +19,9 @@
    * rings: [outer radius, number of panes, [colours]], from the centre outwards. Each pane plays a note of the theme.
    */
   function glass(x, y, rings, turn = 0.3) {
-    const at = (radius, angle) => `${(x + radius * Math.cos(angle)).toFixed(1)} ${(y - radius * Math.sin(angle)).toFixed(1)}`;
-    let inner = 0;
-    return `<g stroke="var(--surface)" stroke-width="4.5" stroke-linejoin="round">${rings.map(([outer, n, colours], k) => {
-      const from = inner, step = Math.PI * 2 / n;
-      inner = outer;
-      return many(n, (i) => { const a = turn + k * 0.47 + i * step, b = a + step;
-        return `<path data-a="pane" data-n="${(k * 2 + i) % 5}"${rnd(i, k) > 0.7 ? ` class="d-shine" style="--d:${-rnd(i, k + 5) * 9}s"` : ""} fill="${colours[i % colours.length]}" d="M${at(outer, a)}A${outer} ${outer} 0 0 0 ${at(outer, b)}L${at(from, b)}A${from} ${from} 0 0 1 ${at(from, a)}Z"/>`; });
+    return `<g stroke="var(--surface)" stroke-width="4.5" stroke-linejoin="round">${ArtpulseArt.panes(x, y, rings, turn).map(({ ring: k, i, d }) => {
+      const colours = rings[k][2];
+      return `<path data-a="pane" data-n="${(k * 2 + i) % 5}"${rnd(i, k) > 0.7 ? ` class="d-shine" style="--d:${-rnd(i, k + 5) * 9}s"` : ""} fill="${colours[i % colours.length]}" d="${d}"/>`;
     }).join("")}</g>`;
   }
 
@@ -478,12 +474,14 @@
       else if (next) {
         const date = next.querySelector(".next-date"), text = document.createRange();
         const right = Math.max(...[...date.children].map((el) => { text.selectNodeContents(el); return text.getBoundingClientRect().right; }));
-        const box = date.getBoundingClientRect(), width = Math.min(190, box.right - right - 18);
-        if (width > 90) add(next, "decor-corner", svg, { width: `${width}px`, height: `${box.height}px`, top: `${box.top - next.getBoundingClientRect().top}px` });
+        const box = date.getBoundingClientRect(), width = Math.min(190, box.right - right - 16);
+        if (width > 90) add(date, "decor-corner", svg, { width: `${width}px`, height: `${box.height}px` });
       }
     }
 
-    const base = document.querySelector(".support-band") || document.querySelector(".site-footer");
+    const band = document.querySelector(".support-band");
+    // A band that opens the page has only the menu above it: the frieze would cover the links.
+    const base = band && band.previousElementSibling ? band : document.querySelector(".site-footer");
     if (base) {
       const w = base.clientWidth, h = phone ? 36 : tablet ? 48 : 60;
       base.classList.add("has-frieze");
@@ -500,7 +498,8 @@
     button.type = "button";
     button.className = "mood-pill";
     const show = () => {
-      document.documentElement.classList.toggle("decor-still", still());
+      document.documentElement.classList.toggle("decor-still", still() || window.ArtpulseFlow.light);
+      document.documentElement.classList.toggle("is-light", off || window.ArtpulseFlow.light);
       button.hidden = reduced.matches;
       button.textContent = t(off ? "Pornește animațiile și sunetele" : "Oprește animațiile și sunetele");
     };

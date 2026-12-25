@@ -230,6 +230,7 @@
 
     document.getElementById("form-mode-label").textContent = "Editezi eveniment";
     document.getElementById("form-heading").textContent = ev.title;
+    document.getElementById("btn-qr").hidden = false;
     document.getElementById("btn-duplicate").hidden = false;
     document.getElementById("btn-delete").hidden = false;
 
@@ -309,6 +310,7 @@
 
     document.getElementById("form-mode-label").textContent = "Eveniment nou";
     document.getElementById("form-heading").textContent = "Adaugă în calendar";
+    document.getElementById("btn-qr").hidden = true;
     document.getElementById("btn-duplicate").hidden = true;
     document.getElementById("btn-delete").hidden = true;
 
@@ -816,6 +818,19 @@
 
     ["f-title", "f-date", "f-end-date", "f-time", "f-what", "f-who", "f-where", "f-major"].forEach((id) => {
       document.getElementById(id).addEventListener("input", updateLivePreview);
+    });
+
+    // The same address as "Trimite unui prieten": a small page that opens the event.
+    document.getElementById("btn-qr").addEventListener("click", () => {
+      const ev = events.find((x) => x.id === selectedEventId);
+      const base = siteData && siteData.org && siteData.org.siteUrl;
+      if (!ev || !base) return showToast("Lipsește adresa site-ului (siteUrl).");
+      window.ArtpulseQR.open({
+        id: ev.id,
+        title: ev.title,
+        url: `${base}e/${ev.id}.html`,
+        note: "Codul merge după ce publici evenimentul. Încearcă-l cu telefonul înainte de tipar."
+      });
     });
 
     document.getElementById("btn-duplicate").addEventListener("click", () => {

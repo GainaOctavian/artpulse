@@ -2,12 +2,16 @@
 <html lang="ro">
 <head>
   <meta charset="UTF-8" />
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Confidențialitate · Asociația Artpulse</title>
   <meta name="robots" content="noindex" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/flow.css" />
+  <link rel="expect" href="#page-end" blocking="render" />
+  <script src="js/flow.js"></script>
 </head>
 <body>
   <div id="site-header-mount"></div>
@@ -34,12 +38,13 @@
   <script src="js/art.js"></script>
   <script src="js/site-shell.js"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", async function () {
+    (async function () {
       const { site } = await window.ArtpulseShell.boot("");
       const email = (site && site.org && site.org.email) || "";
       document.getElementById("p-email").textContent = email;
       document.getElementById("p-email").href = `mailto:${email}`;
-    });
+    })();
   </script>
+  <span id="page-end" hidden></span>
 </body>
 </html>

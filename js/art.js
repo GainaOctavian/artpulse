@@ -1,5 +1,5 @@
 /**
- * Generated poster art: flat cut-out shapes plus the Artpulse "pulse" line, both drawn from the theme's motif.
+ * Generated poster art: one object cut from stained glass, picked by the theme's motif, and the Artpulse "pulse" line.
  * The same seed always gives the same picture, so every event keeps its own poster.
  */
 (function (root) {
@@ -41,93 +41,109 @@
     return `${d} L${width} ${y}`;
   }
 
-  const SHAPES = {
-    botanical(r, w, h, c) {
-      const leaf = "M0 0C46 -40 46 -120 0 -170C-46 -120 -46 -40 0 0Z";
-      const plant = (x, lean, size, fill) => {
-        let s = `<g transform="translate(${x} ${h + 20}) rotate(${lean}) scale(${size})"><path d="M0 0V-620" stroke="${fill}" stroke-width="8"/>`;
-        for (let i = 0; i < 7; i++) s += `<path d="${leaf}" fill="${fill}" transform="translate(0 ${-70 - i * 82}) rotate(${i % 2 ? 52 : -52}) scale(${1 - i * 0.07})"/>`;
-        return `${s}<path d="${leaf}" fill="${fill}" transform="translate(0 -610) scale(0.7)"/></g>`;
-      };
-      return `<circle cx="${w * (0.55 + r() * 0.3)}" cy="${h * (0.2 + r() * 0.12)}" r="${w * (0.13 + r() * 0.06)}" fill="${c.warm}"/>`
-        + plant(w * (0.12 + r() * 0.1), 6 + r() * 14, 0.85 + r() * 0.3, c.soft2)
-        + plant(w * (0.84 - r() * 0.1), -6 - r() * 16, 0.8 + r() * 0.35, c.strong)
-        + plant(w * (0.45 + r() * 0.15), -8 + r() * 16, 0.5 + r() * 0.2, c.third);
+  /** Stained glass: rings around (x, y), each [outer radius, number of panes], cut into { d, ring, i } panes. */
+  function panes(x, y, rings, turn) {
+    const at = (radius, angle) => `${(x + radius * Math.cos(angle)).toFixed(1)} ${(y - radius * Math.sin(angle)).toFixed(1)}`;
+    let inner = 0;
+    return rings.flatMap(([outer, n], ring) => {
+      const from = inner;
+      const step = (Math.PI * 2) / n;
+      inner = outer;
+      return Array.from({ length: n }, (_, i) => {
+        const a = turn + ring * 0.47 + i * step;
+        const b = a + step;
+        return { ring, i, d: `M${at(outer, a)}A${outer} ${outer} 0 0 0 ${at(outer, b)}L${at(from, b)}A${from} ${from} 0 0 1 ${at(from, a)}Z` };
+      });
+    });
+  }
+
+  const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+
+  // One object per poster, in a box of 360 x 372. `d` is the outline cut into panes around `light`;
+  // `over(ink, paper)` draws the details on top.
+  const OBJECTS = {
+    harp: {
+      at: "translate(34 14) scale(0.78)", light: [60, 400], rule: "evenodd",
+      d: "M44 62C44 22 92 18 104 52C118 92 158 110 198 96C232 84 250 50 288 62C310 70 312 100 296 118L112 428H40V392H52V96C44 88 44 76 44 62ZM80 104V372L262 112C240 116 226 130 202 134C152 140 104 128 80 104Z",
+      over: (ink) => many(10, (i) => {
+        const x = 94 + i * 15.5;
+        return `<path d="M${x} ${118 + [2, 9, 14, 17, 18, 17, 14, 8, 2, -4][i]}V${372 - (x - 80) * 1.429}" stroke="${ink}" stroke-width="2.6"/>`;
+      }) + `<path d="M28 428H128V444H28Z" fill="${ink}"/>`
     },
-    winter(r, w, h, c) {
-      const star = (x, y, s) => `<path d="M${x} ${y - s}V${y + s}M${x - s} ${y}H${x + s}M${x - s * 0.6} ${y - s * 0.6}L${x + s * 0.6} ${y + s * 0.6}M${x - s * 0.6} ${y + s * 0.6}L${x + s * 0.6} ${y - s * 0.6}" stroke="${c.strong}" stroke-width="5" stroke-linecap="round"/>`;
-      let s = `<circle cx="${w * (0.6 + r() * 0.2)}" cy="${h * 0.27}" r="${w * 0.19}" fill="${c.soft2}"/><circle cx="${w * (0.68 + r() * 0.2)}" cy="${h * 0.22}" r="${w * 0.15}" fill="${c.bg}"/>`;
-      s += `<ellipse cx="${w * 0.2}" cy="${h * 1.02}" rx="${w * 0.7}" ry="${h * 0.34}" fill="${c.soft}"/><ellipse cx="${w * 0.95}" cy="${h * 1.05}" rx="${w * 0.7}" ry="${h * 0.3}" fill="${c.strong}"/>`;
-      for (let i = 0; i < 7; i++) s += star(w * (0.08 + r() * 0.86), h * (0.08 + r() * 0.52), 12 + r() * 26);
-      return s;
+    bird: {
+      at: "translate(172 188) scale(1.12)", light: [10, 10],
+      d: "M92 -62C88 -100 34 -112 12 -78C-6 -48 -40 -34 -66 4C-84 30 -112 62 -146 92L-112 104C-88 98 -68 90 -50 82C-6 108 60 90 78 38C90 4 84 -30 92 -62Z",
+      over: (ink, paper) => `<path d="M88 -76L132 -96L94 -62ZM92 -58L126 -56L90 -46Z" fill="${ink}"/><circle cx="58" cy="-68" r="8" fill="${ink}"/><path d="M34 -14C10 34 -40 56 -92 60C-60 30 -50 -2 -8 -22Z" fill="${ink}"/><path d="M12 0C-8 24 -34 40 -62 46" stroke="${paper}" stroke-width="4" stroke-linecap="round"/><path d="M4 92V124M30 88V124M-130 126C-60 116 60 134 140 118" stroke="${ink}" stroke-width="8" stroke-linecap="round"/><path d="M-84 124C-96 148 -76 162 -50 160C-48 140 -62 128 -84 124ZM84 122C82 146 104 158 128 148C124 130 106 120 84 122Z" fill="${ink}"/>`
     },
-    autumn(r, w, h, c) {
-      const n = 4;
-      const t = w / n;
-      const fills = [c.warm, c.strong, c.soft, c.soft2, c.third];
-      let s = "";
-      for (let y = 0; y < h / t; y++) {
-        for (let x = 0; x < n; x++) {
-          const k = r();
-          if (k < 0.3) continue;
-          const turn = Math.floor(r() * 4) * 90;
-          const fill = fills[Math.floor(r() * fills.length)];
-          s += `<path d="${k > 0.8 ? `M0 0A${t} ${t} 0 0 1 ${t} ${t}L0 ${t}Z` : `M0 0C${t * 0.62} 0 ${t} ${t * 0.38} ${t} ${t}C${t * 0.38} ${t} 0 ${t * 0.62} 0 0Z`}" fill="${fill}" transform="translate(${x * t} ${y * t}) rotate(${turn} ${t / 2} ${t / 2})"/>`;
-        }
-      }
-      return s;
+    bell: {
+      at: "translate(180 196) scale(1.02)", light: [0, 100],
+      d: "M0 -150C62 -150 84 -96 90 -30C96 40 112 78 146 104V128H-146V104C-112 78 -96 40 -90 -30C-84 -96 -62 -150 0 -150Z",
+      over: (ink, paper) => `<path d="M-24 -146A26 26 0 1 1 24 -146" stroke="${ink}" stroke-width="13"/><path d="M-124 96H124" stroke="${paper}" stroke-width="6"/><path d="M-34 130A34 34 0 0 0 34 130Z" fill="${ink}"/>`
     },
-    opera(r, w, h, c) {
-      const fold = (x, width, fill, len) => `<path d="M${x} 0H${x + width}V${len}Q${x + width / 2} ${len + width * 0.7} ${x} ${len}Z" fill="${fill}"/>`;
-      let s = `<path d="M${w * 0.5} ${-h * 0.05}L${w * 0.92} ${h}H${w * 0.08}Z" fill="${c.soft2}"/><ellipse cx="${w / 2}" cy="${h * 0.97}" rx="${w * 0.42}" ry="${h * 0.09}" fill="${c.warm}"/>`;
-      const f = w / 11;
-      for (let i = 0; i < 4; i++) {
-        const len = h * (0.92 - i * 0.2) + r() * 40;
-        s += fold(i * f, f + 1, i % 2 ? c.third : c.strong, len) + fold(w - (i + 1) * f, f + 1, i % 2 ? c.third : c.strong, len + r() * 30);
-      }
-      for (let i = 4; i < 7; i++) s += fold(i * f, f + 1, i % 2 ? c.third : c.strong, h * 0.1 + r() * 30);
-      return s;
+    violin: {
+      at: "translate(218 238) rotate(-36) scale(0.68)", light: [0, 40],
+      d: "M0 -112C46 -122 88 -98 88 -52C88 -22 60 -20 58 14C57 46 104 52 104 112C104 176 56 204 0 204C-56 204 -104 176 -104 112C-104 52 -57 46 -58 14C-60 -20 -88 -22 -88 -52C-88 -98 -46 -122 0 -112Z",
+      over: (ink, paper) => `<path d="M-11 -270H11L15 60H-15ZM-12 -268C-20 -300 -30 -318 -12 -334C10 -350 34 -326 18 -306C12 -296 10 -282 12 -268ZM-30 122H30L18 214H-18Z" fill="${ink}"/><path d="M-34 -286H34M-36 -302H-14M20 -300H38" stroke="${ink}" stroke-width="9" stroke-linecap="round"/><path d="M-34 84Q0 66 34 84V94H-34Z" fill="${paper}"/><path d="M-7 -266L-9 124M-2.4 -266L-3 124M2.4 -266L3 124M7 -266L9 124" stroke="${paper}" stroke-width="1.8"/><path d="M-46 48C-66 40 -62 70 -52 84S-46 118 -66 112M46 48C66 40 62 70 52 84S46 118 66 112" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>`
     },
-    recital(r, w, h, c) {
-      const n = 7;
-      const k = w / n;
-      const top = h * 0.68;
-      const lid = h * (0.12 + r() * 0.1);
-      let s = `<circle cx="${w * (0.68 + r() * 0.14)}" cy="${h * 0.26}" r="${w * 0.15}" fill="${c.warm}"/>`
-        + `<path d="M0 ${top}V${lid}C${w * 0.42} ${lid} ${w * 0.34} ${h * 0.44} ${w * 0.66} ${h * 0.46}S${w} ${h * 0.56} ${w} ${top}Z" fill="${c.strong}"/><rect y="${top - h * 0.02}" width="${w}" height="${h * 0.02}" fill="${c.warm}"/>`;
-      for (let i = 0; i < n; i++) s += `<rect x="${i * k + 3}" y="${top}" width="${k - 6}" height="${h}" fill="${i === 4 ? c.soft2 : "#fffdf7"}"/>`;
-      for (let i = 0; i < n - 1; i++) if (i !== 2) s += `<rect x="${(i + 0.7) * k}" y="${top}" width="${k * 0.6}" height="${h * 0.17}" fill="${c.strong}"/>`;
-      return s;
+    mask: {
+      at: "translate(176 206) rotate(-6)", light: [0, -30],
+      d: "M-150 -36C-110 -74 -50 -66 0 -44C50 -66 110 -74 150 -36C156 24 120 76 70 76C36 76 22 46 0 32C-22 46 -36 76 -70 76C-120 76 -156 24 -150 -36ZM0 -44C-30 -84 -24 -140 0 -172C24 -140 30 -84 0 -44ZM-22 -50C-66 -70 -96 -110 -94 -150C-52 -138 -20 -100 -22 -50ZM22 -50C66 -70 96 -110 94 -150C52 -138 20 -100 22 -50Z",
+      over: (ink, paper) => `<path d="M-108 -6C-88 -32 -50 -28 -34 4C-56 22 -92 20 -108 -6ZM108 -6C88 -32 50 -28 34 4C56 22 92 20 108 -6Z" fill="${paper}" stroke="${ink}" stroke-width="6"/><path d="M142 -10L126 166" stroke="${ink}" stroke-width="10" stroke-linecap="round"/><circle cy="-40" r="11" fill="${ink}"/>`
     },
-    modern(r, w, h, c) {
-      const n = 9;
-      const b = w / n;
-      const fills = [c.strong, c.warm, c.third, c.soft2];
-      let s = `<circle cx="${w * (0.3 + r() * 0.4)}" cy="${h * 0.34}" r="${w * 0.25}" fill="${c.soft}"/>`;
-      for (let i = 0; i < n; i++) {
-        const bar = h * (0.14 + r() * 0.5);
-        s += `<rect x="${i * b + b * 0.14}" y="${h - bar}" width="${b * 0.72}" height="${bar + b}" rx="${b * 0.36}" fill="${fills[Math.floor(r() * fills.length)]}"/>`;
-      }
-      return s;
+    fan: {
+      at: "translate(180 288) scale(0.76)", light: [0, 0],
+      d: "M-150.4 -54.7A160 160 0 0 1 150.4 -54.7L75.2 -27.4A80 80 0 0 0 -75.2 -27.4ZM-155 -56.4L-216 -78.7A230 230 0 0 1 -39.9 -226.5L-28.7 -162.5A165 165 0 0 0 -155 -56.4ZM39.9 -226.5A230 230 0 0 1 216 -78.7L155 -56.4A165 165 0 0 0 28.7 -162.5ZM-39.9 -226.5A230 230 0 0 1 39.9 -226.5L28.7 -162.5A165 165 0 0 0 -28.7 -162.5Z",
+      over: (ink) => many(9, (i) => `<path d="M0 0V-78" stroke="${ink}" stroke-width="7" transform="rotate(${-68 + i * 17})"/>`) + `<circle r="13" fill="${ink}"/><path d="M0 12C-6 34 12 38 2 60" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>`
+    },
+    piano: {
+      at: "translate(180 184) scale(1.04)", light: [-40, -10], fixed: true,
+      d: "M-126 96V-104C-126 -156 -56 -168 -28 -128C-4 -92 2 -52 50 -36C104 -20 126 12 126 52V96Z",
+      over: (ink) => `<path d="M-126 96V-104C-126 -156 -56 -168 -28 -128C-4 -92 2 -52 50 -36C104 -20 126 12 126 52V96Z" stroke="${ink}" stroke-width="11" stroke-linejoin="round"/><path d="M-138 92H138V156H-138Z" fill="${ink}"/>`
+        + many(14, (i) => `<path d="M${-126 + i * 18} 100H${-109 + i * 18}V148H${-126 + i * 18}Z" fill="#fffdf7"/>`)
+        + many(13, (i) => ([2, 6, 9].includes(i) ? "" : `<path d="M${-114 + i * 18} 98H${-103 + i * 18}V126H${-114 + i * 18}Z" fill="${ink}"/>`))
+    },
+    microphone: {
+      at: "translate(190 188) rotate(16) scale(0.94)", light: [0, -90],
+      d: "M-78 -100A78 78 0 0 1 78 -100V-10A78 78 0 0 1 -78 -10ZM-20 68H20V700H-20Z",
+      over: (ink, paper) => many(5, (i) => `<path d="M-80 ${-126 + i * 26}H80" stroke="${paper}" stroke-width="5"/>`) + `<path d="M-104 -60V-10A104 104 0 0 0 104 -10V-60" stroke="${ink}" stroke-width="15" stroke-linecap="round"/>`
+    },
+    headphones: {
+      at: "translate(180 186) rotate(-8) scale(1.04)", light: [0, -20],
+      d: "M-134 20A134 134 0 0 1 134 20H102A102 102 0 0 0 -102 20ZM-126 6H-88V134H-126C-162 134 -162 6 -126 6ZM126 6H88V134H126C162 134 162 6 126 6Z",
+      over: (ink) => `<path d="M-78 18V122M78 18V122" stroke="${ink}" stroke-width="20" stroke-linecap="round"/><path d="M-118 134C-118 180 -40 150 -10 178" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>`
     }
   };
 
-  /** SVG markup for a poster. Decorative, so it is hidden from screen readers. */
+  const MOTIF_OBJECTS = {
+    botanical: ["harp", "bird"], winter: ["bell"], autumn: ["violin"],
+    opera: ["mask", "fan"], recital: ["piano"], modern: ["headphones", "microphone"]
+  };
+
+  let clipId = 0;
+
+  /**
+   * SVG markup for a poster: one stained glass object on the theme's paper. The object is always whole;
+   * a wider or taller frame only shows more paper. Decorative, so it is hidden from screen readers.
+   */
   function poster(seed, theme, w, h) {
     const v = theme.vars;
     const r = random(seed);
     const blocks = ["--block-mint", "--block-peach", "--block-lavender", "--block-cream"].map((k) => v[k]);
     const first = Math.floor(r() * 4);
-    const c = {
-      bg: blocks[first], soft: blocks[(first + 1) % 4], soft2: blocks[(first + 2) % 4],
-      strong: v["--primary"], warm: v["--secondary"], third: v["--tertiary"]
-    };
-    const y = h * (0.52 + r() * 0.1);
-    const beat = w * 0.62;
-    return `<svg class="poster-art" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="none">`
-      + `<rect width="${w}" height="${h}" fill="${c.bg}"/><g${r() < 0.5 ? ` transform="translate(${w} 0) scale(-1 1)"` : ""}>${SHAPES[theme.motif](r, w, h, c)}</g>`
-      + `<path d="${pulsePath(theme.motif, w, y, h * 0.13, w * 0.19, beat)}" stroke="${v["--surface"]}" stroke-width="16" stroke-linejoin="round"/>`
-      + `<path d="${pulsePath(theme.motif, w, y, h * 0.13, w * 0.19, beat)}" stroke="${v["--on-surface"]}" stroke-width="6" stroke-linejoin="round"/></svg>`;
+    const paper = blocks[first];
+    const ink = v["--on-primary-container"];
+    const names = MOTIF_OBJECTS[theme.motif];
+    const o = OBJECTS[names[Math.floor(r() * names.length)]];
+    const flip = !o.fixed && r() < 0.5;
+    const id = `cut-${++clipId}`;
+    const [a, b, c, d] = theme.glass;
+    const colours = [a, b, c, d, c, b];
+    const rings = [[46, 5], [96, 8], [156, 10], [226, 12], [320, 14], [780, 16]];
+    const glass = panes(...o.light, rings, r() * 6).map((p) => `<path d="${p.d}" fill="${colours[p.ring][p.i % 2]}"/>`).join("");
+    return `<svg class="poster-art" viewBox="0 0 360 372" width="${w}" height="${h}" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="none">`
+      + `<path d="M-900 -900H1300V1300H-900Z" fill="${blocks[(first + 1) % 4]}"/><circle cx="180" cy="186" r="460" fill="${blocks[(first + 2) % 4]}"/><circle cx="180" cy="186" r="320" fill="${paper}"/>`
+      + `<g${flip ? ' transform="translate(360 0) scale(-1 1)"' : ""}><g transform="${o.at}"><clipPath id="${id}"><path d="${o.d}" clip-rule="${o.rule || "nonzero"}"/></clipPath>`
+      + `<g clip-path="url(#${id})" stroke="${paper}" stroke-width="4" stroke-linejoin="round">${glass}</g>${o.over(ink, paper)}</g></g></svg>`;
   }
 
   const loadImage = (src) => new Promise((resolve, reject) => {
@@ -181,5 +197,5 @@
     return canvas.toDataURL("image/jpeg", 0.86).split(",")[1];
   }
 
-  root.ArtpulseArt = { poster, pulsePath, shareImage };
+  root.ArtpulseArt = { panes, poster, pulsePath, shareImage };
 })(typeof window === "undefined" ? globalThis : window);

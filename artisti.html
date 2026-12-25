@@ -2,6 +2,7 @@
 <html lang="ro">
 <head>
   <meta charset="UTF-8" />
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Artiști &amp; Ansambluri — Asociația Artpulse</title>
   <meta name="description" content="Orchestra Artpulse, ansamblul vocal ArtpulseVox, soliști și tineri artiști UNMB care dau viață evenimentelor Artpulse." />
@@ -15,6 +16,9 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/flow.css" />
+  <link rel="expect" href="#page-end" blocking="render" />
+  <script src="js/flow.js"></script>
 </head>
 <body>
   <div id="site-header-mount"></div>
@@ -51,12 +55,12 @@
   <script src="js/art.js"></script>
   <script src="js/site-shell.js"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", async function () {
+    (async function () {
       const shell = window.ArtpulseShell;
       const { esc, fold, safeUrl, searchText, t } = window.ArtpulseUtils;
       const { site, events } = await shell.boot("artisti");
       const links = (site && site.links) || {};
-      const motifs = ["opera", "modern", "autumn", "botanical", "winter"];
+      const motifs = ["autumn", "modern", "recital", "opera", "botanical"];
       const accents = ["mint", "peach", "lavender", "cream"];
 
       document.getElementById("artists").innerHTML = ((site && site.artists) || []).map((a, i) => {
@@ -80,7 +84,8 @@
 
       shell.setLink("btn-artist-apply", links.artistApply);
       shell.setLink("btn-volunteer-apply", links.volunteer);
-    });
+    })();
   </script>
+  <span id="page-end" hidden></span>
 </body>
 </html>
