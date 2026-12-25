@@ -38,10 +38,13 @@
       const ev = state.events.find((e) => e.id === new URLSearchParams(location.search).get("id"));
 
       if (!ev) {
+        const [title, why] = state.events.length
+          ? ["Nu am găsit acest eveniment.", "Poate a fost redenumit sau scos din program."]
+          : ["Programul nu s-a putut încărca.", "Reîncarcă pagina."];
         box.innerHTML = `
           <div class="event-missing">
-            <h1 class="font-headline headline-xl">Nu am găsit acest eveniment.</h1>
-            <p class="lead">Poate a fost redenumit sau scos din program.</p>
+            <h1 class="font-headline headline-xl">${title}</h1>
+            <p class="lead">${why}</p>
             <a class="btn-primary" href="${shell.withDraftParam("calendar.html")}">Vezi calendarul</a>
           </div>`;
         return;

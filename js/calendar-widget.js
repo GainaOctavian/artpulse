@@ -61,6 +61,7 @@
           <dl class="facts">
             <div><dt>${upcoming ? "Cine cântă" : "Cine a cântat"}</dt><dd>${esc(ev.who)}</dd></div>
             <div><dt>Unde</dt><dd>${esc(ev.where)}${map ? ` <a href="${esc(map)}" target="_blank" rel="noopener">Vezi pe hartă</a>` : ""}</dd></div>
+            ${ev.price ? `<div><dt>Intrare</dt><dd>${esc(ev.price)}</dd></div>` : ""}
           </dl>
           <div class="action-row">
             <a class="btn-primary" href="${esc(shell.eventHref(ev))}">Pagina evenimentului</a>
@@ -192,7 +193,7 @@
 
     // On phones the details sit below the calendar, out of sight.
     function revealSpotlight() {
-      if (window.matchMedia("(max-width: 1024px)").matches) $("cal-spotlight").scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (window.matchMedia("(max-width: 760px)").matches) $("cal-spotlight").scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
 
     query = new URLSearchParams(location.search).get("q") || "";

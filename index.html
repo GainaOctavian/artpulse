@@ -25,7 +25,7 @@
 
   <main id="top">
     <section class="container hero">
-      <img src="assets/images/hero-gradina-1376.webp" srcset="assets/images/hero-gradina-760.webp 760w, assets/images/hero-gradina-1376.webp 1376w" sizes="(max-width: 760px) 92vw, 68vw" width="1376" height="768" alt="Concert de vară într-o grădină, sub lumini" class="hero-photo" fetchpriority="high" />
+      <img src="assets/images/hero-gradina-1376.webp" srcset="assets/images/hero-gradina-760.webp 760w, assets/images/hero-gradina-1376.webp 1376w" sizes="(max-width: 760px) 60vw, 68vw" width="1376" height="768" alt="Concert de vară într-o grădină, sub lumini" class="hero-photo" fetchpriority="high" />
       <div class="hero-block">
         <h1 id="hero-headline" class="font-headline">Seri de operă, jazz și artă vie sub teii Bucureștiului.</h1>
         <a id="hero-cta" href="calendar.html" class="btn-primary btn-large">Explorează calendarul stagiunii</a>
@@ -135,7 +135,8 @@
       const next = upcoming[0];
       if (next) {
         const date = dateParts(next);
-        const tickets = safeUrl(next.ticketUrl);
+        const open = next.status !== "cancelled";
+        const tickets = open && safeUrl(next.ticketUrl);
         const box = document.getElementById("next-up");
         box.hidden = false;
         box.innerHTML = `
@@ -147,15 +148,18 @@
             <p class="next-when">${esc(STATUS[next.status] || (new Date(`${next.date}T00:00:00`) < new Date(new Date().toDateString()) ? "Se întâmplă acum" : t("Urmează {x}", { x: countdown(next) })))}</p>
             <h2 class="font-headline headline-xl"><a href="${esc(shell.eventHref(next))}">${esc(next.title)}</a></h2>
             <p>${esc(next.where)}</p>
+            ${open && next.price ? `<p>${esc(next.price)}</p>` : ""}
             <div class="action-row">
               ${tickets ? `<a class="btn-primary" href="${esc(tickets)}" target="_blank" rel="noopener">Bilete</a>` : ""}
               <a class="${tickets ? "btn-secondary" : "btn-primary"}" href="${esc(shell.eventHref(next))}">Vezi detalii</a>
-              <button type="button" class="btn-secondary" id="next-ics">Adaugă în calendar</button>
+              ${open ? `<button type="button" class="btn-secondary" id="next-ics">Adaugă în calendar</button>` : ""}
             </div>
           </div>`;
-        document.getElementById("next-ics").addEventListener("click", () => shell.downloadICS(next));
+        if (open) document.getElementById("next-ics").addEventListener("click", () => shell.downloadICS(next));
       }
-      document.getElementById("program").innerHTML = [...upcoming.slice(1), ...past].slice(0, 4).map(shell.posterCard).join("");
+      document.getElementById("program").innerHTML = state.events.length
+        ? [...upcoming.slice(1), ...past].slice(0, 4).map(shell.posterCard).join("")
+        : "<p>Programul nu s-a putut încărca. Reîncarcă pagina.</p>";
 
       function syncHero(theme) {
         const own = site.hero && !state.isManualTheme && theme.id === "gradina-vara" && site.hero.headline;

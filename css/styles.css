@@ -66,6 +66,11 @@ body {
 img {
   display: block;
   max-width: 100%;
+  height: auto; /* the width and height in the HTML only reserve the shape */
+}
+
+#site-header-mount:empty {
+  min-height: 96px; /* the place of the menu, until it comes */
 }
 
 a {
@@ -126,12 +131,13 @@ button {
 }
 
 .mood-pill {
-  border: 1px solid var(--outline-variant);
-  background-color: var(--surface);
-  color: var(--on-surface);
-  padding: 3px 10px;
+  min-height: 34px;
+  border: 1px solid currentColor;
+  background: none;
+  color: inherit;
+  padding: 4px 12px;
   border-radius: var(--radius-full);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   display: inline-flex;
@@ -140,15 +146,15 @@ button {
   transition: background-color var(--ease-state), border-color var(--ease-state), color var(--ease-state);
 }
 
-.mood-pill:hover {
-  background-color: var(--block-mint);
-  border-color: var(--primary);
+@media (hover: hover) {
+  .mood-pill:not(.is-active):hover { background-color: var(--block-mint); color: var(--on-primary-container); }
 }
 
+/* On the dark footer the chosen one is the light one. */
 .mood-pill.is-active {
-  background-color: var(--primary);
-  color: var(--on-primary);
-  border-color: var(--primary);
+  background-color: var(--surface);
+  color: var(--on-surface);
+  border-color: var(--surface);
 }
 
 .mood-swatch {
@@ -156,10 +162,7 @@ button {
   height: 8px;
   border-radius: 9999px;
   flex-shrink: 0;
-}
-
-.mood-pill.is-active .mood-swatch {
-  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 1.5px var(--surface);
 }
 
 /* ==========================================================================
@@ -225,9 +228,11 @@ button {
   transition: background-color var(--ease-state);
 }
 
-.nav-link--mint:hover { background-color: var(--block-mint); }
-.nav-link--peach:hover { background-color: var(--block-peach); }
-.nav-link--lavender:hover { background-color: var(--block-lavender); }
+@media (hover: hover) {
+  .nav-link--mint:hover { background-color: var(--block-mint); }
+  .nav-link--peach:hover { background-color: var(--block-peach); }
+  .nav-link--lavender:hover { background-color: var(--block-lavender); }
+}
 
 .nav-link.is-current {
   background-color: var(--block-mint);
@@ -523,7 +528,7 @@ main:focus {
   justify-content: space-between;
   gap: 12px;
   padding-block: 16px 28px;
-  border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  background: linear-gradient(color-mix(in srgb, currentColor 30%, transparent) 0 0) top / calc(100% - 2 * var(--page-margin)) 1px no-repeat;
   font-size: 14px;
 }
 
@@ -569,8 +574,10 @@ main:focus {
   transition: background-color var(--ease-state), transform var(--ease-state);
 }
 
-.btn-primary:hover {
-  background-color: var(--secondary);
+@media (hover: hover) {
+  .btn-primary:hover {
+    background-color: var(--secondary);
+  }
 }
 
 .btn-secondary {
@@ -588,9 +595,11 @@ main:focus {
   transition: background-color var(--ease-state), border-color var(--ease-state);
 }
 
-.btn-secondary:hover {
-  background-color: var(--block-lavender);
-  border-color: var(--tertiary);
+@media (hover: hover) {
+  .btn-secondary:hover {
+    background-color: var(--block-lavender);
+    border-color: var(--tertiary);
+  }
 }
 
 /* ==========================================================================
@@ -767,7 +776,6 @@ main:focus {
   flex-direction: column;
   border-radius: var(--radius-md);
   overflow: hidden;
-  background-color: var(--primary);
   color: var(--on-primary);
 }
 
@@ -952,9 +960,13 @@ main:focus {
 }
 
 .btn-light { background-color: var(--block-peach); border-color: var(--block-peach); color: var(--on-secondary-container); }
-.btn-light:hover { background-color: var(--block-cream); }
+@media (hover: hover) {
+  .btn-light:hover { background-color: var(--block-cream); }
+}
 .btn-outline-light { background: none; color: var(--on-primary); }
-.btn-outline-light:hover { background-color: var(--on-primary); color: var(--primary); }
+@media (hover: hover) {
+  .btn-outline-light:hover { background-color: var(--on-primary); color: var(--primary); }
+}
 
 .support-band :focus-visible,
 .site-footer :focus-visible,
@@ -976,7 +988,6 @@ main:focus {
 .event-poster {
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background-color: var(--primary);
 }
 
 .event-poster .poster-art { aspect-ratio: 5 / 6; }
@@ -1131,7 +1142,7 @@ main:focus {
   background-color: var(--surface);
   color: var(--on-surface);
   font: inherit;
-  font-size: 15px;
+  font-size: 16px; /* under 16 an iPhone zooms the page in */
 }
 
 #cal-search { flex: 1 1 240px; min-width: 0; }
@@ -1197,7 +1208,9 @@ main:focus {
   place-items: center;
 }
 
-.month-nav-btn:hover { background-color: var(--block-mint); }
+@media (hover: hover) {
+  .month-nav-btn:hover { background-color: var(--block-mint); }
+}
 
 .month-grid {
   display: grid;
@@ -1230,10 +1243,12 @@ main:focus {
   font-weight: 700;
 }
 
-.cal-day.has-event:hover,
 .cal-day[aria-pressed="true"] {
   background-color: var(--day);
   color: var(--on-day);
+}
+@media (hover: hover) {
+  .cal-day.has-event:hover { background-color: var(--day); color: var(--on-day); }
 }
 
 /* How many events share the day */
@@ -1274,7 +1289,9 @@ main:focus {
   line-height: 1.4;
 }
 
-.event-row:hover { background-color: color-mix(in srgb, var(--surface) 60%, transparent); }
+@media (hover: hover) {
+  .event-row:hover { background-color: color-mix(in srgb, var(--surface) 60%, transparent); }
+}
 .event-row[aria-pressed="true"] { background-color: var(--surface); }
 .event-row strong { display: block; font-weight: 600; }
 .event-row-sub { color: var(--on-surface-variant); font-size: 14px; }
@@ -1350,8 +1367,10 @@ main:focus {
   transition: background-color var(--ease-state);
 }
 
-.copy-btn:hover {
-  background-color: var(--block-cream);
+@media (hover: hover) {
+  .copy-btn:hover {
+    background-color: var(--block-cream);
+  }
 }
 
 .inline-arrow-link {
@@ -1438,7 +1457,8 @@ main:focus {
 
 @media (max-width: 1024px) {
   .poster-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .calendar-layout { grid-template-columns: minmax(0, 1fr); }
+  .calendar-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .calendar-layout .facts > div { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 760px) {
@@ -1461,6 +1481,8 @@ main:focus {
   .event-poster svg.poster-art { aspect-ratio: 5 / 4; }
   .page-head > * { grid-column: 1 !important; }
   .page-art .poster-art { aspect-ratio: 2 / 1; }
+  .page-art[data-art="calendar"] { display: none; } /* the month comes first */
+  .calendar-layout { grid-template-columns: minmax(0, 1fr); }
   .about-head h1 { grid-area: 1 / 1 / 2 / 13; }
   .about-head img { grid-area: 2 / 1 / 3 / 13; }
   .about-head .lead { grid-area: 3 / 1 / 4 / 13; margin: -56px 0 0 20px; }
@@ -1469,6 +1491,7 @@ main:focus {
   .artist .artist-text,
   .artist:nth-child(even) .artist-text { grid-area: 2 / 1 / 3 / 13; margin: -40px 0 0 20px; }
   .artist:nth-child(even) .artist-text { margin: -40px 20px 0 0; }
+  .artist [data-art] + .artist-text { margin-top: -14px; } /* a drawing stays whole, a photo can be covered */
 }
 
 @media (max-width: 560px) {
@@ -1497,7 +1520,23 @@ main:focus {
 /* Phones: name, language and menu on one row. The word stays for screen readers. */
 @media (max-width: 480px) {
   .header-inner { gap: 16px 8px; }
-  .brand-link { gap: 10px; }
+  .brand-link { flex: 1; min-width: 0; gap: 10px; }
+  .mood-pill { white-space: normal; }
   .mobile-menu-btn { padding: 8px 12px; }
   .mobile-menu-btn span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+@media (max-width: 360px) {
+  .hero-block { margin-right: 0; padding-inline: 18px; }
+  .hero-block h1 { font-size: 32px; }
+}
+
+/* A finger needs more room than a mouse. */
+@media (pointer: coarse) {
+  .mood-pill, .copy-btn { min-height: 44px; }
+  .mood-pill { padding-inline: 14px; }
+  .nav-link { padding-block: 10px; }
+  .lang-switch { padding: 12px 10px; }
+  .footer-col-links { gap: 0; }
+  .footer-col-links a, .footer-bottom a { padding-block: 10px; }
 }

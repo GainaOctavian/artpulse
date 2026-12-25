@@ -49,6 +49,8 @@
       const from = inner;
       const step = (Math.PI * 2) / n;
       inner = outer;
+      // An arc that ends where it starts is not drawn: a single pane is the round centre.
+      if (n === 1) return [{ ring, i: 0, d: `M${at(outer, 0)}A${outer} ${outer} 0 0 0 ${at(outer, Math.PI)}A${outer} ${outer} 0 0 0 ${at(outer, 0)}Z` }];
       return Array.from({ length: n }, (_, i) => {
         const a = turn + ring * 0.47 + i * step;
         const b = a + step;
@@ -129,8 +131,7 @@
     const v = theme.vars;
     const r = random(seed);
     const blocks = ["--block-mint", "--block-peach", "--block-lavender", "--block-cream"].map((k) => v[k]);
-    const first = Math.floor(r() * 4);
-    const paper = blocks[first];
+    const paper = blocks[Math.floor(r() * 4)];
     const ink = v["--on-primary-container"];
     const names = MOTIF_OBJECTS[theme.motif];
     const o = OBJECTS[names[Math.floor(r() * names.length)]];
@@ -141,7 +142,7 @@
     const rings = [[46, 5], [96, 8], [156, 10], [226, 12], [320, 14], [780, 16]];
     const glass = panes(...o.light, rings, r() * 6).map((p) => `<path d="${p.d}" fill="${colours[p.ring][p.i % 2]}"/>`).join("");
     return `<svg class="poster-art" viewBox="0 0 360 372" width="${w}" height="${h}" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="none">`
-      + `<path d="M-900 -900H1300V1300H-900Z" fill="${blocks[(first + 1) % 4]}"/><circle cx="180" cy="186" r="460" fill="${blocks[(first + 2) % 4]}"/><circle cx="180" cy="186" r="320" fill="${paper}"/>`
+      + `<path d="M-900 -900H1300V1300H-900Z" fill="${paper}"/>`
       + `<g${flip ? ' transform="translate(360 0) scale(-1 1)"' : ""}><g transform="${o.at}"><clipPath id="${id}"><path d="${o.d}" clip-rule="${o.rule || "nonzero"}"/></clipPath>`
       + `<g clip-path="url(#${id})" stroke="${paper}" stroke-width="4" stroke-linejoin="round">${glass}</g>${o.over(ink, paper)}</g></g></svg>`;
   }

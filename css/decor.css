@@ -16,6 +16,9 @@
 .decor-frieze { left: 0; right: 0; bottom: 100%; overflow: hidden; }
 .decor-frieze.is-hanging { bottom: auto; top: 0; overflow: visible; }
 .has-frieze { position: relative; }
+/* The curtain hangs over the top of the footer: the pulse goes under it. */
+.site-footer:has(> .is-hanging) .pulse-line { translate: 0 44px; }
+@media (max-width: 760px) { .site-footer:has(> .is-hanging) .pulse-line { translate: 0 28px; } }
 
 .decor-margin { position: fixed; top: 0; bottom: 0; width: calc((100vw - 1216px) / 2 - 20px); overflow: hidden; display: none; pointer-events: none; }
 .decor-margin.r { right: 0; }
@@ -84,4 +87,5 @@
 /* Stopped by the visitor, or by the system setting: finished drawings that do not move. */
 .decor-still .decor * { animation: none !important; transition: none !important; }
 .decor-still .decor-margin { display: none; }
+@media (pointer: coarse) { .decor-credits { padding-block: 10px; } }
 .decor-credits { align-self: center; color: inherit; font-size: .75rem; text-underline-offset: 3px; }

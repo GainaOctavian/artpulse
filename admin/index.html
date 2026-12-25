@@ -198,8 +198,16 @@
             </select>
           </div>
           <div class="form-field">
-            <label for="f-price" class="form-label">Intrare (opțional)</label>
-            <input id="f-price" type="text" class="admin-input" placeholder="ex. Intrare liberă sau 50 lei" />
+            <label for="f-entry" class="form-label">Intrare</label>
+            <select id="f-entry" class="admin-input">
+              <option value="">Nu e stabilit încă (nu apare pe site)</option>
+              <option value="Intrare liberă">Intrare liberă</option>
+              <option value="price">Cu plată</option>
+            </select>
+          </div>
+          <div class="form-field" id="f-price-field" hidden>
+            <label for="f-price" class="form-label">Preț *</label>
+            <input id="f-price" type="text" class="admin-input" placeholder="ex. 50 lei" />
           </div>
           <div class="form-field form-span-2">
             <span class="form-label">Galerie foto (apare pe pagina evenimentului)</span>

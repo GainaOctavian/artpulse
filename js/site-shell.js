@@ -147,6 +147,7 @@
 
     state.activeThemeId = theme.id;
     state.isManualTheme = Boolean(opts.manual);
+    state.isLocalTheme = Boolean(opts.local);
 
     // A page about one event wears its colours without changing the visitor's choice.
     if (!opts.local) try {
@@ -175,10 +176,10 @@
     drawArt();
     const statusText = document.getElementById("atmosphere-text");
     if (statusText) {
-      if (!state.isManualTheme && state.nextMajorEvent) {
-        statusText.innerHTML = `Culorile site-ului urmează programul. Acum: <strong>${theme.name}</strong>${esc(t(", pentru {x}.", { x: state.nextMajorEvent.title }))}`;
-      } else if (opts.sourceEvent) {
+      if (opts.sourceEvent) {
         statusText.innerHTML = `Culorile site-ului: <strong>${theme.name}</strong>${esc(t(", pentru {x}.", { x: opts.sourceEvent.title }))}`;
+      } else if (!state.isManualTheme && state.nextMajorEvent) {
+        statusText.innerHTML = `Culorile site-ului urmează programul. Acum: <strong>${theme.name}</strong>${esc(t(", pentru {x}.", { x: state.nextMajorEvent.title }))}`;
       } else {
         statusText.innerHTML = `Culorile site-ului: <strong>${theme.name}</strong>, alese de tine.`;
       }
@@ -422,7 +423,7 @@
 
   async function load(path) {
     const key = `artpulse_${path}`;
-    const fresh = fetch(path, { cache: "no-store" }).then(async (res) => {
+    const fresh = fetch(path, { cache: "no-cache" }).then(async (res) => {
       if (!res.ok) throw new Error(`${path}: ${res.status}`);
       const text = await res.text();
       const data = JSON.parse(text);
@@ -462,21 +463,11 @@
       } catch (_e) {}
     }
 
-    if (!state.site) {
-      try {
-        state.site = await load("data/site.json");
-      } catch (_e) {
-        state.site = { org: { name: "Asociația Artpulse", cif: "49512780" }, links: {}, donations: {}, story: {}, artists: [], partners: [] };
-      }
-    }
-
-    if (!state.events.length) {
-      try {
-        state.events = await load("data/events.json");
-      } catch (_e) {
-        state.events = [];
-      }
-    }
+    // Both at once; one that fails does not take the other with it.
+    [state.site, state.events] = await Promise.all([
+      state.site || load("data/site.json").catch(() => ({ org: { name: "Asociația Artpulse", cif: "49512780" }, links: {}, donations: {}, story: {}, artists: [], partners: [] })),
+      state.events.length ? state.events : load("data/events.json").catch(() => [])
+    ]);
 
     await english;
     if (isEnglish) {
@@ -493,11 +484,15 @@
     const savedMood = readMood();
     // A page made ready in advance can be opened after the visitor chose other colours: make it again.
     if (document.prerendering) document.addEventListener("prerenderingchange", () => { if (readMood() !== savedMood) window.location.reload(); }, { once: true });
-    if (savedMood && THEMES[savedMood]) {
-      applyTheme(savedMood, { manual: true });
-    } else {
-      applyTheme(state.nextMajorEvent ? state.nextMajorEvent.theme : "gradina-vara", { manual: false });
-    }
+    const applyMood = (mood) => {
+      if (mood && THEMES[mood]) applyTheme(mood, { manual: true });
+      else applyTheme(state.nextMajorEvent ? state.nextMajorEvent.theme : "gradina-vara", { manual: false });
+    };
+    applyMood(savedMood);
+    // Back to a page the browser kept as it was: other colours may have been chosen since.
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted && !state.isLocalTheme && (readMood() || "") !== (state.isManualTheme ? state.activeThemeId : "")) applyMood(readMood());
+    });
 
     const cif = state.site && state.site.org && state.site.org.cif;
     if (cif) document.querySelectorAll("[data-cif]").forEach((el) => { el.textContent = cif; });

@@ -24,6 +24,7 @@
   // "instagram.com/artpulse" typed by hand becomes a full address.
   function normalizeUrl(value) {
     const url = String(value || "").trim();
+    if (/^[^\s@:/]+@([\w-]+\.)+[a-z]{2,}$/i.test(url)) return `mailto:${url}`;
     return /^([\w-]+\.)+[a-z]{2,}(\/|$)/i.test(url) ? `https://${url}` : url;
   }
 
@@ -72,7 +73,7 @@
 
   // t("peste {n} zile", { n: 3 })
   function t(text, values) {
-    const found = (lang === "en" && Object.hasOwn(dict, text) && dict[text]) || text;
+    const found = (lang === "en" && Object.prototype.hasOwnProperty.call(dict, text) && dict[text]) || text;
     return values ? found.replace(/\{(\w+)\}/g, (_m, key) => values[key]) : found;
   }
 

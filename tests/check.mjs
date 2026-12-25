@@ -20,6 +20,7 @@ assert.equal(U.safeUrl("https://a.ro/x?y=1"), "https://a.ro/x?y=1");
 assert.equal(U.safeUrl("assets/raport-2025.pdf"), "assets/raport-2025.pdf");
 assert.equal(U.normalizeUrl("instagram.com/artpulse"), "https://instagram.com/artpulse");
 assert.equal(U.normalizeUrl("assets/raport.pdf"), "assets/raport.pdf");
+assert.equal(U.safeUrl(U.normalizeUrl("contact@exemplu.ro")), "mailto:contact@exemplu.ro");
 assert.ok(U.isValidIban("RO49 AAAA 1B31 0075 9384 0000")); // the published example IBAN
 assert.ok(!U.isValidIban("RO49 AAAA 1B31 0075 9384 0001"));
 assert.ok(!U.isValidIban("RO00 XXXX XXXX XXXX XXXX XXXX"));
@@ -49,6 +50,9 @@ for (const theme of Object.values(themes)) {
   assert.equal(draw(), draw());
   assert.doesNotMatch(draw(), /undefined|NaN/, theme.id);
 }
+
+// A ring with one pane is a whole circle: an arc that ends where it starts is not drawn
+assert.equal(globalThis.ArtpulseArt.panes(0, 0, [[10, 1]], 0.3)[0].d, "M10.0 0.0A10 10 0 0 0 -10.0 -0.0A10 10 0 0 0 10.0 0.0Z");
 
 // Data
 const events = JSON.parse(read("data/events.json"));

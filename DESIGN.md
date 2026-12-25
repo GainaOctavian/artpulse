@@ -130,6 +130,8 @@ Color-blocked depth using distinct botanical pastel surfaces (`botanical-mint`, 
 
 Generous, organic rounded corners (`16px` to `28px`) for poster blocks and detail panels, combined with pill-shaped (`9999px`) interactive date markers and filter buttons.
 
+On touch screens the small controls (theme buttons, menu, copy buttons, footer links) are about 44 px tall. Rules that change a colour on `:hover` go inside `@media (hover: hover)`: on touch the colour would stay after the tap. In the footer the chosen theme is the light button, the others are outlines.
+
 ```yaml
 rounded:
   sm: 8px
@@ -183,7 +185,7 @@ Joyful, poetic, and welcoming Romanian. Highlights open-air accessibility, youth
 - **Logo:** the association's own, never redrawn or recoloured. The round emblem (`assets/favicon.svg`) goes in the header and the browser tab; the whole logo (`assets/images/logo-artpulse.webp`) has white letters, so it only goes on dark backgrounds, now in the footer.
 - **Posters:** an event without its own photo gets a generated poster: one big object cut from stained glass on plain paper (botanical: harp or songbird; winter: bell; autumn: violin; opera: mask or fan; recital: grand piano; modern: headphones or microphone). The object is always whole, never cropped, with nothing else around it. A poster always wears its event's colours, whatever the site theme is.
 - **Next event:** the poster hangs in a white mat with the date in a dark band, only on the home page and only for the next event.
-- **Overlap:** a pastel block sits over the edge of a photo or poster (home hero, story, artists, about). One such pair per section.
+- **Overlap:** a pastel block sits over the edge of a photo or poster (home hero, story, artists, about). One such pair per section. Over a drawing the overlap is only a touch (14 px on phones), so the object stays whole.
 - **Dates are the display type:** the day in Rozha One at poster size, the month and year small next to it.
 - **One loud section per page:** the solid primary band is kept for 3,5% support.
 - The theme switcher sits in the footer, so the header belongs to the brand.

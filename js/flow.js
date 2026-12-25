@@ -13,12 +13,12 @@
   // The light mode: a short fade instead of the river, still drawings, nothing loaded in advance. For a slow connection,
   // a weak device, a visitor who saves data or stopped the animations, and for ten minutes after the river did not run smoothly.
   const SLOW = "artpulse_slow_until_v1";
-  const kept = (store, key) => { try { return store.getItem(key); } catch (_e) { return null; } };
+  const kept = (store, key) => { try { return window[store].getItem(key); } catch (_e) { return null; } };
   const net = navigator.connection || {};
   const slowNet = Boolean(net.saveData || /2g|3g/.test(net.effectiveType));
-  const stopped = () => kept(localStorage, "artpulse_decor_off_v1") === "1"; // the footer button, js/decor.js
+  const stopped = () => kept("localStorage", "artpulse_decor_off_v1") === "1"; // the footer button, js/decor.js
   const asked = new URLSearchParams(location.search).get("light"); // ?light=1 or ?light=0, to look at both
-  const light = asked ? asked === "1" : slowNet || navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2 || Number(kept(sessionStorage, SLOW)) > Date.now();
+  const light = asked ? asked === "1" : slowNet || navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2 || Number(kept("sessionStorage", SLOW)) > Date.now();
   root.classList.toggle("is-light", light || stopped());
 
   /** Counts the frames of a river; under 30 a second the device has better things to do. */
@@ -56,8 +56,12 @@
     water.innerHTML = "<i></i>".repeat(5);
     root.append(water);
     root.dataset.flow = way;
+    const hurry = () => transition.skipTransition(); // the page under the water does not get clicks
+    addEventListener("pointerdown", hurry, { once: true });
     transition.finished.catch(() => {}).then(() => {
+      removeEventListener("pointerdown", hurry);
       water.remove();
+      if (document.querySelector(".river")) return; // a newer river is already running
       delete root.dataset.flow;
       root.classList.remove("is-landing");
     });

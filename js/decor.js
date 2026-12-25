@@ -112,7 +112,8 @@
   /* ---------- Sound: short recordings from assets/sounds (sources in CREDITS.txt)---------- */
   const SOUNDS = new URL("../assets/sounds/", document.currentScript.src);
   // All files are equally loud. No compressor here: the browser's one makes quiet sounds loud again.
-  const VOLUME = 0.17;
+  // The small speaker of a phone needs more to be heard at all.
+  const VOLUME = matchMedia("(pointer: coarse)").matches ? 0.4 : 0.17;
   const files = {}, ringing = [];
   let ac, out;
 
@@ -127,9 +128,11 @@
       out.gain.value = VOLUME;
       out.connect(ac.destination);
     }
-    if (ac.state === "suspended") ac.resume();
+    wake();
     return ac;
   }
+  /** Sound stops by itself too: an iPhone calls it "interrupted" after a call or a locked screen. */
+  const wake = () => { if (ac && ac.state !== "running") ac.resume().catch(() => {}); };
 
   const load = (file) => files[file] || (files[file] = fetch(new URL(`${file}.mp3`, SOUNDS))
     .then((res) => { if (!res.ok) throw new Error(res.status); return res.arrayBuffer(); })
@@ -432,10 +435,12 @@
       if (e.pointerType === "mouse") press(el, e); else waiting = [el, e];
     });
     zone.addEventListener("pointermove", (e) => {
-      if (waiting && Math.hypot(e.clientX - waiting[1].clientX, e.clientY - waiting[1].clientY) > 4) { press(...waiting); waiting = null; }
+      // Sideways, and more than a thumb trembles while it scrolls. Before the first tap the browser keeps notes back and then plays them all at once: none here.
+      if (waiting && Math.abs(e.clientX - waiting[1].clientX) > Math.max(10, Math.abs(e.clientY - waiting[1].clientY)) && navigator.userActivation?.hasBeenActive !== false) { press(...waiting); waiting = null; }
       if (drag) { if (drag.move) drag.move(e); } else if (!waiting) hover(zone, e);
     });
-    zone.addEventListener("pointerup", () => { if (waiting) press(...waiting); end(); if (ac) ac.resume(); });
+    zone.addEventListener("pointerup", () => { if (waiting) press(...waiting); end(); wake(); });
+    zone.addEventListener("touchend", wake); // some versions of Safari allow sound only here
     zone.addEventListener("pointercancel", end);
     zone.addEventListener("pointerleave", () => zone.querySelectorAll('[data-a="bar"]').forEach((bar) => { bar.style.scale = ""; }));
   }
@@ -453,6 +458,12 @@
     el.innerHTML = html;
     parent.appendChild(el);
     live.observe(el);
+    // Panes cut off by the edge of the window must not shine: Chrome animates those on the main thread, all the time.
+    const box = el.getBoundingClientRect();
+    [...el.querySelectorAll(".d-shine")].filter((pane) => {
+      const r = pane.getBoundingClientRect();
+      return r.right < box.left || r.left > box.right || r.bottom < box.top || r.top > box.bottom;
+    }).forEach((pane) => pane.classList.remove("d-shine"));
     play(el);
   }
 

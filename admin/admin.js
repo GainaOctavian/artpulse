@@ -259,7 +259,7 @@
     document.getElementById("upload-label").textContent = "Încarcă poză nouă (.jpg / .png / .webp)";
 
     document.getElementById("f-status").value = ev.status || "";
-    document.getElementById("f-price").value = ev.price || "";
+    showPrice(ev.price);
     document.getElementById("f-facebook").value = ev.facebookUrl || "";
     gallery = [...(ev.gallery || [])];
     renderThumbs("f-gallery", gallery, "event-form");
@@ -301,6 +301,23 @@
     });
   }
 
+  // One text in the data ("Intrare liberă" or "50 lei"), a choice in the form.
+  function showPrice(price) {
+    const entry = document.getElementById("f-entry");
+    entry.value = !price || price === "Intrare liberă" ? price || "" : "price";
+    document.getElementById("f-price").value = entry.value === "price" ? price : "";
+    syncPrice();
+  }
+  function syncPrice() {
+    const paid = document.getElementById("f-entry").value === "price";
+    document.getElementById("f-price-field").hidden = !paid;
+    document.getElementById("f-price").required = paid;
+  }
+  function readPrice() {
+    const entry = document.getElementById("f-entry").value;
+    return entry === "price" ? document.getElementById("f-price").value.trim() : entry;
+  }
+
   function startNewEvent() {
     dirtyForms.delete("event-form");
     selectedEventId = null;
@@ -328,7 +345,8 @@
     document.getElementById("f-image").value = "assets/images/hero-gradina.jpg";
     document.getElementById("f-link").value = "";
     document.getElementById("f-status").value = "";
-    document.getElementById("f-price").value = "";
+    showPrice("");
+    document.getElementById("f-facebook").value = "";
     gallery = [];
     renderThumbs("f-gallery", gallery, "event-form");
 
@@ -370,7 +388,7 @@
     });
     if (endVal) obj.endDate = endVal;
     else delete obj.endDate;
-    const optional = { facebookUrl: facebookUrl(document.getElementById("f-facebook").value), status: document.getElementById("f-status").value, price: document.getElementById("f-price").value.trim(), gallery: gallery.length ? [...gallery] : "" };
+    const optional = { facebookUrl: facebookUrl(document.getElementById("f-facebook").value), status: document.getElementById("f-status").value, price: readPrice(), gallery: gallery.length ? [...gallery] : "" };
     for (const [key, value] of Object.entries(optional)) {
       if (value) obj[key] = value;
       else delete obj[key];
@@ -709,6 +727,14 @@
         return;
       }
 
+      // A new photo waits in this tab only: closing it loses the photo, but the draft still asks for it.
+      const published = remote.events + remote.site;
+      for (const path of new Set((mine.events + mine.site).match(/assets\/images\/[^"]+/g) || [])) {
+        if (pendingImages[path] || published.includes(path) || (await gh(cfg, `contents/${path}?ref=${head}`))) continue;
+        const owner = events.find((ev) => JSON.stringify(ev).includes(path));
+        throw new Error(`fotografia ${owner ? `de la „${owner.title}”` : path.split("/").pop()} s-a pierdut la închiderea paginii. Încarc-o din nou, salvează, apoi publică.`);
+      }
+
       const files = [];
       const addText = (path, content) => files.push({ path, mode: "100644", type: "blob", content });
       const addImage = async (path, base64) => {
@@ -812,6 +838,7 @@
       if (ok) showToast("Eveniment salvat în draft!");
     });
 
+    document.getElementById("f-entry").addEventListener("change", syncPrice);
     document.getElementById("f-date").addEventListener("input", (e) => {
       document.getElementById("f-end-date").min = e.target.value;
     });
