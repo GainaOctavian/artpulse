@@ -1,7 +1,7 @@
 Sunetele site-ului Artpulse / Sound credits
 
-Toate înregistrările au fost tăiate, egalizate ca volum și comprimate.
-All recordings were trimmed, levelled and compressed.
+Toate sunetele au fost tăiate, egalizate ca volum și comprimate.
+All sounds were trimmed, levelled and compressed.
 
 piano-*, harp-*, chime-*
   Steinway B, concert harp and hand chimes of the Versilian Community Sample Library
@@ -9,19 +9,23 @@ piano-*, harp-*, chime-*
   https://github.com/sgossner/VCSL, https://github.com/sgossner/VSCO-2-CE
 
 applause
-  Mixed from single hand claps of Body Percussion. CC0 1.0
-  https://github.com/sfzinstruments/body_percussion
+  "Applause 2" by Sandermotions, recorded in De Doelen, Rotterdam. CC0 1.0
+  https://freesound.org/people/Sandermotions/sounds/277021/
 
 oo-*
-  Choir samples derived from VocalSet (Wilkins, Seetharaman, Wahl, Pardo 2018), CC BY 4.0,
-  https://doi.org/10.5281/zenodo.1442513 - epic-choir by thepok, https://github.com/thepok/epic-choir
+  Solo voice (singer f9) from VocalSet 1.2 (Wilkins, Seetharaman, Wahl, Pardo 2018), CC BY 4.0,
+  https://doi.org/10.5281/zenodo.1442513 - cut, retuned, hall reverb added
 
 rhodes-*
   jRhodes3d (1977 Rhodes Mark I Stage 73) by Jeff Learman, CC BY 4.0
   https://github.com/sfzinstruments/jlearman.jRhodes3d
 
-leaves-*, snow-*, cloth-*
+leaves-*, cloth-*
   "Oculus Audio Pack 01" by Oculus VR, LLC
   (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0.
+
+snow-*
+  Generate cu / generated with MOSS-SoundEffect v2.0 (OpenMOSS, Apache-2.0)
+  https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0
 
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/

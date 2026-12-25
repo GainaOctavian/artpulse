@@ -142,7 +142,7 @@
     const { dateParts } = root.ArtpulseUtils;
     const v = theme.vars;
     // Text drawn before the fonts are ready would use a fallback font.
-    await Promise.all(['100px "Instrument Serif"', '500 30px Poppins'].map((f) => document.fonts.load(f, "Aăâîșț")));
+    await Promise.all(['100px "Rozha One"', '500 30px Poppins'].map((f) => document.fonts.load(f, "Aăâîșț")));
     const canvas = document.createElement("canvas");
     canvas.width = 1200;
     canvas.height = 630;
@@ -157,16 +157,16 @@
 
     ctx.fillStyle = v["--on-primary"];
     const date = dateParts(ev);
-    ctx.font = '170px "Instrument Serif"';
+    ctx.font = '150px "Rozha One"';
     ctx.fillText(date.big, 590, 190);
     ctx.font = "500 32px Poppins";
     ctx.fillText(date.small, 596, 246);
 
     // Largest title size that fits on the free space.
     let lines;
-    let size = 72;
-    for (; size >= 36; size -= 4) {
-      ctx.font = `${size}px "Instrument Serif"`;
+    let size = 62;
+    for (; size >= 32; size -= 4) {
+      ctx.font = `${size}px "Rozha One"`;
       lines = [""];
       for (const word of ev.title.split(" ")) {
         const next = `${lines[lines.length - 1]} ${word}`.trim();

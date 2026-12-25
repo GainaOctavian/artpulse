@@ -9,14 +9,30 @@
   // Fixed pseudo-random value in 0..1, so a scene always looks the same.
   const rnd = (i, k = 1) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
   const { t } = window.ArtpulseUtils;
-  const RED = "#a51d33", WINE = "#7f1528", GOLD = "#d9a94e";
+  const RED = "#a51d33", GOLD = "#d9a94e";
   const LEAF = "M0 0C46 -40 46 -120 0 -170C-46 -120 -46 -40 0 0Z";
+  const MAPLE = "M0 6L-5 -34L-52 -24L-44 -46L-88 -84L-68 -90L-76 -122L-44 -112L-36 -126L-22 -100L-26 -150L-12 -140L0 -176L12 -140L26 -150L22 -100L36 -126L44 -112L76 -122L68 -90L88 -84L44 -46L52 -24L5 -34Z";
   const AUTUMN = ["#d9822b", "#b5482a", "#e8b04a", "#7d8a3c", "#8f4422"];
 
-  const leaf = (x, y, s, rot, fill, vein) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="${LEAF}" fill="${fill}"/>${vein ? `<path d="M0 12V-140M0 -50L-22 -74M0 -50L22 -74M0 -88L-16 -108M0 -88L16 -108" stroke="${vein}" stroke-width="6" fill="none"/>` : ""}</g>`;
+  /**
+   * Stained glass, like the association's emblem: rings around (x, y), cut into panes with the paper showing between them.
+   * rings: [outer radius, number of panes, [colours]], from the centre outwards. Each pane plays a note of the theme.
+   */
+  function glass(x, y, rings, turn = 0.3) {
+    const at = (radius, angle) => `${(x + radius * Math.cos(angle)).toFixed(1)} ${(y - radius * Math.sin(angle)).toFixed(1)}`;
+    let inner = 0;
+    return `<g stroke="var(--surface)" stroke-width="4.5" stroke-linejoin="round">${rings.map(([outer, n, colours], k) => {
+      const from = inner, step = Math.PI * 2 / n;
+      inner = outer;
+      return many(n, (i) => { const a = turn + k * 0.47 + i * step, b = a + step;
+        return `<path data-a="pane" data-n="${(k * 2 + i) % 5}"${rnd(i, k) > 0.7 ? ` class="d-shine" style="--d:${-rnd(i, k + 5) * 9}s"` : ""} fill="${colours[i % colours.length]}" d="M${at(outer, a)}A${outer} ${outer} 0 0 0 ${at(outer, b)}L${at(from, b)}A${from} ${from} 0 0 1 ${at(from, a)}Z"/>`; });
+    }).join("")}</g>`;
+  }
+
+  const leaf = (x, y, s, rot, fill, vein, shape = LEAF) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="${shape}" fill="${fill}"/>${vein ? `<path d="M0 12V-140M0 -50L-22 -74M0 -50L22 -74M0 -88L-16 -108M0 -88L16 -108" stroke="${vein}" stroke-width="6" fill="none"/>` : ""}</g>`;
   const plant = (x, y, s, fill, n, d) => `<g data-a="plant" data-x="${x}" data-c="${fill}" transform="translate(${x} ${y}) scale(${s})"><path d="M-70 0V${-90 - n * 82}H70V0Z" fill="transparent"/><g class="d-grow" style="--d:${d}s"><g class="d-sway" style="--t:${4 + n % 3}s;--d:${-d * 3}s"><path d="M0 0V${-60 - n * 82}" stroke="${fill}" stroke-width="9"/>`
     + many(n, (i) => leaf(0, -60 - i * 82, 1 - i * .07, i % 2 ? 52 : -52, fill)) + leaf(0, -40 - n * 82, .7, 0, fill) + `</g></g></g>`;
-  const loose = (x, y, s, rot, fill) => `<g transform="translate(${x} ${y})"><g data-a="leaf" data-x="${x}">${leaf(0, 0, s, rot, fill, "#fdf3e0aa")}</g></g>`;
+  const loose = (x, y, s, rot, fill) => `<g transform="translate(${x} ${y})"><g data-a="leaf" data-x="${x}">${leaf(0, 0, s, rot, fill, "#fdf3e0aa", Math.round(x) % 3 ? MAPLE : LEAF)}</g></g>`;
   const note = (flag, fill) => `<ellipse cx="8" cy="34" rx="8" ry="6" transform="rotate(-20 8 34)" fill="${fill}"/><path d="M15 32V2${flag ? "C17 10 24 11 21 20" : ""}" stroke="${fill}" stroke-width="2.4" fill="none"/>`;
   const sheet = `<path d="M0 3Q32 -5 64 3V84Q32 76 0 84Z" fill="#fffaf0" stroke="#d3c6b8" stroke-width="1"/><g stroke="#52463c" stroke-width=".8">${many(15, (i) => `<path d="M7 ${13 + Math.floor(i / 5) * 21 + i % 5 * 3}H57"/>`)}</g><g fill="#3b2f27">${many(12, (i) => `<ellipse cx="${12 + i % 4 * 13}" cy="${15 + Math.floor(i / 4) * 21 + i * 5 % 4 * 3}" rx="2.6" ry="2"/>`)}</g>`;
 
@@ -24,43 +40,54 @@
   const white = (i, base) => base + 12 * Math.floor(i / 7) + [0, 2, 4, 5, 7, 9, 11][i % 7];
   const black = (x, y, w, h, n) => `<g data-a="key" data-n="${n}" class="d-press" style="animation:none"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="var(--on-surface)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#e7a24f" class="d-lit" style="animation:none"/></g>`;
 
-  // Corner: a 400 x 280 picture whose bottom edge stands on the headline block.
+  // Corner: a window of 400 x 280, cropped at the top when the headline is tall, so what matters stays below y = 90.
+  // The headline block covers what is under 280.
   const CORNER = {
     "opera-lirica": () => {
-      const folds = (x) => many(6, (i) => `<path d="M${x + i * 28} 0h28.5V282h-28.5z" fill="${i % 2 ? RED : WINE}"/>`) + `<path d="M${x} 262h168v7h-168z" fill="${GOLD}"/>`;
-      return `<defs><clipPath id="d-arch"><path d="M34 280V120Q34 14 200 14T366 120V280Z"/></clipPath></defs><g clip-path="url(#d-arch)"><path d="M0 0H400V280H0Z" fill="var(--block-lavender)"/>`
-        + `<path class="d-fade" style="--d:2.2s" d="M184 0H216L292 266H108Z" fill="var(--block-cream)"/><ellipse cx="200" cy="268" rx="120" ry="17" fill="var(--secondary)"/>`
-        + `<g data-a="diva"><g class="d-sway" style="--t:3.4s"><path d="M187 142Q168 136 158 108M213 142Q236 146 246 122" stroke="#e9bfa3" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M195 118h10v22h-10z" fill="#e9bfa3"/><circle cx="200" cy="113" r="12" fill="#e9bfa3"/><path d="M187 113C185 94 215 92 214 112C206 100 196 101 187 113Z" fill="#3a1c1c"/><circle cx="207" cy="95" r="7" fill="#3a1c1c"/><path d="M185 138Q200 148 215 138C213 152 211 160 212 172C216 206 236 242 254 268Q200 280 146 268C164 242 184 206 188 172C189 160 187 152 185 138Z" fill="var(--tertiary)"/><path d="M188 172H212L213 179H187Z" fill="${GOLD}"/></g></g>`
-        + `<g class="d-open-l" data-a="curtain">${folds(32)}</g><g class="d-open-r" data-a="curtain">${folds(200)}</g><g class="no-touch">`
-        + many(5, (i) => { const x = 30 + i * 68; return `<path d="M${x} 0V66Q${x + 34} 112 ${x + 68} 66V0Z" fill="${GOLD}"/><path d="M${x} 0V60Q${x + 34} 104 ${x + 68} 60V0Z" fill="${i % 2 ? WINE : RED}"/>`; }) + `</g></g>`;
+      const folds = (x) => many(7, (i) => `<path d="M${x + i * 28.6} 0h29.4V326h-29.4z" fill="url(#d-fold)"/>`) + `<path d="M${x} 254h200v3h-200zM${x} 261h200v10h-200z" fill="${GOLD}"/>`;
+      const curtain = (side, x) => `<g class="d-open-${side}" data-a="curtain">${folds(x)}</g>`;
+      return `<defs><linearGradient id="d-fold"><stop stop-color="#5c0f1f"/><stop offset=".3" stop-color="${RED}"/><stop offset=".52" stop-color="#cf4256"/><stop offset=".75" stop-color="${RED}"/><stop offset="1" stop-color="#6d1325"/></linearGradient></defs>`
+        + glass(200, 262, [[78, 5, ["#fbe6b8", "#f8dc9f"]], [122, 9, ["#eebf6c", "#f3cd86", "#e9b25a"]], [172, 11, ["#d98a62", "#cf7358", "#e29b72"]], [230, 13, ["#b23a4c", "#c4505c", "#9e2b42"]], [310, 15, ["#7a2446", "#8c2f50", "#652043"]], [460, 17, ["#4a1d42", "#3c1838"]]])
+        + `<path d="M0 262H400V326H0Z" fill="#5a2a2c" stroke="var(--surface)" stroke-width="4.5"/>`
+        + `<g data-a="diva"><path d="M120 80H280V280H120Z" fill="transparent"/><g class="d-sway" style="--t:3.4s"><path d="M186 150Q160 142 150 104M214 150Q244 158 256 126" stroke="#f0c9ae" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M194 122h12v24h-12z" fill="#dfb196"/><ellipse cx="200" cy="114" rx="13" ry="15" fill="#f0c9ae"/><path d="M185 118C178 88 222 86 215 118C210 104 194 100 185 118Z" fill="#2d1420"/><circle cx="207" cy="91" r="9" fill="#2d1420"/>`
+        + `<path d="M183 146Q200 158 217 146C214 162 212 172 213 184H187C188 172 186 162 183 146Z" fill="#4e3d7a"/><path d="M187 184C184 214 164 246 134 274Q166 284 188 281L198 184Z" fill="#3a2c60"/><path d="M198 184L188 281Q204 284 222 281L208 184Z" fill="#6a56a0"/><path d="M208 184L222 281Q246 283 268 273C236 246 216 214 213 184Z" fill="#4e3d7a"/><path d="M185 180H215L216 189H184Z" fill="${GOLD}"/></g></g>`
+        + curtain("l", 0) + curtain("r", 200);
     },
     "recital-cameral": () => {
-      const n = 12, w = 380 / n, order = [0, 4, 7, 2, 9, 5, 11, 6, 3, 8, 1, 10];
-      return many(5, (i) => `<g transform="translate(${46 + i * 66} 116)"><g class="d-rise" style="--t:7s;--d:${.6 + i * 1.1}s">${note(i % 2, i % 2 ? "var(--secondary)" : "var(--on-surface)")}</g></g>`)
-        + `<path d="M4 160Q4 150 14 150H386Q396 150 396 160V280H4Z" fill="var(--on-surface)"/><path d="M10 162H390V167H10Z" fill="var(--secondary)"/>`
-        + many(n, (i) => { const st = `style="--t:7s;--d:${.5 + order.indexOf(i) * .5}s"`, k = `<path d="M${10 + i * w + .8} 167h${w - 1.6}V270q0 6 -6 6h${13.6 - w}q-6 0 -6 -6z"`; return `<g class="d-press" data-a="key" data-n="${white(i, 60)}" ${st}>${k} fill="#fffdf7"/>${k} fill="#e7a24f" class="d-lit" ${st}/></g>`; })
-        + many(n - 1, (i) => [2, 6].includes(i % 7) ? "" : black(10 + (i + .7) * w, 167, w * .6, 66, white(i, 60) + 1));
+      const n = 10, w = 40, order = [0, 4, 7, 2, 9, 5, 6, 3, 8, 1];
+      return glass(200, 172, [[34, 1, ["#8c2f39"]], [70, 9, ["#f5ead0", "#ecdcb8"]], [108, 11, ["#d8b877", "#e4c98f", "#c9a45f"]], [150, 13, ["#a8434a", "#8c2f39", "#b9595c"]], [200, 15, ["#f0e2c4", "#e2cfa6", "#d3bb8a"]], [262, 17, ["#6b2b3a", "#7d3341", "#5b2433"]], [420, 19, ["#2a2630", "#3b3543"]]], 0.12)
+        + many(4, (i) => `<g transform="translate(${52 + i * 88} 140)"><g class="d-rise" style="--t:8s;--d:${0.6 + i * 1.4}s">${note(i % 2, "#fffdf7")}</g></g>`)
+        + `<path d="M0 160H400V326H0Z" fill="#1c1a1f"/><path d="M0 171H400V176H0Z" fill="#a8343f"/>`
+        + many(n, (i) => { const st = `style="--t:7s;--d:${0.5 + order.indexOf(i) * 0.6}s"`, k = `<path d="M${i * w + 1} 177h${w - 2}V326h${2 - w}z"`; return `<g class="d-press" data-a="key" data-n="${white(i, 60)}" ${st}>${k} fill="${i % 2 ? "#fffdf7" : "#fbf5e6"}"/>${k} fill="#e7a24f" class="d-lit" ${st}/></g>`; })
+        + many(n - 1, (i) => [2, 6].includes(i % 7) ? "" : black((i + 0.7) * w, 177, w * 0.6, 58, white(i, 60) + 1));
     },
     "gradina-vara": () => {
-      const wire = (y0, sag, n, o) => { const y = (t) => y0 + 4 * sag * t * (1 - t); return `<path d="M-200 ${y0}Q100 ${y0 + sag * 2} 400 ${y0}" fill="none" stroke="var(--on-surface)" stroke-width="2"/>`
-        + many(n, (i) => { const t = (i + .5) / n, x = -200 + t * 600; return `<g data-a="bulb" data-n="${74 + [0, 2, 4, 7, 9][i % 5]}" transform="translate(${x} ${y(t)})"><circle cy="16" r="17" fill="transparent"/><path d="M0 0v8" stroke="var(--on-surface)" stroke-width="5"/><circle cy="16" r="26" fill="url(#d-halo)" class="d-glow" style="--d:${o + i * .22}s"/><circle cy="16" r="7.5" fill="#f3c04f" class="bulb"/></g>`; }); };
-      return `<defs><radialGradient id="d-halo"><stop stop-color="#ffcf5c" stop-opacity=".75"/><stop offset="1" stop-color="#ffcf5c" stop-opacity="0"/></radialGradient></defs>`
-        + wire(14, 52, 13, 0) + wire(-8, 26, 11, 1) + plant(70, 284, .2, "var(--primary)", 6, .2) + plant(122, 284, .14, "var(--tertiary)", 5, .5) + plant(310, 284, .24, "var(--primary)", 5, .35) + plant(256, 284, .15, "var(--secondary)", 5, .7) + plant(352, 284, .13, "var(--tertiary)", 5, .9);
+      const wire = (y0, sag, n, o) => { const y = (t) => y0 + 4 * sag * t * (1 - t); return `<path d="M-10 ${y0}Q200 ${y0 + sag * 2} 410 ${y0}" fill="none" stroke="#2b3a30" stroke-width="2.4"/>`
+        + many(n, (i) => { const t = (i + .5) / n, x = -10 + t * 420; return `<g data-a="bulb" data-n="${74 + [0, 2, 4, 7, 9][i % 5]}" transform="translate(${x} ${y(t)})"><circle cy="17" r="20" fill="transparent"/><path d="M0 0v8" stroke="#2b3a30" stroke-width="6"/><circle cy="18" r="30" fill="url(#d-halo)" class="d-glow" style="--d:${o + i * .3}s"/><circle cy="18" r="9.5" fill="#ffe08a" class="bulb"/></g>`; }); };
+      return `<defs><radialGradient id="d-halo"><stop stop-color="#fff0b8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient></defs>`
+        + glass(272, 256, [[52, 1, ["#fff0c2"]], [92, 9, ["#fbd27c", "#f8c566"]], [138, 11, ["#f4a76a", "#f6b67f", "#ef9a63"]], [190, 13, ["#e98a7c", "#ee9c8b", "#e07c74"]], [252, 15, ["#b98bb8", "#c59cc2", "#a97cad"]], [330, 17, ["#7f86bf", "#8f97ca", "#7078b2"]], [500, 19, ["#56689f", "#64769f", "#4a5b90"]]])
+        + `<g stroke="var(--surface)" stroke-width="4.5"><path d="M-6 244Q90 196 214 246T410 232V330H-6Z" fill="#5f9a68"/><path d="M-6 268Q120 236 236 266T410 256V330H-6Z" fill="#376847"/></g>`
+        + wire(88, 26, 7, 0)
+        + plant(48, 290, .3, "#23492f", 5, .2) + plant(104, 290, .2, "#64568A", 5, .5) + plant(346, 290, .33, "#23492f", 4, .35) + plant(300, 290, .18, "#b4532f", 5, .7) + plant(152, 290, .15, "#b4532f", 4, .9);
     },
-    "toamna-fest": () => `<g stroke="var(--on-surface)" stroke-width="5" stroke-linecap="round"><path d="M200 150V244M200 236L160 278M200 236L240 278M200 236V278"/></g>`
-      + `<g class="d-sway" data-a="stand" style="--t:4s"><path d="M112 152H288L280 164H120Z" fill="var(--on-surface)"/><g transform="translate(118 58) scale(1.27 1.1)">${sheet}</g><g transform="translate(201 58) scale(1.27 1.1)">${sheet}</g></g>`
-      + many(13, (i) => loose(24 + i * 30, 284, .13 + rnd(i) * .07, rnd(i, 2) * 180 - 90, AUTUMN[i % 5]))
-      + many(8, (i) => `<g transform="translate(${20 + i * 53} -10)"><g class="d-fall" style="--t:${8 + i * 3 % 5}s;--d:${-i * 1.7}s;--dx:-50px;--dy:280px"><g class="d-turn" data-a="pop">${leaf(0, 0, .15 + rnd(i, 3) * .07, 0, AUTUMN[i * 2 % 5], "#fdf3e0aa")}</g></g></g>`),
+    "toamna-fest": () => glass(96, 270, [[60, 7, ["#ffe6a8", "#fbd98c"]], [108, 9, ["#f2b854", "#eda93f", "#f6c875"]], [160, 11, ["#dd8a36", "#e59a4a", "#cf7628"]], [218, 13, ["#bb5230", "#c9643c", "#a84526"]], [284, 15, ["#8f9446", "#7d8a3c", "#a3a65a"]], [360, 17, ["#8f4422", "#a2532c"]], [520, 19, ["#5c3350", "#6e4a75"]]])
+      + `<path d="M-6 262Q110 238 220 262T410 254V330H-6Z" fill="#6b3218" stroke="var(--surface)" stroke-width="4.5"/>`
+      + `<g stroke="#221a16" stroke-width="7" stroke-linecap="round"><path d="M230 190V262M230 238L186 286M230 238L274 286"/></g>`
+      + `<g class="d-sway" data-a="stand" style="--t:4s"><path d="M124 190H336L326 204H134Z" fill="#221a16"/><g transform="translate(132 84) scale(1.53 1.26)">${sheet}</g><g transform="translate(231 84) scale(1.53 1.26)">${sheet}</g></g>`
+      + many(15, (i) => loose(10 + i * 27, 292, .2 + rnd(i) * .09, rnd(i, 2) * 150 - 75, AUTUMN[i % 5]))
+      + many(6, (i) => `<g transform="translate(${40 + i * 70} 60)"><g class="d-fall" style="--t:${9 + i * 3 % 5}s;--d:${-i * 1.9}s;--dx:-50px;--dy:210px"><g class="d-turn" data-a="pop">${leaf(0, 0, .19 + rnd(i, 3) * .08, 0, AUTUMN[i * 2 % 5], "#fdf3e0aa", i % 2 ? MAPLE : LEAF)}</g></g></g>`),
     "iarna-colinde": () => {
-      const bell = (x, y, s, d, rib, n) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="d-ring" data-a="bell" data-n="${n}" style="--d:${d}s"><path d="M50 ${(20 - y) / s}V112" stroke="${rib}" stroke-width="5"/><circle cx="50" cy="205" r="10" fill="#7a5418"/><path d="M50 108C76 108 78 134 80 158C82 180 88 188 96 197H4C12 188 18 180 20 158C22 134 24 108 50 108Z" fill="${GOLD}"/><path d="M4 197H96V204Q50 212 4 204Z" fill="#a87726"/><path d="M34 124C28 138 30 160 24 178" stroke="#fff3cf" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M50 112C20 84 8 104 14 116S38 122 50 112C80 84 92 104 86 116S62 122 50 112L34 146M50 112L66 146" fill="${rib}" stroke="${rib}" stroke-width="7" stroke-linejoin="round"/></g></g>`;
-      const fir = many(66, (i) => { const t = i / 65, x = 6 + t * 388, y = 12 + 48 * t * (1 - t), end = Math.min(1, 6 * t + .3, 6 * (1 - t) + .3), l = (15 + rnd(i) * 9) * end; return `<path d="M${x} ${y}l${-l * .7} ${-l * .6}M${x} ${y}l${-l * .7} ${l * .8}" stroke="${i % 3 ? "#2f6b4f" : "#4d8a69"}"/>`; });
-      return `<path data-a="snow" d="M4 284Q50 238 118 252T236 250T396 284Z" fill="#cfe0ee"/>` + bell(40, -40, .95, .2, "var(--secondary)", 79) + bell(142, -24, 1.2, .6, "var(--primary)", 72) + bell(282, -50, .9, 1, "var(--secondary)", 84)
-        + `<g class="no-touch"><path d="M4 12Q200 36 396 12" stroke="#6b4a2f" stroke-width="4" stroke-linecap="round" fill="none"/><g stroke-width="3.4" stroke-linecap="round">${fir}</g>${many(7, (i) => `<ellipse cx="${36 + i * 55}" cy="${9 + 12 * Math.sin((i + .5) / 7 * Math.PI)}" rx="${13 + rnd(i) * 9}" ry="4.5" fill="#dcebf7"/>`)}</g>`
-        + many(16, (i) => `<g transform="translate(${rnd(i) * 400} -10)"><circle r="${2 + rnd(i, 2) * 3}" fill="${i % 3 ? "#a9c6dd" : "var(--primary)"}" class="d-fall no-touch" style="--t:${7 + rnd(i, 3) * 6}s;--d:${-rnd(i, 4) * 12}s;--dx:${rnd(i, 5) * 40 - 20}px;--dy:276px"/></g>`);
+      const bell = (x, y, s, d, rib, n) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="d-ring" data-a="bell" data-n="${n}" style="--d:${d}s"><path d="M50 ${(104 - y) / s}V112" stroke="${rib}" stroke-width="6"/><circle cx="50" cy="205" r="10" fill="#7a5418"/><path d="M50 108C76 108 78 134 80 158C82 180 88 188 96 197H4C12 188 18 180 20 158C22 134 24 108 50 108Z" fill="#e0ab4a"/><path d="M50 108C76 108 78 134 80 158C82 180 88 188 96 197H62C66 160 64 128 50 108Z" fill="#b97f2c"/><path d="M4 197H96V205Q50 214 4 205Z" fill="#8f5f1f"/><path d="M34 124C28 138 30 160 24 178" stroke="#fff3cf" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M50 112C20 84 8 104 14 116S38 122 50 112C80 84 92 104 86 116S62 122 50 112L34 146M50 112L66 146" fill="${rib}" stroke="${rib}" stroke-width="7" stroke-linejoin="round"/></g></g>`;
+      const fir = many(74, (i) => { const t = i / 73, x = -8 + t * 416, y = 92 + 52 * t * (1 - t), l = 17 + rnd(i) * 11; return `<path d="M${x} ${y}l${-l * .7} ${-l * .6}M${x} ${y}l${-l * .7} ${l * .8}" stroke="${["#6fa88a", "#3f7d5f", "#538f70"][i % 3]}"/>`; });
+      return glass(318, 176, [[30, 1, ["#fff3cf"]], [62, 7, ["#8fb9c9", "#a4c8d5"]], [104, 9, ["#5c91a6", "#6b9fb2", "#4f8398"]], [156, 11, ["#3c6f85", "#467b91", "#336277"]], [218, 13, ["#2c566a", "#345f73", "#3e4a78"]], [290, 15, ["#214556", "#284e60", "#2f3a66"]], [480, 19, ["#173442", "#1c3c4c"]]])
+        + `<g stroke="var(--surface)" stroke-width="4.5"><path data-a="snow" d="M-6 256Q70 214 168 250T410 236V330H-6Z" fill="#c3dbea"/><path data-a="snow" d="M-6 276Q130 244 250 270T410 262V330H-6Z" fill="#eef6fb"/></g>`
+        + bell(34, 48, .82, .2, "#b8485f", 79) + bell(140, 46, 1.02, .6, "#e9f2f7", 72) + bell(280, 50, .74, 1, "#b8485f", 84)
+        + `<g class="no-touch"><path d="M-8 92Q200 118 408 92" stroke="#5a3d28" stroke-width="5" fill="none"/><g stroke-width="4" stroke-linecap="round">${fir}</g>${many(6, (i) => `<ellipse cx="${30 + i * 68}" cy="${90 + 12 * Math.sin((i + .5) / 6 * Math.PI)}" rx="${17 + rnd(i) * 11}" ry="5.5" fill="#f4fafd"/>`)}</g>`
+        + many(20, (i) => `<g transform="translate(${rnd(i) * 400} 0)"><circle r="${2 + rnd(i, 2) * 3}" fill="#fff" class="d-fall no-touch" style="--t:${8 + rnd(i, 3) * 6}s;--d:${-rnd(i, 4) * 12}s;--dx:${rnd(i, 5) * 40 - 20}px;--dy:276px"/></g>`);
     },
-    "cyber-modern": () => many(3, (i) => `<circle cx="200" cy="262" r="185" fill="none" stroke="${["var(--secondary)", "var(--primary)", "var(--tertiary)"][i]}" stroke-width="3" class="d-wave no-touch" style="--d:${i * 1.5}s"/>`)
-      + `<g data-a="vinyl"><g class="d-spin"><circle cx="200" cy="262" r="176" fill="var(--on-surface)"/>${many(6, (i) => `<circle cx="200" cy="262" r="${86 + i * 15}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.5"/>`)}<path d="M200 262L130 104A173 173 0 0 1 178 90ZM200 262L270 420A173 173 0 0 1 222 434Z" fill="#fff" fill-opacity=".13"/><circle cx="200" cy="262" r="66" fill="var(--secondary)"/><path d="M200 262L200 196A66 66 0 0 1 266 262ZM200 262L200 328A66 66 0 0 1 134 262Z" fill="var(--block-peach)"/><circle cx="200" cy="262" r="8" fill="var(--surface)"/></g></g>`
-      + `<g data-a="arm" style="transform-origin:386px 66px"><path d="M386 70L372 176L300 206" fill="none" stroke="var(--primary)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="386" cy="66" r="15" fill="var(--primary)"/><path d="M308 192L282 206L290 222L316 208Z" fill="var(--primary)"/></g>`
+    "cyber-modern": () => glass(200, 262, [[158, 1, ["#161a26"]], [196, 15, ["#ffb7a8", "#f28b77", "#ffd0c5"]], [240, 17, ["#2f45b8", "#4159cf", "#5a70e0"]], [296, 19, ["#57b8ab", "#7fd0c4", "#3a9c90"]], [370, 21, ["#9fb0ff", "#b9c5ff", "#8598f2"]], [500, 23, ["#2f45b8", "#24379c"]]])
+      + `<g data-a="vinyl"><g class="d-spin"><circle cx="200" cy="262" r="153" fill="#161a26"/>${many(6, (i) => `<circle cx="200" cy="262" r="${72 + i * 14}" fill="none" stroke="#fff" stroke-opacity=".17" stroke-width="1.5"/>`)}<path d="M200 262L139 124A151 151 0 0 1 181 112ZM200 262L261 400A151 151 0 0 1 219 412Z" fill="#fff" fill-opacity=".16"/><g stroke="#161a26" stroke-width="4">${many(6, (i) => `<path d="M200 262L${200 + 58 * Math.cos(i * Math.PI / 3)} ${262 + 58 * Math.sin(i * Math.PI / 3)}A58 58 0 0 1 ${200 + 58 * Math.cos((i + 1) * Math.PI / 3)} ${262 + 58 * Math.sin((i + 1) * Math.PI / 3)}Z" fill="${["#f28b77", "#ffd0c5", "#57b8ab"][i % 3]}"/>`)}</g><circle cx="200" cy="262" r="9" fill="var(--surface)"/></g></g>`
+      + `<g data-a="arm" style="transform-origin:368px 112px"><path d="M368 112L350 204L292 226" fill="none" stroke="#f7f8fc" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><circle cx="368" cy="112" r="18" fill="#f7f8fc"/><circle cx="368" cy="112" r="7" fill="#e2705c"/><path d="M298 211L270 224L279 242L307 229Z" fill="#e2705c"/></g>`
   };
 
   // Frieze: a strip in real pixels, w wide and h high, so small screens get fewer pieces, not smaller ones.
@@ -69,21 +96,22 @@
     "recital-cameral": (w, h) => { const n = Math.ceil(w / (h * .44)), k = w / n, loop = Math.max(8, n * .16 + 2), base = 60 - 12 * Math.floor(n / 14);
       return `<path d="M0 0H${w}V${h}H0Z" fill="var(--on-surface)"/><path d="M0 0H${w}V4H0Z" fill="var(--secondary)"/>` + many(n, (i) => { const st = `style="--t:${loop}s;--d:${(.3 + i * .16 + (i % 4 === 1 ? .32 : i % 4 === 3 ? -.32 : 0)).toFixed(2)}s"`, r = `<rect x="${i * k + .7}" y="4" width="${k - 1.4}" height="${h - 7}" rx="3"`; return `<g class="d-press" data-a="key" data-n="${white(i, base)}" ${st}>${r} fill="#fffdf7"/>${r} fill="#e7a24f" class="d-lit" ${st}/></g>`; })
         + many(n, (i) => [2, 6].includes(i % 7) ? "" : black((i + .7) * k, 4, k * .6, h * .56, white(i, base) + 1)); },
-    "gradina-vara": (w, h) => many(w / (h * .62), (i) => plant((i + .5) * h * .62 + rnd(i) * 14 - 7, h + 2, h / 620 * (.75 + rnd(i, 2) * .5), ["var(--primary)", "var(--primary)", "var(--tertiary)", "var(--primary)", "var(--secondary)"][i * 2 % 5], 3 + i % 3, i % 9 * .12)),
+    "gradina-vara": (w, h) => `<path d="M0 ${h}${many(w / (h * 1.6) + 1, (i) => `q${h * .8} ${-h * (.5 + rnd(i, 7) * .5)} ${h * 1.6} 0`)}V${h}Z" fill="#a9d3b0"/>`
+      + many(w / (h * .4), (i) => plant((i + .5) * h * .4 + rnd(i) * 14 - 7, h + 2, h / 600 * (.6 + rnd(i, 2) * .55), ["var(--primary)", "#5f9a68", "var(--tertiary)", "var(--primary)", "var(--secondary)"][i * 2 % 5], 3 + i % 3, i % 9 * .12)),
     "toamna-fest": (w, h) => many(w / (h * .34), (i) => loose(i * h * .34, h + 4, h / 330 * (.7 + rnd(i) * .6), rnd(i, 2) * 170 - 85, AUTUMN[Math.floor(rnd(i, 3) * 5)]))
-      + many(w / (h * 2), (i) => `<g transform="translate(${(i + rnd(i, 4)) * h * 2} -12)"><g class="d-fall" style="--t:${6 + rnd(i, 5) * 4}s;--d:${-rnd(i, 6) * 9}s;--dx:-30px;--dy:${h}px"><g class="d-turn" data-a="pop">${leaf(0, 0, h / 460, 0, AUTUMN[i % 5], "#fdf3e0aa")}</g></g></g>`),
-    "iarna-colinde": (w, h) => { let s = "", x = 0, i = 0; while (x < w) { const b = h * (.5 + rnd(i) * .5), t = h * (.42 + rnd(i, 2) * .26), y = h - t, k = i % 5;
+      + many(w / (h * 2), (i) => `<g transform="translate(${(i + rnd(i, 4)) * h * 2} -12)"><g class="d-fall" style="--t:${6 + rnd(i, 5) * 4}s;--d:${-rnd(i, 6) * 9}s;--dx:-30px;--dy:${h}px"><g class="d-turn" data-a="pop">${leaf(0, 0, h / 400, 0, AUTUMN[i % 5], "#fdf3e0aa", i % 2 ? MAPLE : LEAF)}</g></g></g>`),
+    "iarna-colinde": (w, h) => { let s = "", x = 0, i = 0; while (x < w) { const b = h * (.5 + rnd(i) * .5), t = h * (.42 + rnd(i, 2) * .26), y = h - t, k = i % 5, wall = ["#244c5a", "#3c6f85", "#8a3348", "#1b3c49", "#4d4678", "#5c91a6"][i * 5 % 6 ^ i % 2];
         s += `<g data-a="house" data-n="${67 + [0, 2, 4, 7, 9][i % 5]}">`;
-        s += k === 2 ? `<path d="M${x} ${h}V${y}C${x} ${y - h * .22} ${x + b} ${y - h * .22} ${x + b} ${y}V${h}ZM${x + b / 2 - 1.5} ${y - h * .3}h3v${h * .2}h-3z" fill="var(--primary)"/><path d="M${x} ${y}C${x} ${y - h * .22} ${x + b} ${y - h * .22} ${x + b} ${y}Q${x + b / 2} ${y - h * .1} ${x} ${y}Z" fill="#cfe0ee"/>`
-          : `<path d="M${x} ${h}V${y}L${x + b / 2} ${y - h * .24}L${x + b} ${y}V${h}Z" fill="var(--primary)"/><path d="M${x - 2} ${y + 2}L${x + b / 2} ${y - h * .26}L${x + b + 2} ${y + 2}L${x + b / 2} ${y - h * .14}Z" fill="#cfe0ee"/>`;
-        s += many(2, (j) => `<rect x="${x + b * (.22 + j * .36)}" y="${y + h * .1}" width="${b * .18}" height="${h * .14}" rx="1" fill="#ffd98a" class="d-glow" style="--d:${rnd(i, 3 + j) * 5}s"/>`) + "</g>"; x += b + (i % 3 ? 0 : h * .14); i++; }
+        s += k === 2 ? `<path d="M${x} ${h}V${y}C${x} ${y - h * .22} ${x + b} ${y - h * .22} ${x + b} ${y}V${h}ZM${x + b / 2 - 1.5} ${y - h * .3}h3v${h * .2}h-3z" fill="${wall}"/><path d="M${x} ${y}C${x} ${y - h * .22} ${x + b} ${y - h * .22} ${x + b} ${y}Q${x + b / 2} ${y - h * .1} ${x} ${y}Z" fill="#cfe0ee"/>`
+          : `<path d="M${x} ${h}V${y}L${x + b / 2} ${y - h * .24}L${x + b} ${y}V${h}Z" fill="${wall}"/><path d="M${x - 2} ${y + 2}L${x + b / 2} ${y - h * .26}L${x + b + 2} ${y + 2}L${x + b / 2} ${y - h * .14}Z" fill="#cfe0ee"/>`;
+        s += many(2, (j) => `<rect x="${x + b * (.22 + j * .36)}" y="${y + h * .1}" width="${b * .18}" height="${h * .14}" rx="1" fill="#ffd98a" class="d-lamp" style="--d:${rnd(i, 3 + j) * 5}s"/>`) + "</g>"; x += b + 2; i++; }
       return s + many(w / 26, (j) => `<circle cx="${rnd(j, 7) * w}" cy="-4" r="${1.4 + rnd(j, 8) * 1.8}" fill="#8fb2cc" class="d-fall no-touch" style="--t:${4 + rnd(j, 9) * 4}s;--d:${-rnd(j, 10) * 8}s;--dx:8px;--dy:${h}px"/>`); },
-    "cyber-modern": (w, h) => { const n = Math.round(w / (h * .3)), s = w / n; return many(n, (i) => `<g data-a="bar" data-x="${(i + .5) * s}"><rect x="${i * s + s * .2}" y="2" width="${s * .6}" height="${h}" rx="${s * .3}" fill="${["var(--primary)", "var(--secondary)", "var(--tertiary)", "#b9c5ff"][Math.floor(rnd(i) * 4)]}" class="d-eq" style="--t:${(1.6 + rnd(i, 2) * 1.4).toFixed(2)}s;--d:${(-rnd(i, 3) * 3).toFixed(2)}s;--a:${(.4 + Math.abs(Math.sin(i * .3)) * .6).toFixed(2)};--b:${(.15 + rnd(i, 4) * .5).toFixed(2)}"/></g>`); }
+    "cyber-modern": (w, h) => { const n = Math.round(w / (h * .3)), s = w / n; return many(n, (i) => `<g data-a="bar" data-x="${(i + .5) * s}"><rect x="${i * s + s * .2}" y="2" width="${s * .6}" height="${h}" rx="${s * .3}" fill="${["#2f45b8", "#8598f2", "#57b8ab", "#f28b77"][Math.floor(2 + 1.99 * Math.sin(i * .22))]}" class="d-eq" style="--t:${(1.6 + rnd(i, 2) * 1.4).toFixed(2)}s;--d:${(-rnd(i, 3) * 3).toFixed(2)}s;--a:${(.4 + Math.abs(Math.sin(i * .3)) * .6).toFixed(2)};--b:${(.15 + rnd(i, 4) * .5).toFixed(2)}"/></g>`); }
   };
 
   const small = { "opera-lirica": (i) => `<path d="M0 0C10 -12 26 -6 22 8C18 20 4 18 0 0Z" fill="${i % 2 ? RED : GOLD}"/>`, "recital-cameral": (i) => note(i % 2, "var(--on-surface)"), "gradina-vara": (i) => leaf(12, 30, .17, 0, i % 2 ? "var(--primary)" : "var(--tertiary)"),
-    "toamna-fest": (i) => leaf(12, 30, .19, 0, AUTUMN[i], "#fdf3e0aa"), "iarna-colinde": () => `<path d="M12 0V24M0 12H24M4 4L20 20M20 4L4 20" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round"/>`, "cyber-modern": (i) => `<rect width="${8 + i * 3}" height="${8 + i * 3}" rx="${i % 2 ? 20 : 2}" fill="${["var(--primary)", "var(--secondary)", "var(--tertiary)"][i % 3]}"/>` };
-  const MARGIN = (id) => (side) => many(5, (i) => `<div class="d-fall" data-a="pop" style="position:absolute;top:-40px;left:${12 + rnd(i, side) * 60}%;width:26px;height:36px;--t:${17 + i * 2}s;--d:${-i * 4.3 - side * 2}s;--dy:108vh"><div class="d-turn"><svg viewBox="0 0 26 36">${small[id](i)}</svg></div></div>`);
+    "toamna-fest": (i) => leaf(13, 32, .17, 0, AUTUMN[i], "#fdf3e0aa", i % 2 ? LEAF : MAPLE), "iarna-colinde": () => `<path d="M12 0V24M0 12H24M4 4L20 20M20 4L4 20" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round"/>`, "cyber-modern": (i) => `<path d="M0 30A30 30 0 0 1 26 1V14A17 17 0 0 0 13 30Z" fill="${["#2f45b8", "#f28b77", "#57b8ab"][i % 3]}"/>` };
+  const MARGIN = (id) => (side) => many(3, (i) => `<div class="d-fall" data-a="pop" style="position:absolute;top:-40px;left:${12 + rnd(i, side) * 60}%;width:26px;height:36px;--t:${21 + i * 3}s;--d:${-i * 8 - side * 4}s;--dy:108vh"><div class="d-turn" style="--r:${id === "recital-cameral" ? .3 : 1}"><svg viewBox="0 0 26 36">${small[id](i)}</svg></div></div>`);
 
   /* ---------- Sound: short recordings from assets/sounds (sources in CREDITS.txt)---------- */
   const SOUNDS = new URL("../assets/sounds/", document.currentScript.src);
@@ -143,8 +171,8 @@
     harp: (n) => nearest("harp", [62, 69, 76], n, 0.6),
     bell: (n) => nearest("chime", [84, 92, 96], n, 0.7),
     voice: (n) => nearest("oo", [70, 72, 76, 78], n, 0.8),
-    leaves: () => sample(oneOf("leaves", 3), { g: 0.5, rate: loosely() }),
-    cloth: () => sample(oneOf("cloth", 3), { g: 0.45, rate: 0.85 * loosely() }),
+    leaves: () => sample(oneOf("leaves", 3), { g: 0.35, rate: loosely() }),
+    cloth: () => sample(oneOf("cloth", 3), { g: 0.25, rate: 0.85 * loosely() }),
     snow: () => sample(oneOf("snow", 2), { g: 0.5, rate: loosely() }),
     applause: () => sample("applause", { g: 0.6 }),
     rhodes: (n, at = 0) => nearest("rhodes", [50, 62, 71, 81], n, 0.6, at)
@@ -255,12 +283,21 @@
     (stopped ? [60, 53] : [53, 60, 64, 69]).forEach((n, i) => SOUND.rhodes(n, i * 0.13));
   }
 
+  // The window itself is an instrument: every pane is a note of the theme.
+  const PANE = { "opera-lirica": ["voice", 70], "recital-cameral": ["piano", 64], "gradina-vara": ["harp", 64], "toamna-fest": ["piano", 60], "iarna-colinde": ["bell", 84], "cyber-modern": ["rhodes", 57] };
+  function shine(pane) {
+    const [instrument, base] = PANE[themeId];
+    SOUND[instrument](base + [0, 2, 4, 7, 9][pane.dataset.n]);
+    bounce(pane, [{ opacity: 0.25 }, { opacity: 1 }], 900);
+  }
+
   const ACT = {
+    pane: slide("pane", shine),
     key: slide("key", strike),
     bar: slide("bar", strum),
     curtain(el, e, zone) {
       const svg = el.ownerSVGElement, sides = [...svg.querySelectorAll('[data-a="curtain"]')], right = el === sides[1], from = point(svg, e).x;
-      const get = (side) => parseFloat(side.style.getPropertyValue("--k") || 0.2), start = get(el);
+      const get = (side) => parseFloat(side.style.getPropertyValue("--k") || 0.24), start = get(el);
       let moved = false;
       SOUND.cloth();
       sides.forEach((side) => side.classList.add("is-free"));
@@ -270,11 +307,11 @@
           moved = moved || Math.abs(dx) > 5;
           if (!moved) return;
           el.style.transition = "none";
-          el.style.setProperty("--k", Math.max(0.14, Math.min(1, start + (right ? -dx : dx) / 168)));
+          el.style.setProperty("--k", Math.max(0.14, Math.min(1, start + (right ? -dx : dx) / 200)));
         },
         up() {
           el.style.transition = "";
-          if (!moved) { const k = sides.every((side) => get(side) > 0.9) ? 0.2 : 1; sides.forEach((side) => side.style.setProperty("--k", k)); }
+          if (!moved) { const k = sides.every((side) => get(side) > 0.9) ? 0.24 : 1; sides.forEach((side) => side.style.setProperty("--k", k)); }
           else if (get(el) > 0.88) el.style.setProperty("--k", 1);
           if (sides.every((side) => get(side) > 0.9)) zone._hidden = true;
           else if (zone._hidden) { zone._hidden = false; SOUND.applause(); }
@@ -378,7 +415,7 @@
   /** A finger is wider than a leaf or a bulb: when it misses, it gets the closest drawing within 24 px. */
   function near(zone, e) {
     let best = null, least = 24;
-    zone.querySelectorAll("[data-a]").forEach((el) => {
+    zone.querySelectorAll('[data-a]:not([data-a="pane"])').forEach((el) => {
       const r = el.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom));
       if (d < least) { least = d; best = el; }
     });
@@ -391,7 +428,8 @@
     const end = () => { if (drag && drag.up) drag.up(); drag = waiting = null; zone.classList.remove("is-held"); };
     ["pointerenter", "pointerdown"].forEach((name) => zone.addEventListener(name, () => NEEDS[themeId].forEach(load)));
     zone.addEventListener("pointerdown", (e) => {
-      const el = e.target.closest("[data-a]") || (e.pointerType === "touch" && near(zone, e));
+      const hit = e.target.closest("[data-a]");
+      const el = (e.pointerType === "touch" && (!hit || hit.dataset.a === "pane") && near(zone, e)) || hit;
       if (!el || e.button || !e.isPrimary) return;
       zone.setPointerCapture(e.pointerId);
       // A finger may only want to scroll: wait until it lifts or moves sideways.
@@ -425,7 +463,7 @@
   // The headline block grows with its text, so the free corner above it is measured.
   function heroCorner() {
     const block = hero.querySelector(".hero-block").getBoundingClientRect();
-    return { width: `${hero.querySelector(".hero-photo").getBoundingClientRect().left - block.left - 16}px`, height: `${block.top - hero.getBoundingClientRect().top}px` };
+    return { width: `${hero.querySelector(".hero-photo").getBoundingClientRect().left - block.left - 16}px`, height: `${block.top - hero.getBoundingClientRect().top + 40}px` };
   }
 
   function draw() {
@@ -434,7 +472,7 @@
     const phone = innerWidth <= 760, tablet = innerWidth <= 1024;
 
     if (hero) {
-      const svg = `<svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMax meet">${CORNER[themeId]()}</svg>`;
+      const svg = `<svg viewBox="0 0 400 ${phone ? 284 : 326}" preserveAspectRatio="xMidYMax slice">${CORNER[themeId]()}</svg>`;
       const next = document.querySelector(".next-up:not([hidden])");
       if (!phone) add(hero, "decor-corner", svg, heroCorner());
       else if (next) {

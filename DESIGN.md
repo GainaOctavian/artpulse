@@ -47,36 +47,36 @@ colors:
 
 ## Typography
 
-**Instrument Serif** delivers tall, expressive cultural-poster headlines, paired with **Poppins** for friendly, geometric Romanian body text and **Source Code Pro** for schedule timestamps and venue coordinates.
+**Rozha One**, a fat-face with the thick and thin strokes of old theatre bills, for headlines, dates and the big figures; **Poppins** for everything else, labels included. Two families, no more. Rozha One has one weight: never bold or italic, and not under 20 px. Labels are written in sentence case, not capitals.
 
 ```yaml
 typography:
   display-lg:
-    fontFamily: "Instrument Serif"
+    fontFamily: "Rozha One"
     fontSize: 72px
     fontWeight: 400
-    lineHeight: 74px
-    letterSpacing: -1px
+    lineHeight: 72px
+    letterSpacing: -0.9px
   display-lg-mobile:
-    fontFamily: "Instrument Serif"
-    fontSize: 32px
+    fontFamily: "Rozha One"
+    fontSize: 37px
     fontWeight: 400
-    lineHeight: 36px
+    lineHeight: 37px
     letterSpacing: -0.5px
   headline-lg:
-    fontFamily: "Instrument Serif"
+    fontFamily: "Rozha One"
     fontSize: 42px
     fontWeight: 400
     lineHeight: 46px
     letterSpacing: -0.5px
   headline-lg-mobile:
-    fontFamily: "Instrument Serif"
+    fontFamily: "Rozha One"
     fontSize: 28px
     fontWeight: 400
     lineHeight: 32px
     letterSpacing: -0.25px
   headline-md:
-    fontFamily: "Instrument Serif"
+    fontFamily: "Rozha One"
     fontSize: 28px
     fontWeight: 400
     lineHeight: 34px
@@ -100,11 +100,11 @@ typography:
     lineHeight: 22px
     letterSpacing: 0px
   label-md:
-    fontFamily: "Source Code Pro"
-    fontSize: 12px
+    fontFamily: "Poppins"
+    fontSize: 13px
     fontWeight: 500
-    lineHeight: 16px
-    letterSpacing: 0.4px
+    lineHeight: 18px
+    letterSpacing: 0px
 ```
 
 ## Layout & Spacing
@@ -157,7 +157,9 @@ motion:
 
 ### Theme decor
 
-- Each theme has its own drawings: opera (stage, curtain, valance), recital (piano), garden (lights, plants), autumn (music stand, leaves), winter (bells, snowy houses), electric (record, equalizer).
+- The corner is a stained glass window, taken from the round emblem: rings of colour cut into panes, with the paper showing between them. The rings come out from one light (the sun, a spotlight, the moon, the record), and one subject stands in front of it, cut by nothing important.
+- Each theme has its own window and frieze: opera (singer on stage, velvet curtain, valance), recital (piano), garden (sunset, lights, plants), autumn (music stand, maple leaves), winter (moon, bells, snowy houses), electric (record, equalizer).
+- Every pane plays a note of the theme. The margin pieces are few, at most three on a side.
 - They live only in empty space, never over a photo or text. Desktop and tablet: the corner above the headline block, plus the frieze above the coloured band or footer. Phone: next to the date of the next event, plus a lower frieze. Side margins only from 1360 px.
 - Everything answers to the pointer; sound comes only from the visitor's own click or tap.
 - Sounds stay in the background: quiet, equally loud, and heard at once with the click.
@@ -173,6 +175,6 @@ Joyful, poetic, and welcoming Romanian. Highlights open-air accessibility, youth
 - **Logo:** the association's own, never redrawn or recoloured. The round emblem (`assets/favicon.svg`) goes in the header and the browser tab; the whole logo (`assets/images/logo-artpulse.webp`) has white letters, so it only goes on dark backgrounds, now in the footer.
 - **Posters:** an event without its own photo gets a generated poster (botanical, winter, autumn, opera, recital or modern). A poster always wears its event's colours, whatever the site theme is.
 - **Overlap:** a pastel block sits over the edge of a photo or poster (home hero, story, artists, about). One such pair per section.
-- **Dates are the display type:** the day in Instrument Serif at poster size, the month and year small next to it.
+- **Dates are the display type:** the day in Rozha One at poster size, the month and year small next to it.
 - **One loud section per page:** the solid primary band is kept for 3,5% support.
 - The theme switcher sits in the footer, so the header belongs to the brand.
